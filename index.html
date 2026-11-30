@@ -522,6 +522,9 @@ button.danger:hover{box-shadow:0 0 18px rgba(225,29,72,.45)}
   .topbar{padding:10px 14px;gap:8px}
   .tb-kicker{font-size:9px}
   .tb-title h1{font-size:15px;line-height:1.15;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  /* Компактная шапка: убираем второстепенное, оставляем меню/дом/сообщения/уведомления */
+  .tb-kicker{font-size:8px}
+  .role-badge,.tb-actions [data-sfx-toggle]{display:none}
   .tb-actions .ghost{padding:6px 8px}
   .tb-profile,.tb-theme,.tb-actions .tb-profile,.tb-actions .tb-theme{display:none}
   .tabs{padding:12px 14px 0}
@@ -836,7 +839,6 @@ button.danger:hover{box-shadow:0 0 18px rgba(225,29,72,.45)}
 @media(prefers-reduced-motion:reduce){.boot-orb,.boot-logo svg,.boot-bar i,.boot-dots i{animation:none}}
 /* ============ Марио-стиль: фон-частицы на стартовой ============ */
 #tacTip{position:absolute;display:none;pointer-events:none;z-index:20;background:var(--card);border:1px solid var(--bd2);border-radius:9px;padding:4px 9px;font-size:11px;font-weight:600;color:var(--tx);white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.5);letter-spacing:.5px}
-#posStrip{position:fixed;left:14px;bottom:14px;z-index:2;padding:6px 10px;border-radius:9px;background:var(--card);font-size:11px;color:var(--mut);max-width:90%;opacity:.95;pointer-events:none}
 .strip-icon{width:16px;height:16px}
 .strip-tile{display:flex;align-items:center;gap:4px;color:var(--ac2);font-size:11px}
 /* Максимальный текст — это просто увеличенный шрифт в заголовках и таблицах */
@@ -1165,6 +1167,7 @@ function showLanding(errText, invited) {
     [ICONS.clock, 'PDF/PNG-экспорт', 'Рассадки и рейтинг клана — скачай как картинку или PDF.']
   ];
   const items = [
+    { v: 'v22.11', date: '30 ноября', t: 'Честные данные и компактная шапка', d: 'Убрали отладочный мусор и фейковые счётчики, упростили шапку и доработали уведомления.', list: ['Счётчики на главной показывают «—», пока не придут реальные данные из базы.', 'Удалён отладочный вывод координат на лендинге.', 'Напоминания о событиях теперь приходят только с сервера — без дублей.', 'Добавлена подпись «Квест» в уведомлениях.', 'Верхняя панель на телефоне стала компактнее.'] },
     { v: 'v22.10', date: '30 ноября', t: 'Мобильная раскладка', d: 'Поправили заголовки, фильтры и кнопки в чате на узких экранах.', list: ['Кнопки в карточках больше не наезжают на заголовки.', 'Фильтры уведомлений стали одной прокручиваемой строкой.', 'Кнопки сообщений перенесены под текст, а не в отдельную колонку.', 'Заголовок раздела в шапке теперь переносится и не обрезается.'] },
     { v: 'v22.9', date: '30 ноября', t: 'Безопасность и стабильность базы', d: 'Ускорили проверки доступа, убрали дубли политик и починили уведомления с закрепом в чате.', list: ['Оптимизированы RLS-политики и добавлены индексы под внешние ключи.', 'Внутренние functions триггеров и cron закрыты от вызова через API.', 'Исправлены типы уведомлений и закреп сообщений в глобальном чате.'] },
     { v: 'v22.8', date: '29 ноября', t: 'Реальная статистика на главной', d: 'Над цифрами на главной теперь крупный заголовок и пояснение, что данные берутся из базы и обновляются автоматически.', list: ['Добавлен блок «Реальная статистика · LIVE» прямо над счётчиками клана.', 'Счётчики остались в верхней части страницы — под новым заголовком.', 'Плашка входа больше не перекрывает статистику.'] },
@@ -1210,7 +1213,7 @@ function showLanding(errText, invited) {
       <svg class="dc d3" data-reveal viewBox="0 0 200 60"><path d="M0 30h40l10-20 10 40 10-40 10 40 10-20h110" fill="none" stroke="currentColor"/></svg>
       <div class="dc d4"></div><div class="dc d5"></div>
     </div>
-    <nav class="land-nav"><div class="logo"><i>⚡</i><span>ClanPulse</span><b class="cp-build">v22.10</b></div>
+    <nav class="land-nav"><div class="logo"><i>⚡</i><span>ClanPulse</span><b class="cp-build">v22.11</b></div>
       <div class="land-links nav-links"><a data-reveal href="#land-features">Что внутри</a><a data-reveal href="#land-systems">Системы и показатели</a><a data-reveal href="#land-flow">Как это работает</a><a data-reveal href="#land-hooks">Хуки и психология</a><a data-reveal href="#land-updates">Обновления</a></div>
       <div class="lbtns">${back}<button class="ghost" data-sfx-toggle aria-label="Звуки кнопок">${sfxOn ? ICONS.sound : ICONS.mute}</button><button class="ghost" data-max-toggle aria-label="Режим: нормальный текст">[М]</button>
         <button class="ghost" data-theme-panel aria-label="Настроить цвета" title="Настроить цвета">${ICONS.palette}</button></div></nav>
@@ -1237,7 +1240,6 @@ function showLanding(errText, invited) {
         ['gallery', 'Тактик', ICONS.shield], ['messages', 'Сообщений', ICONS.chat], ['events', 'Событий', ICONS.cal]
       ].map(([k, l, ic]) => `<div class="bs" data-reveal data-stat="${k}"><span class="ic">${ic}</span><b data-v="${k}" data-lbl="${k}">—</b><span class="bsl">${l}</span><div class="bar"><i></i></div></div>`).join('')}</div>
       <div class="scroll-hint"><span>Листай вниз</span><i>↓</i></div>
-    <div id="posStrip"></div>
     </header>
     <div class="cp-pulse" id="cp_ticker" aria-label="Пульс клана"></div>
     <section class="land-cta-sec top"><div class="cta-ring" aria-hidden="true"></div>
@@ -1274,17 +1276,10 @@ function showLanding(errText, invited) {
         <ul class="upd-list">${c.list.map(x => `<li>${esc(x)}</li>`).join('')}</ul></article>`).join('')}</div>
       <a class="upd-more" href="/changelog">Смотреть все обновления →</a></section>
     <footer class="land-foot">ClanPulse · Сделано для кланов, которые играют вместе<br>
-      <a href="privacy.html">Конфиденциальность</a> · <a href="terms.html">Условия</a> · <a href="changelog.html">Обновления</a> · <a href="mailto:angrybambrbs@gmail.com?subject=ClanPulse%20%C2%B7%20%D0%BE%D0%B1%D1%80%D0%B0%D1%82%D0%BD%D0%B0%D1%8F%20%D1%81%D0%B2%D1%8F%D0%B7%D1%8C">Обратная связь</a><br>сборка v22.10</footer>
+      <a href="privacy.html">Конфиденциальность</a> · <a href="terms.html">Условия</a> · <a href="changelog.html">Обновления</a> · <a href="mailto:angrybambrbs@gmail.com?subject=ClanPulse%20%C2%B7%20%D0%BE%D0%B1%D1%80%D0%B0%D1%82%D0%BD%D0%B0%D1%8F%20%D1%81%D0%B2%D1%8F%D0%B7%D1%8C">Обратная связь</a><br>сборка v22.11</footer>
   </div>`;
   const lerrEl = app.querySelector('#lerr');
   if (lerrEl) lerrEl.style.display = (errText || invited) ? 'block' : 'none';
-  const posUpdate = () => {
-    const strip = document.getElementById('posStrip');
-    if (!strip) return;
-    const els = [...document.querySelectorAll('#land_stats [data-stat]')];
-    strip.textContent = els.length ? els.map(e => e.dataset.stat + ' (' + e.getBoundingClientRect().left.toFixed(0) + ',' + e.getBoundingClientRect().top.toFixed(0) + ')').join(' · ') : '';
-  };
-  const posTimer = setInterval(posUpdate, 350);
   app.querySelectorAll('[data-sfx-toggle]').forEach(b => b.onclick = () => {
     sfxOn = !sfxOn; localStorage.setItem(SFX_KEY, sfxOn ? '1' : '0');
     b.innerHTML = sfxOn ? ICONS.sound : ICONS.mute; sfx('toggle');
@@ -1352,8 +1347,8 @@ function showLanding(errText, invited) {
     const step = now => { if (el._anim !== token) return; const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3), n = Math.round(to * e); el.textContent = String(n); if (lbl) lbl.textContent = inflect(n, w); if (k < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
   };
-  const seed = { clans: 2, players: 8, matches: 1, gallery: 8, messages: 6, events: 1 };
-  let tickVals = { ...seed };
+  // Live-only counters: show a dash until site_stats answers, never fake numbers.
+  let tickVals = {};
   const paintTicker = () => {
     const host = document.getElementById('cp_ticker'); if (!host) return;
     const parts = [['кланов', tickVals.clans], ['игроков', tickVals.players], ['боёв', tickVals.matches], ['тактик', tickVals.gallery], ['сообщений', tickVals.messages], ['событий', tickVals.events]];
@@ -1370,7 +1365,7 @@ function showLanding(errText, invited) {
       const el = app.querySelector('.land-counters [data-lc="' + k + '"]'); if (el) animate(el, Number(vals[k] || 0));
     });
   };
-  fill(seed);
+  paintTicker();
   sb.rpc('site_stats').then(r => { if (!r.error && r.data && typeof r.data === 'object') fill(r.data); }).catch(() => {});
   const magBtn = app.querySelector('.land-session .ls-go, .land-entry-btn');
   if (magBtn && !REDUCED) {
@@ -5311,7 +5306,7 @@ async function refreshNotifCount() {
 }
 
 const NOTIF_DEFAULT_PREFS = { application:true, dm:true, rsvp:true, verification:true, digest:true, like:true, pin:true, mention:true, event_reminder:true };
-const NOTIF_LABELS = { application:'Заявка', dm:'Личное сообщение', rsvp:'Ответ на событие', verification:'Верификация', digest:'Дайджест', like:'Лайк', pin:'Закреплено', mention:'Упоминание', event_reminder:'Напоминание о событии' };
+const NOTIF_LABELS = { application:'Заявка', dm:'Личное сообщение', rsvp:'Ответ на событие', verification:'Верификация', digest:'Дайджест', like:'Лайк', pin:'Закреплено', mention:'Упоминание', event_reminder:'Напоминание о событии', quest:'Квест' };
 async function getNotifPrefs() {
   try {
     const { data } = await sb.from('profiles').select('notif_prefs').eq('user_id', user.id).maybeSingle();
@@ -5342,8 +5337,8 @@ async function viewNotifs() {
     .order('created_at', { ascending: false }).limit(100);
   if (error) return body.innerHTML = failBox(error);
   const prefs = await getNotifPrefs();
-  const ICON = { application: ICONS.list, dm: ICONS.mail, rsvp: ICONS.cal, verification: ICONS.shield, digest: ICONS.chart, like: TAC_HEART, pin: TAC_PIN, mention: ICONS.chat, event_reminder: ICONS.clock };
-  const LABEL = { application: 'Заявка', dm: 'Сообщение', rsvp: 'Ответ', verification: 'Верификация', digest: 'Дайджест', like:'Лайк', pin:'Закреп', mention:'Упоминание', event_reminder:'Напоминание' };
+  const ICON = { application: ICONS.list, dm: ICONS.mail, rsvp: ICONS.cal, verification: ICONS.shield, digest: ICONS.chart, like: TAC_HEART, pin: TAC_PIN, mention: ICONS.chat, event_reminder: ICONS.clock, quest: ICONS.shield };
+  const LABEL = { application: 'Заявка', dm: 'Сообщение', rsvp: 'Ответ', verification: 'Верификация', digest: 'Дайджест', like:'Лайк', pin:'Закреп', mention:'Упоминание', event_reminder:'Напоминание', quest:'Квест' };
   const types = ['all','unread',...Object.keys(NOTIF_LABELS)];
   const list = (data || []).filter(n => notifFilter === 'all' ? true : notifFilter === 'unread' ? !n.read_at : n.type === notifFilter);
   body.innerHTML = `<div class="card"><div class="top"><h2>Уведомления</h2><div class="row" style="gap:8px;flex-wrap:wrap">
@@ -5771,24 +5766,6 @@ function downloadIcs(e){
   const blob = new Blob([eventIcs(e)], {type:'text/calendar;charset=utf-8'});
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = (e.title||e.kind||'event') + '.ics'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
 }
-async function maybeNotifyEventReminders(events, mineRsvp){
-  if (!user) return;
-  const prefs = await getNotifPrefs();
-  if (prefs.event_reminder === false) return;
-  const now = Date.now();
-  for (const e of events) {
-    const ans = mineRsvp[e.id];
-    if (!ans || ans === 'no') continue;
-    const t = new Date(e.starts_at).getTime();
-    const diff = t - now;
-    if (diff <= 0 || diff > 24*3600*1000) continue;
-    const key = 'cp_evrem_' + user.id + '_' + e.id;
-    if (localStorage.getItem(key)) continue;
-    localStorage.setItem(key, '1');
-    try { await sb.from('notifications').insert({ user_id:user.id, type:'event_reminder', title:'Скоро событие: ' + (e.title||EV_KIND[e.kind]||'Событие'), body:'Начало ' + evDate(e.starts_at), href:'events', actor_id:user.id }); } catch {}
-  }
-}
-
 async function viewEvents() {
   const body = document.getElementById('body');
   const { start, gridStart, end } = calRange();
@@ -5813,7 +5790,6 @@ async function viewEvents() {
     (by[r.event_id] = by[r.event_id] || { yes: [], maybe: [], no: [] })[r.answer].push(names[r.user_id] || 'без имени');
     if (r.user_id === user.id) mine[r.event_id] = r.answer;
   });
-  maybeNotifyEventReminders(ev.data, mine);
   const filtered = ev.data.filter(e => (calKindFilter==='all' || e.kind===calKindFilter) && (calRsvpFilter==='all' || mine[e.id]===calRsvpFilter));
   const daysCount = calMode === 'month' ? 42 : 7;
   const days = Array.from({ length: daysCount }, (_, i) => new Date(gridStart.getTime() + i * 864e5));
