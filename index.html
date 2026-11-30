@@ -555,7 +555,17 @@ button.danger:hover{box-shadow:0 0 18px rgba(225,29,72,.45)}
   .tac-vtools .tac-tool{width:auto}
   .tac-color{width:40px;height:40px}
   .tac-side-b{min-height:40px;padding:6px 12px}
-  .tac-zoom button{min-width:40px;min-height:40px}
+  .tac-zoom{top:8px;right:8px;padding:4px}
+  .tac-zoom button{min-width:44px;min-height:44px;font-size:18px}
+  .tac-zoom span{min-width:48px;font-size:12px}
+  .tac-tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .tac-tool{padding:8px 4px;font-size:11px;justify-content:center;text-align:center}
+  .tac-tool svg{width:18px;height:18px}
+  .tac-gallery{grid-template-columns:1fr}
+  .tac-gitem{min-height:96px}
+  .tac-gthumb{width:120px;height:84px}
+  .tac-cap-pill,.tac-cap-add,.tac-side-b{min-height:40px;padding:6px 12px}
+  .tac-stage{min-height:220px}
   .acsw{width:32px;height:32px}
   .tac-size{width:100%}
   .tac-size input[type=range]{flex:1;width:auto}
@@ -1188,6 +1198,7 @@ function showLanding(errText, invited) {
     [ICONS.clock, 'PDF/PNG-экспорт', 'Рассадки и рейтинг клана — скачай как картинку или PDF.']
   ];
   const items = [
+    { v: 'v22.17', date: '30 ноября', t: 'Карты, бот и мобильная тактика', d: 'Парсер научился определять карту, появились новые команды бота и ежедневная сводка.', list: ['Карта из скриншота теперь распознаётся и подставляется в форму боя.', 'В аналитике появилась таблица по картам.', 'Бот получил команды /polls, /maps, /plan и /next.', 'Ежедневная сводка боёв уходит в каналы событий.', 'Тактика на телефоне: крупнее зум, сетка инструментов и галерея.'] },
     { v: 'v22.16', date: '30 ноября', t: 'Права ролей и уровень клана', d: 'Настраиваемые права для ролей и косметический уровень по очкам сезона. Исправлен сбой в аналитике.', list: ['В настройках клана лидер распределяет права по 10 действиям между офицерами и участниками.', 'Опросы стали первым модулем с проверкой прав прямо в базе.', 'Добавлен уровень клана по очкам текущего сезона с прогрессом до следующего.', 'Исправлена ошибка, из-за которой вкладка «Аналитика» могла не открываться.'] },
     { v: 'v22.15', date: '30 ноября', t: 'Фильтры журнала', d: 'Журнал клана можно фильтровать по действию и участнику.', list: ['Выбор типа действия из списка.', 'Поиск по инициатору и цели.', 'Счётчик «найдено из общего числа».'] },
     { v: 'v22.14', date: '30 ноября', t: 'Опросы клана', d: 'Появились голосования: один голос на участника, результаты в реальном времени и закрытие опроса.', list: ['Создание опроса с 2–10 вариантами и необязательной датой закрытия.', 'Голосование одной кнопкой с мгновенной диаграммой результатов.', 'Отмена голоса, закрытие и удаление — для лидера и офицеров.', 'Доступ через вкладку «Опросы» и быстрые вкладки.'] },
@@ -1239,7 +1250,7 @@ function showLanding(errText, invited) {
       <svg class="dc d3" data-reveal viewBox="0 0 200 60"><path d="M0 30h40l10-20 10 40 10-40 10 40 10-20h110" fill="none" stroke="currentColor"/></svg>
       <div class="dc d4"></div><div class="dc d5"></div>
     </div>
-    <nav class="land-nav"><div class="logo"><i>⚡</i><span>ClanPulse</span><b class="cp-build">v22.16</b></div>
+    <nav class="land-nav"><div class="logo"><i>⚡</i><span>ClanPulse</span><b class="cp-build">v22.17</b></div>
       <div class="land-links nav-links"><a data-reveal href="#land-features">Что внутри</a><a data-reveal href="#land-systems">Системы и показатели</a><a data-reveal href="#land-flow">Как это работает</a><a data-reveal href="#land-hooks">Хуки и психология</a><a data-reveal href="#land-updates">Обновления</a></div>
       <div class="lbtns">${back}<button class="ghost" data-sfx-toggle aria-label="Звуки кнопок">${sfxOn ? ICONS.sound : ICONS.mute}</button><button class="ghost" data-max-toggle aria-label="Режим: нормальный текст">[М]</button>
         <button class="ghost" data-theme-panel aria-label="Настроить цвета" title="Настроить цвета">${ICONS.palette}</button></div></nav>
@@ -1302,7 +1313,7 @@ function showLanding(errText, invited) {
         <ul class="upd-list">${c.list.map(x => `<li>${esc(x)}</li>`).join('')}</ul></article>`).join('')}</div>
       <a class="upd-more" href="/changelog">Смотреть все обновления →</a></section>
     <footer class="land-foot">ClanPulse · Сделано для кланов, которые играют вместе<br>
-      <a href="privacy.html">Конфиденциальность</a> · <a href="terms.html">Условия</a> · <a href="changelog.html">Обновления</a> · <a href="mailto:angrybambrbs@gmail.com?subject=ClanPulse%20%C2%B7%20%D0%BE%D0%B1%D1%80%D0%B0%D1%82%D0%BD%D0%B0%D1%8F%20%D1%81%D0%B2%D1%8F%D0%B7%D1%8C">Обратная связь</a><br>сборка v22.16</footer>
+      <a href="privacy.html">Конфиденциальность</a> · <a href="terms.html">Условия</a> · <a href="changelog.html">Обновления</a> · <a href="mailto:angrybambrbs@gmail.com?subject=ClanPulse%20%C2%B7%20%D0%BE%D0%B1%D1%80%D0%B0%D1%82%D0%BD%D0%B0%D1%8F%20%D1%81%D0%B2%D1%8F%D0%B7%D1%8C">Обратная связь</a><br>сборка v22.17</footer>
   </div>`;
   const lerrEl = app.querySelector('#lerr');
   if (lerrEl) lerrEl.style.display = (errText || invited) ? 'block' : 'none';
@@ -2657,8 +2668,8 @@ async function viewStats() {
   const body = document.getElementById('body');
   const since = statPeriod ? new Date(Date.now() - statPeriod * 864e5).toISOString() : '1970-01-01T00:00:00Z';
   const [ms, st, pl] = await Promise.all([
-    sb.from('matches').select('id,played_at,result,place,mode').eq('clan_id', clan.id).gte('played_at', since),
-    sb.from('match_stats').select('player_id,kills,deaths,assists,score,matches!inner(played_at,mode)')
+    sb.from('matches').select('id,played_at,result,place,mode,extra').eq('clan_id', clan.id).gte('played_at', since),
+    sb.from('match_stats').select('player_id,kills,deaths,assists,score,matches!inner(id,played_at,mode,extra)')
       .eq('clan_id', clan.id).eq('confirmed', true).gte('matches.played_at', since),
     sb.from('players').select('id,nick,joined_at').eq('clan_id', clan.id).eq('active', true)
   ]);
@@ -2709,6 +2720,16 @@ async function viewStats() {
     return `<tr><td>${mode}</td><td>${list.length}</td><td>${w}</td><td>${list.length ? Math.round(w / list.length * 100) + '%' : '—'}</td><td>${k}</td><td>${dd}</td><td>${dd ? (k / dd).toFixed(2) : '—'}</td><td>${dd ? ((k + aa) / dd).toFixed(2) : '—'}</td></tr>`;
   }).join('');
   const modeCard = `<div class="card wrap"><h2>По режимам</h2><table><tr><th>Режим</th><th>Боёв</th><th>Побед</th><th>Винрейт</th><th>K</th><th>D</th><th>K/D</th><th>KDA</th></tr>${modeRows}</table></div>`;
+  const mapNames = [...new Set(ms.data.map(m => m.extra && m.extra.map).filter(Boolean))];
+  const mapRows = mapNames.length ? mapNames.map(map => {
+    const list = ms.data.filter(m => m.extra && m.extra.map === map);
+    const ids = new Set(list.map(m => m.id));
+    const ss = st.data.filter(s => ids.has(s.matches && s.matches.id));
+    const w = list.filter(isWin).length;
+    const k = ss.reduce((a, s) => a + (s.kills || 0), 0), dd = ss.reduce((a, s) => a + (s.deaths || 0), 0), aa = ss.reduce((a, s) => a + (s.assists || 0), 0);
+    return `<tr><td>${esc(map)}</td><td>${list.length}</td><td>${w}</td><td>${list.length ? Math.round(w / list.length * 100) + '%' : '—'}</td><td>${dd ? (k / dd).toFixed(2) : '—'}</td><td>${dd ? ((k + aa) / dd).toFixed(2) : '—'}</td></tr>`;
+  }).join('') : '';
+  const mapCard = mapNames.length ? `<div class="card wrap"><h2>По картам</h2><table><tr><th>Карта</th><th>Боёв</th><th>Побед</th><th>Винрейт</th><th>K/D</th><th>KDA</th></tr>${mapRows}</table></div>` : '';
   const agg = {};
   pl.data.forEach(p => agg[p.id] = { id: p.id, nick: p.nick, joined: p.joined_at, n: 0, k: 0, d: 0, ast: 0, sc: 0, tot: 0 });
   st.data.forEach(s => { const a = agg[s.player_id]; if (!a || idleStat(s)) return; a.n++; a.k += s.kills || 0; a.d += s.deaths || 0; a.ast += s.assists || 0; a.sc += s.score || 0; });
@@ -2776,6 +2797,7 @@ body.innerHTML = pgHead('Аналитика', 'Динамика боёв, вин
     <div class="stat"><b>${allN ? Math.round(allW / allN * 100) + '%' : '—'}</b><span>винрейт</span></div>
     <div class="stat"><b>${allD ? (allK / allD).toFixed(2) : '—'}</b><span>средний K/D</span></div></div>${chart}${trend}</div>
     ${modeCard}
+    ${mapCard}
     <h2 style="margin:4px 0 12px">Топ клана</h2><div class="grid">${topBlock}</div>` + seasonCard + levelCard + reportsCard;
   body.querySelectorAll('[data-sp]').forEach(b => b.onclick = () => { statPeriod = Number(b.dataset.sp); viewStats(); });
   body.querySelectorAll('[data-sg]').forEach(b => b.onclick = () => { statGroup = b.dataset.sg; viewStats(); });
@@ -5830,6 +5852,7 @@ function cleanParsed(raw) {
   return {
     team: String(r.team || '').slice(0, 40), place: toInt(r.place), team_score: toInt(r.team_score),
     timer: r.timer ? String(r.timer).slice(0, 10) : null,
+    map: r.map ? String(r.map).slice(0, 60) : null,
     teams: arr(r.teams).slice(0, 8).map(t => ({ name: String(t.name || '').slice(0, 40), score: toInt(t.score), place: toInt(t.place) })),
     players: arr(r.players).slice(0, 60).map(p => ({ nick: String(p.nick || '').trim().slice(0, 40), kills: toInt(p.kills), deaths: toInt(p.deaths),
       assists: toInt(p.assists), score: toInt(p.score), treasury: toInt(p.treasury), rank: p.rank ? String(p.rank).slice(0, 30) : null })).filter(p => p.nick)
@@ -5885,6 +5908,7 @@ function showImport(body, parsed, roster) {
   if (!cp.players.length) { document.getElementById('shoterr').textContent = 'В данных нет игроков. Проверь скриншот или JSON.'; return; }
   const rows = cp.players.map(p => ({ p, m: roster.find(r => sameNick(r.nick, p.nick)), zero: !(p.kills || p.deaths || p.assists || p.score) }));
   const nv = v => v == null ? '' : v;
+  const mapKey = cp.map ? (Object.keys(TAC_MAPS).find(k => k === cp.map || TAC_MAPS[k].name.toLowerCase() === String(cp.map).toLowerCase()) || '') : '';
   const now = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
   const tr = rows.map((x, i) => `<tr data-i="${i}"><td><input type="checkbox" class="at" ${x.zero ? '' : 'checked'}></td>
     <td><input class="nk" value="${esc(x.p.nick)}" style="min-width:150px">
@@ -5895,7 +5919,7 @@ function showImport(body, parsed, roster) {
   body.innerHTML = `<div class="card"><h2>Проверь данные боя</h2>
     <p class="mut">Распознавание может ошибаться: сверь ники и цифры со скриншотом и поправь. Игроки со всеми нулями отключены, включи их, если они были в бою.</p>${teams}
     <div class="grid">${fld('Дата и время', `<input type="datetime-local" id="i_dt" value="${now}">`)}${fld('Режим', `<select id="i_mode">${selOpts(MATCH_MODES, '', 'Без режима')}</select>`)}
-    ${fld('Карта', `<select id="i_map">${selOpts(Object.fromEntries(Object.entries(TAC_MAPS).map(([k, v]) => [k, v.name])), '', 'Без карты')}</select>`)}
+    ${fld('Карта', `<select id="i_map">${selOpts(Object.fromEntries(Object.entries(TAC_MAPS).map(([k, v]) => [k, v.name])), mapKey, 'Без карты')}</select>`)}
     ${fld('Место клана', `<input type="number" min="1" id="i_place" value="${nv(cp.place)}">`)}${fld('Очки клана', `<input type="number" min="0" id="i_score" value="${nv(cp.team_score)}">`)}
     ${fld('Итог (необязательно)', '<select id="i_res"><option value="">—</option><option>победа</option><option>поражение</option></select>')}</div>
     <div class="wrap"><table><tr><th>Был</th><th>Игрок</th><th>K</th><th>D</th><th>П</th><th>Счёт</th></tr>${tr}</table></div>
