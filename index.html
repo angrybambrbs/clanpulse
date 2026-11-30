@@ -1056,6 +1056,14 @@ const plural = (n, one, few, many) => { const m = n % 100, k = n % 10; return n 
 
 let myRole = 'viewer';
 const canEdit = () => myRole === 'owner' || myRole === 'officer';
+const CLAN_PERMS = [
+  ['match', 'Вносить бои'], ['roster', 'Состав и отряды'], ['treasury', 'Казна'],
+  ['tactics', 'Тактика'], ['events', 'События и турниры'], ['apps', 'Заявки'],
+  ['invites', 'Приглашения'], ['polls', 'Опросы'], ['audit', 'Журнал'], ['settings', 'Настройки клана']
+];
+const CLAN_PERM_OFFICER_DEFAULT = ['match', 'roster', 'treasury', 'tactics', 'events', 'apps', 'invites', 'polls', 'audit'];
+let clanPerms = {};
+const can = p => p in clanPerms ? clanPerms[p] === true : (myRole === 'owner' || (myRole === 'officer' && CLAN_PERM_OFFICER_DEFAULT.includes(p)));
 const ROLE = { owner: 'владелец', officer: 'офицер', viewer: 'участник' };
 const CLAN_RANKS = { RESERVE: 'Запасной', PRIVATE: 'Рядовой', FIGHTER: 'Боец', SERGEANT: 'Сержант', OFFICER: 'Офицер', COLONEL: 'Полковник', CALLER: 'Колер', LEADER: 'Лидер' };
 const MATCH_MODES = { 'Потасовка': 'Потасовка', 'Турнир': 'Турнир', 'Захват базы': 'Захват базы', 'Хроноразлом': 'Хроноразлом', 'Открытый мир': 'Открытый мир' };
@@ -1111,6 +1119,8 @@ async function openCabinet() {
   if (error) return msg('Ошибка: ' + error.message);
   if (!data.length) { tab = 'search'; hubNote = note; return renderHub(); }
   clan = data[0].clans; myRole = data[0].role;
+  const pp = await sb.from('clan_role_permissions').select('perm,allowed').eq('clan_id', clan.id).eq('role', myRole);
+  clanPerms = Object.fromEntries((pp.data || []).map(r => [r.perm, !!r.allowed]));
   sb.rpc('touch_member', { cid: clan.id }).then(() => {});
   render();
   if (note) alert(note);
@@ -1178,6 +1188,7 @@ function showLanding(errText, invited) {
     [ICONS.clock, 'PDF/PNG-экспорт', 'Рассадки и рейтинг клана — скачай как картинку или PDF.']
   ];
   const items = [
+    { v: 'v22.16', date: '30 ноября', t: 'Права ролей и уровень клана', d: 'Настраиваемые права для ролей и косметический уровень по очкам сезона. Исправлен сбой в аналитике.', list: ['В настройках клана лидер распределяет права по 10 действиям между офицерами и участниками.', 'Опросы стали первым модулем с проверкой прав прямо в базе.', 'Добавлен уровень клана по очкам текущего сезона с прогрессом до следующего.', 'Исправлена ошибка, из-за которой вкладка «Аналитика» могла не открываться.'] },
     { v: 'v22.15', date: '30 ноября', t: 'Фильтры журнала', d: 'Журнал клана можно фильтровать по действию и участнику.', list: ['Выбор типа действия из списка.', 'Поиск по инициатору и цели.', 'Счётчик «найдено из общего числа».'] },
     { v: 'v22.14', date: '30 ноября', t: 'Опросы клана', d: 'Появились голосования: один голос на участника, результаты в реальном времени и закрытие опроса.', list: ['Создание опроса с 2–10 вариантами и необязательной датой закрытия.', 'Голосование одной кнопкой с мгновенной диаграммой результатов.', 'Отмена голоса, закрытие и удаление — для лидера и офицеров.', 'Доступ через вкладку «Опросы» и быстрые вкладки.'] },
     { v: 'v22.13', date: '30 ноября', t: 'Создание клана и мелочи интерфейса', d: 'После создания клана сразу открывается кабинет, профиль создаётся автоматически, уведомления стали читаемее.', list: ['Создание клана и вход по инвайту теперь сразу переводят в кабинет.', 'Профиль нового пользователя создаётся автоматически — заявки работают без ручного шага.', 'Проверка названия клана: длина 2–40 и защита от дублей.', 'Непрочитанные уведомления получили отступ от синей линии.'] },
@@ -1228,7 +1239,7 @@ function showLanding(errText, invited) {
       <svg class="dc d3" data-reveal viewBox="0 0 200 60"><path d="M0 30h40l10-20 10 40 10-40 10 40 10-20h110" fill="none" stroke="currentColor"/></svg>
       <div class="dc d4"></div><div class="dc d5"></div>
     </div>
-    <nav class="land-nav"><div class="logo"><i>⚡</i><span>ClanPulse</span><b class="cp-build">v22.15</b></div>
+    <nav class="land-nav"><div class="logo"><i>⚡</i><span>ClanPulse</span><b class="cp-build">v22.16</b></div>
       <div class="land-links nav-links"><a data-reveal href="#land-features">Что внутри</a><a data-reveal href="#land-systems">Системы и показатели</a><a data-reveal href="#land-flow">Как это работает</a><a data-reveal href="#land-hooks">Хуки и психология</a><a data-reveal href="#land-updates">Обновления</a></div>
       <div class="lbtns">${back}<button class="ghost" data-sfx-toggle aria-label="Звуки кнопок">${sfxOn ? ICONS.sound : ICONS.mute}</button><button class="ghost" data-max-toggle aria-label="Режим: нормальный текст">[М]</button>
         <button class="ghost" data-theme-panel aria-label="Настроить цвета" title="Настроить цвета">${ICONS.palette}</button></div></nav>
@@ -1291,7 +1302,7 @@ function showLanding(errText, invited) {
         <ul class="upd-list">${c.list.map(x => `<li>${esc(x)}</li>`).join('')}</ul></article>`).join('')}</div>
       <a class="upd-more" href="/changelog">Смотреть все обновления →</a></section>
     <footer class="land-foot">ClanPulse · Сделано для кланов, которые играют вместе<br>
-      <a href="privacy.html">Конфиденциальность</a> · <a href="terms.html">Условия</a> · <a href="changelog.html">Обновления</a> · <a href="mailto:angrybambrbs@gmail.com?subject=ClanPulse%20%C2%B7%20%D0%BE%D0%B1%D1%80%D0%B0%D1%82%D0%BD%D0%B0%D1%8F%20%D1%81%D0%B2%D1%8F%D0%B7%D1%8C">Обратная связь</a><br>сборка v22.15</footer>
+      <a href="privacy.html">Конфиденциальность</a> · <a href="terms.html">Условия</a> · <a href="changelog.html">Обновления</a> · <a href="mailto:angrybambrbs@gmail.com?subject=ClanPulse%20%C2%B7%20%D0%BE%D0%B1%D1%80%D0%B0%D1%82%D0%BD%D0%B0%D1%8F%20%D1%81%D0%B2%D1%8F%D0%B7%D1%8C">Обратная связь</a><br>сборка v22.16</footer>
   </div>`;
   const lerrEl = app.querySelector('#lerr');
   if (lerrEl) lerrEl.style.display = (errText || invited) ? 'block' : 'none';
@@ -1692,13 +1703,13 @@ async function viewPolls() {
         <div class="poll-bar"><i style="width:${pct}%"></i></div><span class="mut">${count} · ${pct}%</span></div>`;
     }).join('');
     const actions = [];
-    if (canEdit()) actions.push(`<button class="ghost" data-close-poll="${escAttr(p.id)}" ${isOpen ? '' : 'disabled'}>Закрыть</button><button class="ghost" data-del-poll="${escAttr(p.id)}">Удалить</button>`);
+    if (can('polls')) actions.push(`<button class="ghost" data-close-poll="${escAttr(p.id)}" ${isOpen ? '' : 'disabled'}>Закрыть</button><button class="ghost" data-del-poll="${escAttr(p.id)}">Удалить</button>`);
     if (mine.has(p.id)) actions.push(`<button class="ghost" data-unvote="${escAttr(p.id)}">Отменить голос</button>`);
     return `<div class="card"><div class="top"><h2 style="margin:0">${esc(p.question)}</h2><span class="chip ${isOpen ? '' : 'mut'}">${isOpen ? 'Открыт' : 'Закрыт'}</span></div>
       <p class="mut">${fmtTime(p.created_at)}${p.closes_at ? ' · до ' + fmtTime(p.closes_at) : ''} · ${total} голос(ов)</p>${rows}
       ${actions.length ? `<div class="row" style="margin-top:10px">${actions.join('')}</div>` : ''}</div>`;
   }).join('');
-  const createCard = canEdit() ? `<div class="card"><h2>Новый опрос</h2>
+  const createCard = can('polls') ? `<div class="card"><h2>Новый опрос</h2>
     <label class="fld"><span>Вопрос</span><input id="poll_q" maxlength="300" placeholder="Например, какой режим добавить в календарь?"></label>
     <label class="fld"><span>Варианты — по одному на строку, от 2 до 10</span><textarea id="poll_opts" placeholder="Потасовка&#10;Турнир&#10;Захват базы"></textarea></label>
     <label class="fld"><span>Автоматическое закрытие (необязательно)</span><input id="poll_close" type="datetime-local"></label>
@@ -1745,9 +1756,12 @@ async function viewPolls() {
 
 function render() {
   const tabs = [['dash', 'Дашборд'], ['quests', 'Квесты недели'], ['clan', 'Клан'], ['rating', 'Рейтинг']];
-  if (canEdit()) tabs.push(['match', 'Новый бой']);
+  if (can('match')) tabs.push(['match', 'Новый бой']);
   tabs.push(['history', 'История'], ['stats', 'Аналитика'], ['seasons', 'Сезоны'], ['polls', 'Опросы'], ['tactics', 'Тактика'], ['events', 'События'], ['tours', 'Турниры'], ['chat', 'Чат клана'], ['team', 'Команда']);
-  if (canEdit()) tabs.push(['roster', 'Состав'], ['apps', 'Заявки'], ['audit', 'Журнал'], ['treasury', 'Казна']);
+  if (can('roster')) tabs.push(['roster', 'Состав']);
+  if (can('apps')) tabs.push(['apps', 'Заявки']);
+  if (can('audit')) tabs.push(['audit', 'Журнал']);
+  if (can('treasury')) tabs.push(['treasury', 'Казна']);
   if (myRole === 'owner') tabs.push(['settings', 'Клан в поиске']);
   tabs.push(['catalog', 'Каталог снаряжения'], ['global', 'Глобальный чат'], ['dm', 'Сообщения'], ['notifs', 'Уведомления'], ['badges', 'Достижения'], ['profile', 'Профиль']);
   if (isAdmin) tabs.push(['admin', 'Модерация']);
@@ -2562,6 +2576,16 @@ async function viewSettings() {
   const goals = c.goals || [];
   const expected = ['faction', 'tier', 'min_gear_level', 'min_kd', 'min_ehp', 'min_speed', 'chat_mode', 'links', 'tournaments_per_week', 'brawls_per_week', 'open_slots', 'contact', 'needs_mic', 'about', 'goals'];
   const missing = expected.filter(k => !(k in c));
+  const pr = myRole === 'owner' ? await sb.from('clan_role_permissions').select('role,perm,allowed').eq('clan_id', clan.id) : { data: [] };
+  const permMap = new Map((pr.data || []).map(r => [r.role + ':' + r.perm, !!r.allowed]));
+  const permChecked = (r, p) => {
+    const k = r + ':' + p;
+    const v = permMap.has(k) ? permMap.get(k) : (r === 'officer' && CLAN_PERM_OFFICER_DEFAULT.includes(p));
+    return v ? 'checked' : '';
+  };
+  const permCard = myRole === 'owner' ? `<div class="card"><div class="top"><h2>Права ролей</h2><span class="mut">Лидер — всегда полный доступ</span></div>
+    <div class="wrap"><table><tr><th>Действие</th><th>Лидер</th><th>Офицер</th><th>Участник</th></tr>${CLAN_PERMS.map(([p, l]) => `<tr><td>${esc(l)}</td><td><input type="checkbox" checked disabled aria-label="Лидер"></td>${['officer', 'viewer'].map(r => `<td><input type="checkbox" data-perm="${r}:${p}" ${permChecked(r, p)} aria-label="${esc(r)}"></td>`).join('')}</tr>`).join('')}</table></div>
+    <button id="perm_save">Сохранить права</button></div>` : '';
   body.innerHTML = `<div class="card"><h2>Клан в поиске</h2>
     <div class="row" style="align-items:center">${c.avatar_url ? `<img class="av" src="${esc(c.avatar_url)}" alt="">` : '<div class="av" style="background:var(--bd)"></div>'}
     <input type="file" id="s_file" accept="image/png,image/jpeg,image/webp">${c.avatar_url ? '<button class="ghost" id="s_rmav">Убрать аватарку</button>' : ''}</div>
@@ -2584,7 +2608,7 @@ async function viewSettings() {
     ${fld('Ссылки (по одной на строку: Название | https://…)', `<textarea id="s_links" placeholder="Discord | https://discord.gg/…">${esc((c.links || []).map(l => l.label + ' | ' + l.url).join('\n'))}</textarea>`)}
     <p class="mut">Тир в игре зависит от рейтинга: S — топ-8 от 2000, A — выше 2000, B — 1750–1999, C — 1500–1749, D — 1250–1499, E — до 1249. Здесь он указывается лидером и не проверяется.</p>
     ${missing.length ? `<p class="err" style="font-size:12px">В базе отсутствуют колонки: ${esc(missing.join(', '))}. Эти поля не сохранятся — выполни supabase/clan_settings_columns.sql в Supabase SQL Editor.</p>` : ''}
-    <button id="s_save">Сохранить</button></div><div id="verif"></div>`;
+    <button id="s_save">Сохранить</button></div>${permCard}<div id="verif"></div>`;
   setupAvatar();
   viewVerification();
   document.getElementById('s_save').onclick = async () => {
@@ -2601,6 +2625,18 @@ async function viewSettings() {
     const { error: e } = await sb.from('clans').update(clean).eq('id', clan.id);
     if (e) return alert(e.message);
     alert(skipped.length ? 'Сохранено. Пропущены отсутствующие в базе поля: ' + skipped.join(', ') : 'Сохранено');
+  };
+  const ps = document.getElementById('perm_save');
+  if (ps) ps.onclick = async () => {
+    const rows = [...body.querySelectorAll('[data-perm]')].map(el => {
+      const [role, perm] = el.dataset.perm.split(':');
+      return { clan_id: clan.id, role, perm, allowed: el.checked };
+    });
+    const { error } = await sb.from('clan_role_permissions').insert(rows, { onConflict: 'clan_id,role,perm' });
+    if (error) return alert(error.message);
+    const fresh = await sb.from('clan_role_permissions').select('perm,allowed').eq('clan_id', clan.id).eq('role', myRole);
+    clanPerms = Object.fromEntries((fresh.data || []).map(r => [r.perm, !!r.allowed]));
+    alert('Права сохранены.');
   };
 }
 
@@ -2693,6 +2729,17 @@ async function viewStats() {
     + rows('Лучший новичок', newcomers);
   const bp = (v, l) => `<button class="ghost ${statPeriod === v ? 'on' : ''}" data-sp="${v}">${l}</button>`;
   const bg = (v, l) => `<button class="ghost ${statGroup === v ? 'on' : ''}" data-sg="${v}">${l}</button>`;
+  const season = seasonRange(new Date());
+  let seasonRows = [], hall = [], curSeason = null;
+  try {
+    const cs = await sb.from('clan_seasons').select('*').eq('clan_id', clan.id).eq('name', season.name).maybeSingle();
+    curSeason = cs.data || null;
+    const [sr, hr] = await Promise.all([
+      curSeason ? sb.from('clan_season_results').select('*,players(nick)').eq('clan_id', clan.id).eq('season_id', curSeason.id).order('rank', { ascending: true }).limit(20) : Promise.resolve({ data: [] }),
+      sb.from('clan_seasons').select('*').eq('clan_id', clan.id).order('starts_at', { ascending: false }).limit(8)
+    ]);
+    seasonRows = sr.data || []; hall = hr.data || [];
+  } catch (_) {}
   // Прогресс игроков: первая половина боёв против второй.
   const nickOf = id => (pl.data.find(p => p.id === id) || {}).nick || '—';
   const byPlayer = new Map();
@@ -2705,6 +2752,15 @@ async function viewStats() {
     return { nick: nickOf(id), n: arr.length, first, last, delta: last - first };
   }).filter(x => x.n >= 4).sort((a, b) => b.delta - a.delta).slice(0, 5);
   const progressRows = progress.length ? progress.map(x => `<div class="prow"><b>${esc(x.nick)}</b><span class="mut">${x.first.toFixed(2)} → ${x.last.toFixed(2)}</span><span style="color:${x.delta >= 0 ? 'var(--ok)' : 'var(--err)'}">${x.delta >= 0 ? '+' : ''}${x.delta.toFixed(2)}</span></div>`).join('') : '<p class="mut">Недостаточно боёв для сравнения.</p>';
+  const seasonPoints = seasonRows.reduce((a, r) => a + (+r.score || 0), 0);
+  const LEVEL_STEPS = [0, 500, 1500, 3000, 6000];
+  let clanLevel = 1;
+  while (clanLevel < 4 && seasonPoints >= LEVEL_STEPS[clanLevel]) clanLevel++;
+  const nextStep = LEVEL_STEPS[clanLevel];
+  const levelPct = nextStep ? Math.min(100, Math.round((seasonPoints - LEVEL_STEPS[clanLevel - 1]) / (nextStep - LEVEL_STEPS[clanLevel - 1]) * 100)) : 100;
+  const levelCard = `<div class="card" style="margin-top:14px"><div class="top"><h2>Уровень клана</h2><span class="chip">LVL ${clanLevel}</span></div>
+    <p class="mut">Сезон ${esc(season.name)} · ${seasonPoints} очков. Уровень косметический и считается только из очков сезона — права и роли не меняются.</p>
+    <div class="poll-bar"><i style="width:${levelPct}%"></i></div><p class="mut">${nextStep ? 'До уровня ' + (clanLevel + 1) + ': ' + (nextStep - seasonPoints) + ' очков' : 'Максимальный уровень'}</p></div>`;
   const seasonOpts = hall.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
   if (!cmpSeasonA && hall[0]) cmpSeasonA = hall[0].id;
   if (!cmpSeasonB && hall[1]) cmpSeasonB = hall[1].id;
@@ -2712,17 +2768,6 @@ async function viewStats() {
     <div class="row"><label class="fld" style="flex:1"><span>Сезон A</span><select id="cmp_a">${seasonOpts}</select></label><label class="fld" style="flex:1"><span>Сезон B</span><select id="cmp_b">${seasonOpts}</select></label></div>
     <div id="season_compare_body" class="wrap"><p class="mut">Выбери два сезона для сравнения.</p></div>
     <h3 style="font-size:14px;margin:14px 0 8px">Прогресс игроков (K/D: первая половина → вторая)</h3>${progressRows}</div>`;
-    const season = seasonRange(new Date());
-  let seasonRows=[], hall=[], curSeason=null;
-  try {
-    const cs = await sb.from('clan_seasons').select('*').eq('clan_id',clan.id).eq('name',season.name).maybeSingle();
-    curSeason = cs.data || null;
-    const [sr,hr]=await Promise.all([
-      curSeason ? sb.from('clan_season_results').select('*,players(nick)').eq('clan_id',clan.id).eq('season_id',curSeason.id).order('rank',{ascending:true}).limit(20) : Promise.resolve({data:[]}),
-      sb.from('clan_seasons').select('*').eq('clan_id',clan.id).order('starts_at',{ascending:false}).limit(8)
-    ]);
-    seasonRows=sr.data||[]; hall=hr.data||[];
-  } catch(_){}
   const seasonCard = `<div class="card" style="margin-top:14px"><div class="top"><h3>Сезон ${esc(season.name)}</h3><div class="mut">${season.start} — ${season.end}</div></div><p class="mut">Косметические награды по итогам сезона. Роли не меняются автоматически.</p>${seasonRows.length?`<div class="wrap"><table><tr><th>#</th><th>Игрок</th><th>Очки</th><th>MVP</th><th>Награда</th></tr>${seasonRows.map(r=>`<tr><td>${r.rank||''}</td><td>${esc((r.players&&r.players.nick)||r.nick||'—')}</td><td>${r.score||0}</td><td>${r.mvp_count||0}</td><td>${esc(r.reward||'')}</td></tr>`).join('')}</table></div>`:'<p class="mut">Итоги сезона ещё не зафиксированы.</p>'}<div class="row" style="margin-top:10px">${canEdit()?'<button class="ghost" id="season_finalize">Зафиксировать сезон</button>':''}</div><h4 style="margin-top:14px">Зал славы</h4>${hall.length?hall.map(h=>`<div class="rowline"><span><b>${esc(h.name)}</b> <span class="mut">${esc(h.starts_at||'')}—${esc(h.ends_at||'')}</span></span><span class="mut">${esc(h.status||'')}</span></div>`).join(''):'<p class="mut">Пока нет закрытых сезонов.</p>'}</div>`;
 body.innerHTML = pgHead('Аналитика', 'Динамика боёв, винрейт и эффективность игроков.',
       `${bp(7, '7 дней')}${bp(30, '30 дней')}${bp(0, 'Всё время')}${bg('day', 'По дням')}${bg('week', 'По неделям')}`)
@@ -2731,7 +2776,7 @@ body.innerHTML = pgHead('Аналитика', 'Динамика боёв, вин
     <div class="stat"><b>${allN ? Math.round(allW / allN * 100) + '%' : '—'}</b><span>винрейт</span></div>
     <div class="stat"><b>${allD ? (allK / allD).toFixed(2) : '—'}</b><span>средний K/D</span></div></div>${chart}${trend}</div>
     ${modeCard}
-    <h2 style="margin:4px 0 12px">Топ клана</h2><div class="grid">${topBlock}</div>` + seasonCard + reportsCard;
+    <h2 style="margin:4px 0 12px">Топ клана</h2><div class="grid">${topBlock}</div>` + seasonCard + levelCard + reportsCard;
   body.querySelectorAll('[data-sp]').forEach(b => b.onclick = () => { statPeriod = Number(b.dataset.sp); viewStats(); });
   body.querySelectorAll('[data-sg]').forEach(b => b.onclick = () => { statGroup = b.dataset.sg; viewStats(); });
   const sf = document.getElementById('season_finalize');
