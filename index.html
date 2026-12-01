@@ -1316,7 +1316,7 @@ function showLanding(errText, invited) {
         <ul class="upd-list">${c.list.map(x => `<li>${esc(x)}</li>`).join('')}</ul></article>`).join('')}</div>
       <a class="upd-more" href="/changelog">Смотреть все обновления →</a></section>
     <footer class="land-foot">ClanPulse · Сделано для кланов, которые играют вместе<br>
-      <a href="privacy.html">Конфиденциальность</a> · <a href="terms.html">Условия</a> · <a href="changelog.html">Обновления</a> · <a href="mailto:angrybambrbs@gmail.com?subject=ClanPulse%20%C2%B7%20%D0%BE%D0%B1%D1%80%D0%B0%D1%82%D0%BD%D0%B0%D1%8F%20%D1%81%D0%B2%D1%8F%D0%B7%D1%8C">Обратная связь</a><br>сборка v22.18</footer>
+      <a href="about.html">О проекте</a> · <a href="privacy.html">Конфиденциальность</a> · <a href="terms.html">Условия</a> · <a href="changelog.html">Обновления</a> · <a href="mailto:angrybambrbs@gmail.com?subject=ClanPulse%20%C2%B7%20%D0%BE%D0%B1%D1%80%D0%B0%D1%82%D0%BD%D0%B0%D1%8F%20%D1%81%D0%B2%D1%8F%D0%B7%D1%8C">Обратная связь</a><br>сборка v22.18</footer>
   </div>`;
   const lerrEl = app.querySelector('#lerr');
   if (lerrEl) lerrEl.style.display = (errText || invited) ? 'block' : 'none';
@@ -2682,16 +2682,39 @@ async function viewVerification() {
 
 async function viewAdmin() {
   const body = document.getElementById('body');
+  const [fv, dr, fr] = await Promise.all([
+    sb.from('funnel_stats').select('event,created_at').order('created_at', { ascending: false }).limit(500),
+    sb.from('dm_reports').select('id,sender_id,reporter_id,reason,created_at').order('created_at', { ascending: false }).limit(50),
+    sb.from('referrals').select('code,referrer_id,user_id,created_at').order('created_at', { ascending: false }).limit(50)
+  ]);
+  const events = fv.data || [], reports = dr.data || [], refs = fr.data || [];
+  const count = e => events.filter(x => x.event === e).length;
+  const used = refs.filter(r => r.user_id).length;
+  const metricsCard = `<div class="card"><h2>Метрики воронки</h2>
+    <div class="topcard" style="margin-top:8px">
+      <div class="stat"><b>${count('sign_in')}</b><span>входов</span></div>
+      <div class="stat"><b>${count('clan_created')}</b><span>кланов создано</span></div>
+      <div class="stat"><b>${refs.length}</b><span>реферальных ссылок</span></div>
+      <div class="stat"><b>${used}</b><span>приглашений принято</span></div>
+    </div></div>`;
+  const reportsCard = `<div class="card"><h2>Жалобы на сообщения (${reports.length})</h2>
+    ${reports.length ? `<div class="wrap"><table><tr><th>Дата</th><th>Отправитель</th><th>Пожаловался</th><th>Причина</th><th></th></tr>
+      ${reports.map(r => `<tr data-report="${escAttr(r.id)}"><td>${esc(fmtTime(r.created_at))}</td><td>${esc(String(r.sender_id).slice(0,8))}</td><td>${esc(String(r.reporter_id).slice(0,8))}</td><td>${esc(r.reason || '—')}</td>
+        <td><button class="ghost" data-report-del="${escAttr(r.id)}">Удалить</button></td></tr>`).join('')}</table></div>` : '<p class="mut">Жалоб пока нет.</p>'}</div>`;
   const { data, error } = await sb.from('clan_verifications').select('*').eq('status', 'pending').order('created_at');
   if (error) return body.innerHTML = failBox(error);
-  if (!data.length) return body.innerHTML = `<div class="card empty"><div class="eico">${ICONS.shield}</div><h3>Заявок на проверку нет</h3><p>Здесь появятся кланы, которые запросили верификацию тира.</p></div>`;
   const urls = await Promise.all(data.map(v => sb.storage.from('verification-proofs').createSignedUrl(v.proof_path, 900)));
-  body.innerHTML = data.map((v, i) => { const u = urls[i].data && urls[i].data.signedUrl; return `<div class="card">
+  body.innerHTML = metricsCard + reportsCard + (data.length ? data.map((v, i) => { const u = urls[i].data && urls[i].data.signedUrl; return `<div class="card">
     <h2>${esc(v.clan_name)} · тир ${v.requested_tier}</h2>
     <p class="mut">Название в игре: ${esc(v.ingame_name || '—')}${v.note ? ' · ' + esc(v.note) : ''}</p>
     ${u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer"><img src="${esc(u)}" alt="" style="max-width:100%;border-radius:8px"></a>` : '<p class="err">Скриншот не загрузился</p>'}
     <div class="row" style="margin-top:8px"><select data-tier="${v.id}">${selOpts(TIERS, v.requested_tier)}</select>
-    <button data-ok="${v.id}">Подтвердить</button><button class="ghost" data-no="${v.id}">Отклонить</button></div></div>`; }).join('');
+    <button data-ok="${v.id}">Подтвердить</button><button class="ghost" data-no="${v.id}">Отклонить</button></div></div>`; }).join('') : '<div class="card empty"><div class="eico">'+ICONS.shield+'</div><h3>Заявок на проверку нет</h3><p>Здесь появятся кланы, которые запросили верификацию тира.</p></div>');
+  body.querySelectorAll('[data-report-del]').forEach(b => b.onclick = async () => {
+    const { error: e } = await sb.from('dm_reports').delete().eq('id', b.dataset.reportDel);
+    if (e) return alert(e.message);
+    viewAdmin();
+  });
   body.querySelectorAll('[data-ok]').forEach(b => b.onclick = async () => {
     const tier = body.querySelector(`[data-tier="${b.dataset.ok}"]`).value;
     const { error: e } = await sb.rpc('review_verification', { p_id: b.dataset.ok, p_approve: true, p_tier: tier, p_note: null });
@@ -3543,12 +3566,13 @@ function seasonRange(d=new Date()){ const y=d.getUTCFullYear(); const q=Math.flo
 async function viewDashboard() {
   const body = document.getElementById('body');
   const since = dashRange ? new Date(Date.now() - dashRange * 864e5).toISOString() : '1970-01-01T00:00:00Z';
-  const [mr, pl, sq, qr] = await Promise.all([
+  const [mr, pl, sq, qr, subR] = await Promise.all([
     sb.from('matches').select('id,played_at,mode,result,place,team_score,extra,match_stats(player_id,nick_raw,kills,deaths,assists,score)')
       .eq('clan_id', clan.id).gte('played_at', since).order('played_at', { ascending: false }).limit(200),
     sb.from('players').select('id,nick,user_id,squad_id,active,joined_at').eq('clan_id', clan.id),
     sb.from('squads').select('id,name').eq('clan_id', clan.id),
-    ensureWeeklyQuests(clan.id).catch(()=>[])
+    ensureWeeklyQuests(clan.id).catch(()=>[]),
+    sb.from('clan_subscriptions').select('plan_code,status,trial_ends_at,plans(title)').eq('clan_id', clan.id).maybeSingle().catch(()=>({data:null}))
   ]);
   const err = mr.error || pl.error || sq.error;
   if (err) return body.innerHTML = failBox(err);
@@ -3632,7 +3656,8 @@ async function viewDashboard() {
   const seg = (items, key, cur) => `<div class="db-seg">${items.map(([v, l]) => `<button data-${key}="${v}" class="${cur === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   body.innerHTML = `<div class="db-layout-${dashMode === 'side' ? 'side' : 'tiles'}">
     <div class="db-head"><div class="db-brand"><div class="db-logo">${svg(24, '<path d="m12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/>')}</div>
-      <div><span class="db-kicker">ГЛАВНАЯ ПАНЕЛЬ КЛАНА</span><h2>${esc(clan.name)}</h2><p>Сводка лучших игроков, отрядов и достижений за выбранный период</p></div></div>
+      <div><span class="db-kicker">ГЛАВНАЯ ПАНЕЛЬ КЛАНА</span><h2>${esc(clan.name)}</h2><p>Сводка лучших игроков, отрядов и достижений за выбранный период</p>
+      ${subR.data ? `<span class="chip" style="margin-top:6px">${esc((subR.data.plans && subR.data.plans.title) || subR.data.plan_code)} · ${subR.data.status === 'trial' ? 'пробный период' : esc(subR.data.status)}</span>` : ''}</div></div>
       <div class="db-ctrls">${seg([[7, 'НЕДЕЛЯ'], [30, 'МЕСЯЦ'], [90, 'СЕЗОН']], 'range', dashRange)}
       ${seg([['side', 'САЙДБАР'], ['tiles', 'ПЛИТКИ']], 'mode', dashMode)}</div></div>
     <div class="db-kpis">
