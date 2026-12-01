@@ -1770,18 +1770,20 @@ async function viewPolls() {
 
 async function loadPulseRows(clanId, sinceIso, max = 10000) {
   const page = 1000, out = [];
-  for (let from = 0; from < max; from += page) {
-    const { data, error } = await sb.from('activity_events')
-      .select('user_id,kind,points,created_at')
-      .eq('clan_id', clanId)
-      .gte('created_at', sinceIso)
-      .order('created_at', { ascending: false })
-      .range(from, from + page - 1);
-    if (error) return { error };
-    out.push(...(data || []));
-    if (!data || data.length < page) break;
-  }
-  return { data: out };
+  try {
+    for (let from = 0; from < max; from += page) {
+      const { data, error } = await sb.from('activity_events')
+        .select('user_id,kind,points,created_at')
+        .eq('clan_id', clanId)
+        .gte('created_at', sinceIso)
+        .order('created_at', { ascending: false })
+        .range(from, from + page - 1);
+      if (error) return { error };
+      out.push(...(data || []));
+      if (!data || data.length < page) break;
+    }
+    return { data: out };
+  } catch (e) { return { error: e }; }
 }
 
 async function viewPulse() {
@@ -1789,11 +1791,15 @@ async function viewPulse() {
   const now = new Date();
   const ws = new Date(now); ws.setHours(0, 0, 0, 0); ws.setDate(ws.getDate() - ((ws.getDay() + 6) % 7));
   const seasonStart = new Date(ws); seasonStart.setDate(seasonStart.getDate() - 49);
-  const [pr, mr] = await Promise.all([
-    loadPulseRows(clan.id, seasonStart.toISOString()),
-    sb.from('clan_members').select('user_id,display_name').eq('clan_id', clan.id)
-  ]);
+  let pr, mr;
+  try {
+    [pr, mr] = await Promise.all([
+      loadPulseRows(clan.id, seasonStart.toISOString()),
+      sb.from('clan_members').select('user_id,display_name').eq('clan_id', clan.id)
+    ]);
+  } catch (e) { return body.innerHTML = failBox(e); }
   if (pr.error) return body.innerHTML = failBox(pr.error);
+  if (mr.error) return body.innerHTML = failBox(mr.error);
   const rows = pr.data || [];
   const names = Object.fromEntries((mr.data || []).map(m => [m.user_id, m.display_name || 'Участник']));
   const fmt = n => Number(n || 0).toLocaleString('ru-RU', { maximumFractionDigits: 1 });
@@ -2588,6 +2594,7 @@ function setupAvatar() {
   };
 }
 
+const VSTATUS = { pending: 'на рассмотрении', approved: 'одобрено', rejected: 'отклонено' };
 async function viewVerification() {
   const box = document.getElementById('verif');
   const [cl, vr] = await Promise.all([
@@ -2600,7 +2607,7 @@ async function viewVerification() {
   const c = cl.data, last = vr.data[0], pending = last && last.status === 'pending';
   box.innerHTML = `<div class="card"><h2>Проверка клана</h2>
     ${c.verified_tier ? `<p><b>✓ Клан проверен:</b> тир ${c.verified_tier}, ${new Date(c.verified_at).toLocaleDateString('ru-RU')}</p>` : '<p class="mut">Клан не проверен.</p>'}
-    ${last ? `<p class="mut">Последняя заявка: ${VSTATUS[last.status]}${last.reviewer_note ? '. ' + esc(last.reviewer_note) : ''}</p>` : ''}
+    ${last ? `<p class="mut">Последняя заявка: ${esc(VSTATUS[last.status] || last.status || 'неизвестно')}${last.reviewer_note ? '. ' + esc(last.reviewer_note) : ''}</p>` : ''}
     ${pending ? '<p class="mut">Заявка на рассмотрении, ответ придёт в эту вкладку.</p>' : `<div class="grid">
     ${fld('Тир, который нужно подтвердить', `<select id="v_tier">${selOpts(TIERS, '', 'Выбери')}</select>`)}
     ${fld('Название клана в игре', `<input id="v_name" value="${esc(clan.name)}">`)}
@@ -6113,9 +6120,11 @@ function eventSlotsHtml(e, slots, signups, names = {}, detailed = false) {
     return `<button class="ghost ${active ? 'on' : ''}" data-evjoin="${escAttr(e.id)}" data-evrole="${escAttr(s.role)}" title="Записаться: ${escAttr(s.role)}">${esc(s.role)} · ${going}/${s.capacity}</button>`;
   }).join('');
   const check = checkinOpen(e.starts_at)
-    ? (mine && mine.checked_in_at
-      ? '<span class="chip">✅ Чек-ин пройден</span>'
-      : `<button class="ghost" data-evcheckin="${escAttr(e.id)}">✅ Я в игре</button>`)
+    ? (!mine || mine.status !== 'going'
+      ? ''
+      : mine.checked_in_at
+        ? '<span class="chip">✅ Чек-ин пройден</span>'
+        : `<button class="ghost" data-evcheckin="${escAttr(e.id)}">✅ Я в игре</button>`)
     : (mine && mine.status === 'going' ? '<span class="mut">Чек-ин за 3 ч до старта</span>' : '');
   const state = mine
     ? (mine.status === 'waitlist'
@@ -6139,47 +6148,60 @@ async function joinEventSlot(eid, role, done = viewEvents) {
     sb.from('event_signups').select('user_id,role,status').eq('event_id', eid),
   ]);
   if (sl.error) return toast('Примени supabase/pulse_wave1.sql в Supabase → SQL Editor', 'err');
+  if (sg.error) return toast('Не удалось проверить состав. Примени supabase/pulse_wave1.sql в Supabase → SQL Editor', 'err');
   const slots = sl.data || [], signs = sg.data || [];
-  const cap = (slots.find(s => s.role === role) || {}).capacity || 99;
+  const slot = slots.find(s => s.role === role) || DEFAULT_EVENT_SLOTS.find(s => s.role === role);
+  if (!slot) return toast('Неизвестная роль: ' + role, 'err');
+  const cap = Number(slot.capacity) || 0;
   const mine = signs.find(s => s.user_id === user.id);
   const goingOthers = signs.filter(s => s.role === role && s.status === 'going' && s.user_id !== user.id).length;
   const takesSpot = !mine || mine.status !== 'going' || mine.role !== role;
   const status = takesSpot && goingOthers >= cap ? 'waitlist' : 'going';
-  const { error } = await sb.from('event_signups').upsert({
-    event_id: eid, user_id: user.id, role, status, updated_at: new Date().toISOString()
-  }, { onConflict: 'event_id,user_id' });
+  const payload = { event_id: eid, user_id: user.id, role, status, updated_at: new Date().toISOString() };
+  if (takesSpot) payload.checked_in_at = null;
+  const { error } = await sb.from('event_signups').upsert(payload, { onConflict: 'event_id,user_id' });
   if (error) return toast(error.message, 'err');
   await sb.from('event_rsvps').upsert({ event_id: eid, user_id: user.id, answer: 'yes', updated_at: new Date().toISOString() }, { onConflict: 'event_id,user_id' });
   try { await sb.rpc('event_refresh_waitlist', { p_event: eid }); } catch (e) {}
-  toast(status === 'waitlist' ? 'Мест нет — вы в листе ожидания' : 'Вы записаны: ' + role);
+  toast(status === 'waitlist' ? 'Мест нет — вы в листе ожидания' : 'Вы записаны: ' + role, 'ok');
   done();
 }
 async function declineEventSlot(eid, done = viewEvents) {
-  if (!sb || !user) return;
+  if (!sb || !clan || !user) return;
   const mineR = await sb.from('event_signups').select('role').eq('event_id', eid).eq('user_id', user.id).limit(1);
-  const role = (mineR.data && mineR.data[0] && mineR.data[0].role) || 'any';
-  const { error } = await sb.from('event_signups').upsert({
-    event_id: eid, user_id: user.id, role, status: 'declined', updated_at: new Date().toISOString()
-  }, { onConflict: 'event_id,user_id' });
-  if (error) return toast(error.message, 'err');
+  if (mineR.error) return toast(mineR.error.message, 'err');
+  const hasRow = !!(mineR.data && mineR.data[0]);
+  const role = (hasRow && mineR.data[0].role) || null;
+  if (hasRow) {
+    const { error } = await sb.from('event_signups').update({ status: 'declined', checked_in_at: null, updated_at: new Date().toISOString() })
+      .eq('event_id', eid).eq('user_id', user.id);
+    if (error) return toast(error.message, 'err');
+  }
   await sb.from('event_rsvps').upsert({ event_id: eid, user_id: user.id, answer: 'no', updated_at: new Date().toISOString() }, { onConflict: 'event_id,user_id' });
   try { await sb.rpc('event_refresh_waitlist', { p_event: eid }); } catch (e) {}
-  toast('Вы отказались от участия');
+  toast('Вы отказались от участия', 'ok');
   done();
 }
 async function checkinEventSlot(eid, done = viewEvents) {
-  if (!sb || !user) return;
+  if (!sb || !clan || !user) return;
   const er = await sb.from('clan_events').select('starts_at').eq('id', eid).limit(1);
+  if (er.error) return toast(er.error.message, 'err');
   const starts = er.data && er.data[0] && er.data[0].starts_at;
   if (!starts) return toast('Событие не найдено', 'err');
   if (!checkinOpen(starts)) return toast('Чек-ин открыт за 3 часа до старта и 2 часа после', 'err');
   const now = new Date().toISOString();
-  const { data, error } = await sb.from('event_signups').update({ checked_in_at: now, updated_at: now }).eq('event_id', eid).eq('user_id', user.id).select('id');
+  const { data, error } = await sb.from('event_signups').update({ checked_in_at: now, updated_at: now }).eq('event_id', eid).eq('user_id', user.id).eq('status', 'going').select('id');
   if (error) return toast(error.message, 'err');
   if (!data || !data.length) return toast('Сначала запишитесь на событие', 'err');
   await sb.from('event_rsvps').upsert({ event_id: eid, user_id: user.id, answer: 'yes', updated_at: now }, { onConflict: 'event_id,user_id' });
-  toast('Чек-ин отмечен: +10 к Пульсу');
+  toast('Чек-ин отмечен: +10 к Пульсу', 'ok');
   done();
+}
+function toggleForm(id, btn) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.hidden = !el.hidden;
+  if (btn) btn.classList.toggle('on', !el.hidden);
 }
 let cpEventModal = null, cpModalKey = null;
 function bodyEl() { return cpEventModal || document; }
@@ -6255,7 +6277,7 @@ async function viewEvents() {
   }).join('');
   const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate()+1); tomorrow.setHours(20,0,0,0);
   const tourCard = `<div class="card"><div class="top"><h2>Турнирный хаб</h2><div class="mut">Без фиксированной сетки: чек-ин, раунды и итог по факту.</div></div>
-    ${canEdit()?`<div class="grid" style="margin-top:10px">
+    ${canEdit()?`<div id="tour_form" hidden style="margin-top:10px"><div class="grid" style="margin-top:10px">
       ${fld('Название', '<input id="t_title" placeholder="Clan War / Турнир">')}
       ${fld('Время (опц.)', '<input type="datetime-local" id="t_dt">')}
       ${fld('Формат', '<input id="t_format" placeholder="5v5, BO1/BO3, custom">')}
@@ -6270,7 +6292,7 @@ async function viewEvents() {
     ${fld('Раунды/соперники по факту', '<textarea id="t_rounds" rows="3" placeholder="R1 vs Team A — win 13:7\nR2 vs Team B — loss 9:13"></textarea>')}
     ${fld('Рекап', '<textarea id="t_recap" rows="2" placeholder="Короткий итог"></textarea>')}
     <details style="margin:8px 0"><summary>Чек-ин / ростер</summary><div class="grid" style="margin-top:8px">${(players||[]).map(p=>`<label class="check"><input type="checkbox" data-tp="${p.id}" data-nick="${esc(p.nick)}"> ${esc(p.nick)}</label>`).join('')}</div></details>
-    <button class="ghost" id="t_add">Сохранить турнир</button>`:''}
+    <button class="ghost" id="t_add">Сохранить турнир</button></div>`:''}
     ${tours.length ? tours.map(t=>`<div class="card" style="margin-top:10px"><div class="top"><b>${esc(t.title)}</b><span class="chip">${esc(t.status||'planned')}</span></div>
       <div class="mut">${t.starts_at?fmtTime(t.starts_at):'время по факту'} ${t.format?'· '+esc(t.format):''}</div>
       <div class="mut" style="margin-top:6px">Ростер: ${(t.roster||[]).map(r=>esc(r.nick||r)).join(', ')||'—'}</div>
@@ -6336,6 +6358,8 @@ async function viewEvents() {
   if (evn) evn.onclick = () => toggleForm('event_form', evn);
   const zbtn = document.getElementById('zone_new');
   if (zbtn) zbtn.onclick = () => toggleForm('zone_form', zbtn);
+  const tnb = document.getElementById('tour_new_btn');
+  if (tnb) tnb.onclick = () => toggleForm('tour_form', tnb);
   const er = document.getElementById('e_repeat'), ed = document.getElementById('e_days'), dt = document.getElementById('e_dt'), next = document.getElementById('e_next');
   const calcNext = () => {
     if (!er || er.value === 'once') { ed && (ed.hidden = true); if (next) next.textContent = ''; return; }
