@@ -113,6 +113,9 @@ button:disabled{opacity:.55;cursor:default;transform:none;box-shadow:none;filter
 a.chip{text-decoration:none}
 a.chip:hover{border-color:var(--ac);color:var(--tx)}
 .chip.ok{border-color:var(--ac);color:var(--tx);background:rgba(var(--ac-rgb),.12)}
+.rowline{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--bd);font-size:13px}
+.rowline:last-child{border-bottom:0}
+.rowline b{white-space:nowrap}
 .av.ph{display:flex;align-items:center;justify-content:center;background:var(--in2);color:var(--mut);font-weight:600}
 .av.lg{width:72px;height:72px;border-radius:14px;font-size:22px}
 .okc{color:var(--ac2)}
@@ -1563,10 +1566,11 @@ const NAV_ICON = {
   settings: ICONS.gear, chat: ICONS.chat, catalog: ICONS.box, dm: ICONS.mail,
   notifs: ICONS.bell, profile: ICONS.user, admin: ICONS.shield, search: ICONS.search,
   myapps: ICONS.file, start: ICONS.plus, player: ICONS.user,
+  pulse: svg(16, '<path d="M3 12h4l2-6 4 12 2-6h6"/>'),
   global: svg(16, '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>')
 };
 const NAV_GROUP = {
-  dash: 'Разделы', quests: 'Разделы', clan: 'Разделы', rating: 'Разделы', match: 'Разделы', history: 'Разделы', stats: 'Разделы', seasons: 'Разделы', events: 'Разделы', tours: 'Разделы', tactics: 'Разделы', chat: 'Разделы', team: 'Разделы',
+  dash: 'Разделы', quests: 'Разделы', clan: 'Разделы', rating: 'Разделы', match: 'Разделы', history: 'Разделы', stats: 'Разделы', pulse: 'Разделы', seasons: 'Разделы', events: 'Разделы', tours: 'Разделы', tactics: 'Разделы', chat: 'Разделы', team: 'Разделы',
   roster: 'Управление', apps: 'Управление', audit: 'Управление', treasury: 'Управление', settings: 'Управление',
   search: 'Клан', myapps: 'Клан', start: 'Клан',
   catalog: 'Аккаунт', dm: 'Аккаунт', notifs: 'Аккаунт', badges: 'Аккаунт', profile: 'Аккаунт', admin: 'Аккаунт', global: 'Аккаунт'
@@ -1764,10 +1768,88 @@ async function viewPolls() {
   };
 }
 
+async function loadPulseRows(clanId, sinceIso, max = 10000) {
+  const page = 1000, out = [];
+  for (let from = 0; from < max; from += page) {
+    const { data, error } = await sb.from('activity_events')
+      .select('user_id,kind,points,created_at')
+      .eq('clan_id', clanId)
+      .gte('created_at', sinceIso)
+      .order('created_at', { ascending: false })
+      .range(from, from + page - 1);
+    if (error) return { error };
+    out.push(...(data || []));
+    if (!data || data.length < page) break;
+  }
+  return { data: out };
+}
+
+async function viewPulse() {
+  const body = document.getElementById('body');
+  const now = new Date();
+  const ws = new Date(now); ws.setHours(0, 0, 0, 0); ws.setDate(ws.getDate() - ((ws.getDay() + 6) % 7));
+  const seasonStart = new Date(ws); seasonStart.setDate(seasonStart.getDate() - 49);
+  const [pr, mr] = await Promise.all([
+    loadPulseRows(clan.id, seasonStart.toISOString()),
+    sb.from('clan_members').select('user_id,display_name').eq('clan_id', clan.id)
+  ]);
+  if (pr.error) return body.innerHTML = failBox(pr.error);
+  const rows = pr.data || [];
+  const names = Object.fromEntries((mr.data || []).map(m => [m.user_id, m.display_name || 'Участник']));
+  const fmt = n => Number(n || 0).toLocaleString('ru-RU', { maximumFractionDigits: 1 });
+  const pointsOf = list => list.reduce((s, r) => s + Number(r.points || 0), 0);
+  const ranking = list => {
+    const m = new Map();
+    list.forEach(r => m.set(r.user_id, (m.get(r.user_id) || 0) + Number(r.points || 0)));
+    return [...m.entries()].map(([uid, pts]) => ({ uid, pts, name: names[uid] || 'Участник' })).filter(x => x.pts > 0).sort((a, b) => b.pts - a.pts);
+  };
+  const weekRows = rows.filter(r => new Date(r.created_at) >= ws);
+  const myWeek = weekRows.filter(r => r.user_id === user.id);
+  const mySeason = rows.filter(r => r.user_id === user.id);
+  const weekRank = ranking(weekRows), seasonRank = ranking(rows);
+  const myWeekRank = weekRank.findIndex(x => x.uid === user.id) + 1;
+  const mySeasonRank = seasonRank.findIndex(x => x.uid === user.id) + 1;
+  const teamWeek = pointsOf(weekRows), TEAM_GOAL = 500;
+  const pct = Math.min(100, Math.round(teamWeek / TEAM_GOAL * 100));
+  const weeks = Array.from({ length: 8 }, (_, i) => {
+    const s = new Date(ws); s.setDate(s.getDate() - (7 - i) * 7);
+    const e = new Date(s); e.setDate(e.getDate() + 7);
+    return { s, e, pts: pointsOf(rows.filter(r => { const t = new Date(r.created_at); return t >= s && t < e; })) };
+  });
+  const maxWeek = Math.max(1, ...weeks.map(w => w.pts));
+  const medal = i => ['🥇', '🥈', '🥉'][i] || (i + 1) + '.';
+  const topList = list => list.length
+    ? list.slice(0, 10).map((x, i) => `<div class="rowline"><span>${medal(i)} ${esc(x.name)}${x.uid === user.id ? ' <span class="chip">вы</span>' : ''}</span><b>${fmt(x.pts)}</b></div>`).join('')
+    : '<p class="mut">Пока нет очков — самое время начать.</p>';
+  const KIND = { match: 'Матчи', win: 'Победы', rsvp: 'RSVP', checkin: 'Check-in', tactic: 'Тактики', chat: 'Чат', recruit: 'Рекрутинг', manual: 'Вручную' };
+  const myByKind = Object.entries(KIND).map(([k, label]) => ({ label, pts: pointsOf(myWeek.filter(r => r.kind === k)) })).filter(x => x.pts > 0);
+  body.innerHTML = pgHead('Пульс клана', 'Очки вклада за неделю и сезон. Начисляются автоматически, без ручного контроля.', '')
+    + `<div class="card"><div class="top"><h2 style="margin:0">Командная цель недели</h2><span class="chip">${pct}%</span></div>
+      <p class="mut">${fmt(teamWeek)} из ${fmt(TEAM_GOAL)} очков. Цель общая, поэтому выгодно помогать друг другу, а не гнаться только за личным топом.</p>
+      <div class="poll-bar" style="height:10px"><i style="width:${pct}%"></i></div></div>`
+    + `<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:12px">
+      <div class="card"><div class="top"><h2 style="margin:0">Топ недели</h2><span class="mut">${weekRank.length} в игре</span></div>${topList(weekRank)}</div>
+      <div class="card"><div class="top"><h2 style="margin:0">Мой вклад</h2><span class="chip">${myWeekRank ? '#' + myWeekRank : '—'}</span></div>
+        <div class="rowline"><span>За неделю</span><b>${fmt(pointsOf(myWeek))}</b></div>
+        <div class="rowline"><span>За сезон (8 недель)</span><b>${fmt(pointsOf(mySeason))}${mySeasonRank ? ' · #' + mySeasonRank : ''}</b></div>
+        ${myByKind.length ? `<div style="margin-top:8px">${myByKind.map(x => `<div class="rowline"><span class="mut">${x.label}</span><span>${fmt(x.pts)}</span></div>`).join('')}</div>` : '<p class="mut" style="margin-top:8px">На этой неделе очков пока нет.</p>'}
+      </div></div>`
+    + `<div class="card" style="margin-top:12px"><h2>Динамика по неделям</h2>
+      <div style="display:flex;align-items:flex-end;gap:8px;height:140px;margin-top:12px">${weeks.map((w, i) => `<div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;height:100%" title="Неделя с ${w.s.toLocaleDateString('ru-RU')}: ${fmt(w.pts)} очков">
+        <span class="mut" style="font-size:11px">${fmt(w.pts)}</span>
+        <div style="width:100%;max-width:46px;height:${Math.max(4, Math.round(w.pts / maxWeek * 92))}px;background:var(--ac);border-radius:6px 6px 2px 2px;opacity:${i === 7 ? 1 : 0.5}"></div>
+        <span class="mut" style="font-size:10px">${w.s.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' })}</span>
+      </div>`).join('')}</div></div>`
+    + `<div class="card" style="margin-top:12px"><div class="top"><h2 style="margin:0">Сезон: топ-10</h2><span class="chip">8 недель</span></div>${topList(seasonRank)}</div>`
+    + `<div class="card" style="margin-top:12px"><h2>Как заработать очки</h2><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px">
+      ${[['Матч', '+5'], ['Победа', '+10'], ['RSVP «буду»', '+2'], ['Check-in на ивенте', '+10'], ['Тактика в галерею', '+5'], ['Сообщение в чат', '+0.5, до 10/день']].map(([a, b]) => `<div class="rowline"><span>${a}</span><b>${b}</b></div>`).join('')}
+    </div><p class="mut" style="margin-top:10px">Очки за матчи получают все участники, чьи ники распознаны в статистике боя. Чат-очки не начисляются за сообщения короче 3 символов.</p></div>`;
+}
+
 function render() {
   const tabs = [['dash', 'Дашборд'], ['quests', 'Квесты недели'], ['clan', 'Клан'], ['rating', 'Рейтинг']];
   if (can('match')) tabs.push(['match', 'Новый бой']);
-  tabs.push(['history', 'История'], ['stats', 'Аналитика'], ['seasons', 'Сезоны'], ['polls', 'Опросы'], ['tactics', 'Тактика'], ['events', 'События'], ['tours', 'Турниры'], ['chat', 'Чат клана'], ['team', 'Команда']);
+  tabs.push(['history', 'История'], ['stats', 'Аналитика'], ['pulse', 'Пульс'], ['seasons', 'Сезоны'], ['polls', 'Опросы'], ['tactics', 'Тактика'], ['events', 'События'], ['tours', 'Турниры'], ['chat', 'Чат клана'], ['team', 'Команда']);
   if (can('roster')) tabs.push(['roster', 'Состав']);
   if (can('apps')) tabs.push(['apps', 'Заявки']);
   if (can('audit')) tabs.push(['audit', 'Журнал']);
@@ -1778,7 +1860,7 @@ function render() {
   if (tab !== 'player' && !tabs.some(t => t[0] === tab)) tab = 'dash';
   saveTab();
   shell(clan.name, tabs, { dash: viewDashboard, quests: viewQuests, clan: () => viewClanCard(clan.id, () => { tab = 'dash'; render(); }), rating: viewRating, match: viewMatch, history: viewHistory, stats: viewStats, seasons: viewSeasons, tactics: viewTactics, roster: viewRoster, team: viewTeam, apps: viewApps, audit: viewAudit,
-    settings: viewSettings, profile: viewProfile, badges: viewBadges, admin: viewAdmin, chat: viewChat, dm: viewDm, notifs: viewNotifs, events: viewEvents, tours: viewTours, polls: viewPolls, player: viewPlayer, catalog: viewCatalog, global: viewGlobalChat, treasury: viewTreasury }, render, clan.avatar_url, ['dash', 'rating', 'match', 'tactics', 'events', 'polls', 'chat']);
+    settings: viewSettings, profile: viewProfile, badges: viewBadges, admin: viewAdmin, chat: viewChat, dm: viewDm, notifs: viewNotifs, events: viewEvents, tours: viewTours, polls: viewPolls, player: viewPlayer, catalog: viewCatalog, global: viewGlobalChat, treasury: viewTreasury, pulse: viewPulse }, render, clan.avatar_url, ['dash', 'rating', 'pulse', 'match', 'tactics', 'events', 'polls', 'chat']);
 }
 
 function renderHub() {
@@ -3002,7 +3084,7 @@ async function viewAudit() {
   qi.oninput = e => { auditQuery = e.target.value; clearTimeout(qi._t); qi._t = setTimeout(() => { const pos = e.target.selectionStart; viewAudit(); const again = document.getElementById('audit_q'); if (again) { again.focus(); again.setSelectionRange(pos, pos); } }, 250); };
 }
 let period = 30;
-const failBox = e => '<div class="card err">' + esc(e.message) + (/row-level security|bucket not found|storage\//i.test(e.message) ? '<br>Выполни supabase/storage.sql в Supabase → SQL Editor.' : '') + (/squads/i.test(e.message) ? '<br>Выполни squads.sql в Supabase → SQL Editor.' : '') + (/clan_invites|display_name|touch_member|join_clan|create_invite/i.test(e.message) ? '<br>Выполни invites.sql в Supabase → SQL Editor.' : '') + (/profiles|clan_directory|clan_applications|apply_to_clan|decide_application|min_gear_level/i.test(e.message) ? '<br>Выполни directory.sql в Supabase → SQL Editor.' : '') + (/avatar_url|min_speed|speed|links/i.test(e.message) ? '<br>Выполни clan_profile.sql в Supabase → SQL Editor.' : '') + (/verification|platform_admins|verified_tier|request_verification|review_verification/i.test(e.message) ? '<br>Выполни verification.sql в Supabase → SQL Editor.' : '') + (/clan_messages|direct_messages|user_cards|chat_mode|touch_card/i.test(e.message) ? '<br>Выполни chat.sql в Supabase → SQL Editor.' : '') + (/clan_events|event_rsvps|team_score/i.test(e.message) ? '<br>Выполни matches_events.sql в Supabase → SQL Editor.' : '') + '</div>';
+const failBox = e => '<div class="card err">' + esc(e.message) + (/row-level security|bucket not found|storage\//i.test(e.message) ? '<br>Выполни supabase/storage.sql в Supabase → SQL Editor.' : '') + (/squads/i.test(e.message) ? '<br>Выполни squads.sql в Supabase → SQL Editor.' : '') + (/clan_invites|display_name|touch_member|join_clan|create_invite/i.test(e.message) ? '<br>Выполни invites.sql в Supabase → SQL Editor.' : '') + (/profiles|clan_directory|clan_applications|apply_to_clan|decide_application|min_gear_level/i.test(e.message) ? '<br>Выполни directory.sql в Supabase → SQL Editor.' : '') + (/avatar_url|min_speed|speed|links/i.test(e.message) ? '<br>Выполни clan_profile.sql в Supabase → SQL Editor.' : '') + (/verification|platform_admins|verified_tier|request_verification|review_verification/i.test(e.message) ? '<br>Выполни verification.sql в Supabase → SQL Editor.' : '') + (/clan_messages|direct_messages|user_cards|chat_mode|touch_card/i.test(e.message) ? '<br>Выполни chat.sql в Supabase → SQL Editor.' : '') + (/clan_events|event_rsvps|team_score/i.test(e.message) ? '<br>Выполни matches_events.sql в Supabase → SQL Editor.' : '') + (/activity_events|event_slots|event_signups|award_activity|event_refresh_waitlist/i.test(e.message) ? '<br>Выполни supabase/pulse_wave1.sql в Supabase → SQL Editor.' : '') + '</div>';
 let ratingSquad = '';
 
 async function viewRating() {
@@ -6006,6 +6088,120 @@ function downloadIcs(e){
   const blob = new Blob([eventIcs(e)], {type:'text/calendar;charset=utf-8'});
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = (e.title||e.kind||'event') + '.ics'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
 }
+const DEFAULT_EVENT_SLOTS = [
+  { role: 'Штурм', capacity: 4 },
+  { role: 'Снайпер', capacity: 2 },
+  { role: 'Поддержка', capacity: 2 },
+  { role: 'Разведка', capacity: 2 },
+];
+let pulseSqlHintShown = false;
+const eventRolesFor = (eid, slots) => {
+  const own = (slots || []).filter(s => s.event_id === eid);
+  return own.length ? own : DEFAULT_EVENT_SLOTS.map(s => ({ event_id: eid, ...s }));
+};
+const checkinOpen = iso => {
+  const t = new Date(iso).getTime(), n = Date.now();
+  return n >= t - 3 * 3600e3 && n <= t + 2 * 3600e3;
+};
+function eventSlotsHtml(e, slots, signups, names = {}, detailed = false) {
+  const roles = eventRolesFor(e.id, slots);
+  const sg = (signups || []).filter(s => s.event_id === e.id);
+  const mine = sg.find(s => s.user_id === user.id);
+  const roleButtons = roles.map(s => {
+    const going = sg.filter(x => x.role === s.role && x.status === 'going').length;
+    const active = mine && mine.status === 'going' && mine.role === s.role;
+    return `<button class="ghost ${active ? 'on' : ''}" data-evjoin="${escAttr(e.id)}" data-evrole="${escAttr(s.role)}" title="Записаться: ${escAttr(s.role)}">${esc(s.role)} · ${going}/${s.capacity}</button>`;
+  }).join('');
+  const check = checkinOpen(e.starts_at)
+    ? (mine && mine.checked_in_at
+      ? '<span class="chip">✅ Чек-ин пройден</span>'
+      : `<button class="ghost" data-evcheckin="${escAttr(e.id)}">✅ Я в игре</button>`)
+    : (mine && mine.status === 'going' ? '<span class="mut">Чек-ин за 3 ч до старта</span>' : '');
+  const state = mine
+    ? (mine.status === 'waitlist'
+      ? `<span class="chip">Лист ожидания · ${esc(mine.role)}</span>`
+      : mine.status === 'declined'
+        ? '<span class="mut">Вы отказались от участия</span>'
+        : `<span class="chip">Вы записаны · ${esc(mine.role)}</span>`)
+    : '<span class="mut">Выбери роль и запишись</span>';
+  const roster = detailed ? `<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:8px">${roles.map(s => {
+    const going = sg.filter(x => x.role === s.role && x.status === 'going');
+    const wl = sg.filter(x => x.role === s.role && x.status === 'waitlist');
+    return `<div class="card" style="padding:10px"><b>${esc(s.role)} · ${going.length}/${s.capacity}</b><div class="mut" style="margin-top:4px">${going.length ? going.map(x => esc(names[x.user_id] || 'игрок')).join(', ') : '—'}</div>${wl.length ? `<div class="mut" style="margin-top:4px">Очередь: ${wl.length}</div>` : ''}</div>`;
+  }).join('')}</div>` : '';
+  return `<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px">${roleButtons}<button class="ghost" data-evdecline="${escAttr(e.id)}">Не смогу</button>${check}</div>
+    <div style="margin-top:6px">${state}</div>${roster}`;
+}
+async function joinEventSlot(eid, role, done = viewEvents) {
+  if (!sb || !clan || !user) return toast('Нужно войти в клан', 'err');
+  const [sl, sg] = await Promise.all([
+    sb.from('event_slots').select('role,capacity').eq('event_id', eid),
+    sb.from('event_signups').select('user_id,role,status').eq('event_id', eid),
+  ]);
+  if (sl.error) return toast('Примени supabase/pulse_wave1.sql в Supabase → SQL Editor', 'err');
+  const slots = sl.data || [], signs = sg.data || [];
+  const cap = (slots.find(s => s.role === role) || {}).capacity || 99;
+  const mine = signs.find(s => s.user_id === user.id);
+  const goingOthers = signs.filter(s => s.role === role && s.status === 'going' && s.user_id !== user.id).length;
+  const takesSpot = !mine || mine.status !== 'going' || mine.role !== role;
+  const status = takesSpot && goingOthers >= cap ? 'waitlist' : 'going';
+  const { error } = await sb.from('event_signups').upsert({
+    event_id: eid, user_id: user.id, role, status, updated_at: new Date().toISOString()
+  }, { onConflict: 'event_id,user_id' });
+  if (error) return toast(error.message, 'err');
+  await sb.from('event_rsvps').upsert({ event_id: eid, user_id: user.id, answer: 'yes', updated_at: new Date().toISOString() }, { onConflict: 'event_id,user_id' });
+  try { await sb.rpc('event_refresh_waitlist', { p_event: eid }); } catch (e) {}
+  toast(status === 'waitlist' ? 'Мест нет — вы в листе ожидания' : 'Вы записаны: ' + role);
+  done();
+}
+async function declineEventSlot(eid, done = viewEvents) {
+  if (!sb || !user) return;
+  const mineR = await sb.from('event_signups').select('role').eq('event_id', eid).eq('user_id', user.id).limit(1);
+  const role = (mineR.data && mineR.data[0] && mineR.data[0].role) || 'any';
+  const { error } = await sb.from('event_signups').upsert({
+    event_id: eid, user_id: user.id, role, status: 'declined', updated_at: new Date().toISOString()
+  }, { onConflict: 'event_id,user_id' });
+  if (error) return toast(error.message, 'err');
+  await sb.from('event_rsvps').upsert({ event_id: eid, user_id: user.id, answer: 'no', updated_at: new Date().toISOString() }, { onConflict: 'event_id,user_id' });
+  try { await sb.rpc('event_refresh_waitlist', { p_event: eid }); } catch (e) {}
+  toast('Вы отказались от участия');
+  done();
+}
+async function checkinEventSlot(eid, done = viewEvents) {
+  if (!sb || !user) return;
+  const er = await sb.from('clan_events').select('starts_at').eq('id', eid).limit(1);
+  const starts = er.data && er.data[0] && er.data[0].starts_at;
+  if (!starts) return toast('Событие не найдено', 'err');
+  if (!checkinOpen(starts)) return toast('Чек-ин открыт за 3 часа до старта и 2 часа после', 'err');
+  const now = new Date().toISOString();
+  const { data, error } = await sb.from('event_signups').update({ checked_in_at: now, updated_at: now }).eq('event_id', eid).eq('user_id', user.id).select('id');
+  if (error) return toast(error.message, 'err');
+  if (!data || !data.length) return toast('Сначала запишитесь на событие', 'err');
+  await sb.from('event_rsvps').upsert({ event_id: eid, user_id: user.id, answer: 'yes', updated_at: now }, { onConflict: 'event_id,user_id' });
+  toast('Чек-ин отмечен: +10 к Пульсу');
+  done();
+}
+let cpEventModal = null, cpModalKey = null;
+function bodyEl() { return cpEventModal || document; }
+function closeModal() {
+  if (cpModalKey) { document.removeEventListener('keydown', cpModalKey); cpModalKey = null; }
+  if (cpEventModal) { cpEventModal.remove(); cpEventModal = null; }
+  document.body.style.overflow = '';
+}
+function modal(html) {
+  closeModal();
+  const ov = document.createElement('div');
+  ov.className = 'tac-dlg';
+  ov.innerHTML = html;
+  document.body.append(ov);
+  cpEventModal = ov;
+  document.body.style.overflow = 'hidden';
+  cpModalKey = e => { if (e.key === 'Escape') closeModal(); };
+  document.addEventListener('keydown', cpModalKey);
+  ov.addEventListener('click', e => { if (e.target === ov) closeModal(); });
+  requestAnimationFrame(() => ov.classList.add('on'));
+  return ov;
+}
 async function viewEvents() {
   const body = document.getElementById('body');
   const { start, gridStart, end } = calRange();
@@ -6024,6 +6220,19 @@ async function viewEvents() {
   const ids = ev.data.map(e => e.id);
   const rs = ids.length ? await sb.from('event_rsvps').select('event_id,user_id,answer').in('event_id', ids) : { data: [] };
   if (rs.error) return body.innerHTML = failBox(rs.error);
+  let slots = [], signups = [];
+  if (ids.length) {
+    const [sl, sg] = await Promise.all([
+      sb.from('event_slots').select('event_id,role,capacity').in('event_id', ids).order('created_at'),
+      sb.from('event_signups').select('event_id,user_id,role,status,checked_in_at').in('event_id', ids),
+    ]);
+    slots = sl.error ? [] : (sl.data || []);
+    signups = sg.error ? [] : (sg.data || []);
+    if ((sl.error || sg.error) && !pulseSqlHintShown && (ev.data || []).length) {
+      pulseSqlHintShown = true;
+      toast('Слоты и check-in включатся после supabase/pulse_wave1.sql', 'err');
+    }
+  }
   const names = Object.fromEntries(mb.data.map(m => [m.user_id, m.display_name || 'без имени']));
   const by = {}, mine = {};
   rs.data.forEach(r => {
@@ -6101,6 +6310,7 @@ async function viewEvents() {
     return `<div class="card"><div class="top"><h3>${esc(e.title || EV_KIND[e.kind] || 'Событие')}</h3><span class="tag">${esc(EV_KIND[e.kind] || e.kind)}</span></div>
       <p class="mut">${evDate(e.starts_at)}${rep ? ' · ' + esc(rep) : ''}${e.location ? ' · ' + esc(e.location) : ''}${e.note ? '<br>' + esc(e.note) : ''}</p>
       <div class="rsvp">${Object.entries(RSVP).map(([k,l]) => `<button data-rsvp="${e.id}" data-a="${k}" class="${mine[e.id]===k?'on':''}">${l} (${g[k].length})</button>`).join('')}</div>
+      ${eventSlotsHtml(e, slots, signups, names)}
       <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><button class="ghost" data-ics="${e.id}">.ics</button><button class="ghost" data-evopen="${e.id}">Подробнее</button></div>
       ${resultBlock}
       ${canEdit() ? `<div class="row"><button class="ghost" data-delev="${e.id}">Удалить</button>${e.series_id ? `<button class="ghost" data-delseries="${e.series_id}">Удалить серию</button>` : ''}</div>` : ''}</div>`;
@@ -6164,9 +6374,12 @@ async function viewEvents() {
     const { error } = await sb.from('event_rsvps').upsert({ event_id: eid, user_id: user.id, answer: ans, updated_at: new Date().toISOString() }, { onConflict: 'event_id,user_id' });
     if (error) return alert(error.message); viewEvents();
   });
+  body.querySelectorAll('[data-evjoin]').forEach(b => b.onclick = () => joinEventSlot(b.dataset.evjoin, b.dataset.evrole));
+  body.querySelectorAll('[data-evdecline]').forEach(b => b.onclick = () => declineEventSlot(b.dataset.evdecline));
+  body.querySelectorAll('[data-evcheckin]').forEach(b => b.onclick = () => checkinEventSlot(b.dataset.evcheckin));
   body.querySelectorAll('[data-ics]').forEach(b => b.onclick = () => { const e = ev.data.find(x=>x.id===b.dataset.ics); if (e) downloadIcs(e); });
-  body.querySelectorAll('[data-evopen]').forEach(b => b.onclick = () => openEventModal(ev.data.find(x=>x.id===b.dataset.evopen), by, mine, matches));
-  body.querySelectorAll('[data-ev]').forEach(b => b.onclick = () => openEventModal(ev.data.find(x=>x.id===b.dataset.ev), by, mine, matches));
+  body.querySelectorAll('[data-evopen]').forEach(b => b.onclick = () => openEventModal(ev.data.find(x=>x.id===b.dataset.evopen), by, mine, matches, slots, signups, names));
+  body.querySelectorAll('[data-ev]').forEach(b => b.onclick = () => openEventModal(ev.data.find(x=>x.id===b.dataset.ev), by, mine, matches, slots, signups, names));
   body.querySelectorAll('[data-res]').forEach(b => b.onclick = async () => {
     const eid = b.dataset.res, result = val('res_' + eid); if (!result) return alert('Выбери результат');
     const event = ev.data.find(x => x.id === eid);
@@ -6185,7 +6398,7 @@ async function viewEvents() {
   body.querySelectorAll('[data-tdel]').forEach(b=>b.onclick=async()=>{ if(!confirm('Удалить запись турнира?')) return; const {error}=await sb.from('clan_tournaments').delete().eq('id',b.dataset.tdel).eq('clan_id',clan.id); if(error) return alert(error.message); viewEvents(); });
 }
 
-function openEventModal(e, by, mine, matches){
+function openEventModal(e, by, mine, matches, slots = [], signups = [], names = {}){
   if (!e) return;
   const g = by[e.id] || {yes:[],maybe:[],no:[]};
   const link = e.match_id && matches[e.match_id];
@@ -6194,6 +6407,7 @@ function openEventModal(e, by, mine, matches){
     ${e.note?`<p>${esc(e.note)}</p>`:''}
     <div class="rsvp" style="margin:10px 0">${Object.entries(RSVP).map(([k,l])=>`<button data-ersvp="${k}" class="${mine[e.id]===k?'on':''}">${l} (${g[k].length})</button>`).join('')}</div>
     <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px">${Object.entries(RSVP).map(([k,l])=>`<div class="card" style="padding:10px"><b>${l}</b><div class="mut" style="margin-top:6px">${(g[k].length?g[k].map(esc).join(', '):'—')}</div></div>`).join('')}</div>
+    ${eventSlotsHtml(e, slots, signups, names, true)}
     ${link?`<p style="margin-top:10px">Результат: <b>${esc(link.result || ('Место '+(link.place||'—')))}</b></p>`:''}
     <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px"><button class="ghost" id="evics">Экспорт .ics</button>${canEdit()?`<button class="ghost" id="evdel">Удалить</button>`:''}</div></div>`;
   modal(body);
@@ -6203,6 +6417,9 @@ function openEventModal(e, by, mine, matches){
     const { error } = await sb.from('event_rsvps').upsert({ event_id:e.id, user_id:user.id, answer:b.dataset.ersvp, updated_at:new Date().toISOString() }, {onConflict:'event_id,user_id'});
     if (error) return alert(error.message); closeModal(); viewEvents();
   });
+  bodyEl().querySelectorAll('[data-evjoin]').forEach(b => b.onclick = () => joinEventSlot(e.id, b.dataset.evrole, () => { closeModal(); viewEvents(); }));
+  bodyEl().querySelectorAll('[data-evdecline]').forEach(b => b.onclick = () => declineEventSlot(e.id, () => { closeModal(); viewEvents(); }));
+  bodyEl().querySelectorAll('[data-evcheckin]').forEach(b => b.onclick = () => checkinEventSlot(e.id, () => { closeModal(); viewEvents(); }));
   const del = document.getElementById('evdel');
   if (del) del.onclick = async () => { if(!confirm('Удалить событие?')) return; const { error } = await sb.from('clan_events').delete().eq('id', e.id); if (error) return alert(error.message); closeModal(); viewEvents(); };
 }
