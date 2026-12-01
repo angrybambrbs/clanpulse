@@ -3584,7 +3584,7 @@ async function viewDashboard() {
     sb.from('players').select('id,nick,user_id,squad_id,active,joined_at').eq('clan_id', clan.id),
     sb.from('squads').select('id,name').eq('clan_id', clan.id),
     ensureWeeklyQuests(clan.id).catch(()=>[]),
-    sb.from('clan_subscriptions').select('plan_code,status,trial_ends_at,plans(title)').eq('clan_id', clan.id).maybeSingle().catch(()=>({data:null}))
+    (async () => { try { const r = await sb.from('clan_subscriptions').select('plan_code,status,trial_ends_at,plans(title)').eq('clan_id', clan.id).maybeSingle(); return r; } catch (e) { return { data: null }; } })()
   ]);
   const err = mr.error || pl.error || sq.error;
   if (err) return body.innerHTML = failBox(err);
