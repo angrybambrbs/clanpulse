@@ -1362,15 +1362,14 @@ function showLanding(errText, invited) {
     app.querySelectorAll('.land-links a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + cur));
   };
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
-  const exit = () => { if (posTimer) clearInterval(posTimer); };
   app.querySelectorAll('[data-land-login]').forEach(b => b.onclick = async () => {
-    if (user) { exit(); openCabinet(); return; }
+    if (user) { openCabinet(); return; }
     b.disabled = true; b.textContent = 'Переходим в Discord…';
     const { error } = await sb.auth.signInWithOAuth({ provider: 'discord', options: { redirectTo: location.origin + location.pathname } });
     if (error) { b.disabled = false; b.textContent = loginLabel; const text = 'Не удалось войти: ' + error.message; const el = document.getElementById('lerr'); if (el) { el.textContent = text; el.style.display = 'block'; } toast(text, 'err'); }
   });
   const bk = app.querySelector('[data-land-back]');
-  if (bk) bk.onclick = () => { exit(); openCabinet(); };
+  if (bk) bk.onclick = () => { openCabinet(); };
   const sc = app.querySelector('[data-land-scroll]');
   if (sc) sc.onclick = () => app.querySelector('#land-features').scrollIntoView({ behavior: 'smooth' });
   const LB = { clans: ['Клан', 'Клана', 'Кланов'], players: ['Игрок', 'Игрока', 'Игроков'], matches: ['Бой', 'Боя', 'Боёв'], gallery: ['Тактик', 'Тактика', 'Тактик'], messages: ['Сообщение', 'Сообщения', 'Сообщений'], events: ['Событие', 'События', 'Событий'] };
