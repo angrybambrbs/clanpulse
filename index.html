@@ -5955,16 +5955,19 @@ async function viewThread(body) {
   };
   const dmReportMessage = async id => {
     if (!sb || !user) return;
+    // Сначала сохраняем жалобу — только после успеха уведомляем админов
+    const { data: saved, error } = await sb.from('dm_reports').insert({
+      sender_id: user.id, recipient_id: pid, reporter_id: user.id, reason: 'sm', message_id: id
+    }).select('id').maybeSingle();
+    if (error || !saved) return toast('Не удалось отправить жалобу: ' + (error ? error.message : 'нет ответа'), 'err');
     const { data: admins } = await sb.from('platform_admins').select('user_id');
     if (admins && admins.length) {
       await Promise.all(admins.map(a => sb.from('notifications').insert({
         user_id: a.user_id, type: 'report', title: 'Жалоба на сообщение',
         actor_id: user.id, href: '#dm',
-        body: 'Отправлено пользователем: ' + (card && card.name ? esc(card.name) : 'без имени')
+        body: 'Отправлено пользователем: ' + (card && card.name ? esc(card.name) : 'без имени') + ' · жалоба ' + saved.id
       })));
     }
-    const { error } = await sb.from('dm_reports').insert({ sender_id: user.id, recipient_id: pid, reporter_id: user.id, reason: 'sm' });
-    if (error) return toast(error.message);
     toast('Сообщение отправлено в жалобы');
   };
   const [cr, mr, mb] = await Promise.all([
