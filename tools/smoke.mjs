@@ -1,0 +1,133 @@
+#!/usr/bin/env node
+/**
+ * ClanPulse smoke test.
+ *
+ * Проверяет три вещи, которые ломались чаще всего:
+ *  1) живой сайт на GitHub Pages (есть ли ключевые маркеры);
+ *  2) живой бот на Render (/health и /status JSON + команды);
+ *  3) Supabase REST для таблиц Пульса (если задан SUPABASE_KEY).
+ *
+ * Запуск:  node tools/smoke.mjs
+ * Env:     SITE_URL, BOT_URL, SUPABASE_URL, SUPABASE_KEY, SMOKE_TIMEOUT_MS
+ * Код 1 — есть провалы, код 0 — всё хорошо.
+ */
+const SITE = process.env.SITE_URL || 'https://angrybambrbs.github.io/clanpulse/';
+const BOT = (process.env.BOT_URL || 'https://clanpulse-bot.onrender.com').replace(/\/$/, '');
+const SUPABASE = (process.env.SUPABASE_URL || 'https://jzfaggufycangmgwuuks.supabase.co').replace(/\/$/, '');
+const KEY = process.env.SUPABASE_KEY || '';
+const TIMEOUT = Number(process.env.SMOKE_TIMEOUT_MS || 20000);
+
+let failed = 0;
+const ok = (name, extra = '') => console.log(`✔ ${name}${extra ? ' — ' + extra : ''}`);
+const bad = (name, extra = '') => { failed++; console.log(`✖ ${name}${extra ? ' — ' + extra : ''}`); };
+const skip = (name, why = '') => console.log(`– ${name}${why ? ' — ' + why : ''} (пропущено)`);
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+async function http(url, opts = {}) {
+  const res = await fetch(url, {
+    ...opts,
+    signal: AbortSignal.timeout(TIMEOUT),
+    headers: { 'Cache-Control': 'no-cache', ...(opts.headers || {}) },
+  });
+  return { status: res.status, text: await res.text(), type: res.headers.get('content-type') || '' };
+}
+
+async function checkSite() {
+  const markers = ['Пульс', 'viewPulse', 'og:image', 'discord.gg/YJPju8fydm'];
+  let last = null;
+  // После push Pages обновляется не мгновенно — ждём до ~2 минут.
+  for (let attempt = 0; attempt < 9; attempt++) {
+    try {
+      last = await http(SITE);
+      const missing = markers.filter(m => !last.text.includes(m));
+      if (last.status === 200 && !missing.length) {
+        ok('сайт', `${SITE} · ${last.text.length} байт · маркеры на месте`);
+        return;
+      }
+      if (last.status === 200) last.missing = missing;
+    } catch (e) {
+      last = { status: 0, text: '', error: e.message };
+    }
+    if (attempt < 8) await sleep(15000);
+  }
+  if (!last) return bad('сайт', 'нет ответа');
+  if (last.status !== 200) return bad('сайт', `status=${last.status}${last.error ? ' · ' + last.error : ''}`);
+  bad('сайт', 'нет маркеров: ' + (last.missing || []).join(', '));
+}
+
+async function checkBot() {
+  try {
+    const health = await http(BOT + '/health');
+    if (health.status === 200 && health.text.trim() === 'ok') ok('бот /health');
+    else bad('бот /health', `status=${health.status} body=${health.text.slice(0, 40)}`);
+  } catch (e) {
+    bad('бот /health', e.message);
+  }
+
+  try {
+    const res = await http(BOT + '/status');
+    let data = null;
+    try { data = JSON.parse(res.text); } catch (e) { /* не JSON */ }
+    if (res.status !== 200 || !data) {
+      return bad('бот /status', `status=${res.status} content-type=${res.type} body=${res.text.slice(0, 60)}`);
+    }
+    ok('бот /status — JSON', `commit=${data.commit || '?'}`);
+    data.ready ? ok('бот готов (ready)') : bad('бот готов (ready)', 'ready=false');
+    const commands = data.commands || {};
+    const names = Array.isArray(commands.names) ? commands.names : [];
+    names.length >= 20 ? ok('slash-команды', String(names.length)) : bad('slash-команды', `count=${names.length}`);
+    const required = ['help', 'top', 'me', 'event', 'next', 'link'];
+    const missing = required.filter(n => !names.includes(n));
+    missing.length
+      ? bad('ключевые команды', 'нет: ' + missing.join(', '))
+      : ok('ключевые команды', required.join(', '));
+  } catch (e) {
+    bad('бот /status', e.message);
+  }
+}
+
+async function checkBotSource() {
+  // Ловит регрессию «бот.js заменили старой версией»: живой /status может быть старым,
+  // а исходник на GitHub — уже сломанным (или наоборот).
+  const raw = 'https://raw.githubusercontent.com/angrybambrbs/ClanPulse_BOT/main/discord-bot/bot.js';
+  try {
+    const res = await http(raw);
+    if (res.status !== 200) return bad('исходник bot.js', `status=${res.status}`);
+    const markers = ['renderSignupCard', 'SLASH_MAP', 'handleEventComponent', 'fetchPulseRank', 'fetchAttendance', "req.url === '/status'"];
+    const missing = markers.filter(m => !res.text.includes(m));
+    const lines = res.text.split('\n').length;
+    if (missing.length) return bad('исходник bot.js', 'потеряны маркеры: ' + missing.join(', '));
+    if (lines < 1200) return bad('исходник bot.js', `подозрительно мало строк: ${lines}`);
+    ok('исходник bot.js', `${lines} строк · маркеры Wave 1 на месте`);
+  } catch (e) {
+    bad('исходник bot.js', e.message);
+  }
+}
+
+async function checkDb() {
+  if (!KEY) return skip('Supabase REST', 'не задан SUPABASE_KEY');
+  const headers = { apikey: KEY, Authorization: 'Bearer ' + KEY };
+  for (const table of ['activity_events', 'event_slots', 'event_signups']) {
+    try {
+      const res = await http(`${SUPABASE}/rest/v1/${table}?select=*&limit=1`, { headers });
+      (res.status === 200 || res.status === 206)
+        ? ok(`Supabase ${table}`)
+        : bad(`Supabase ${table}`, `status=${res.status} ${res.text.slice(0, 80)}`);
+    } catch (e) {
+      bad(`Supabase ${table}`, e.message);
+    }
+  }
+}
+
+console.log('ClanPulse smoke\n');
+await checkSite();
+await checkBot();
+await checkBotSource();
+await checkDb();
+console.log('');
+
+if (failed) {
+  console.log(`Провалено проверок: ${failed}`);
+  process.exit(1);
+}
+console.log('Все проверки прошли.');
