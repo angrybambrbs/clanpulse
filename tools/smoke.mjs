@@ -118,14 +118,36 @@ async function checkDb() {
       bad(`Supabase ${table}`, e.message);
     }
   }
-  // Мониторинг ошибок: anon не должен читать site_errors, поэтому 401 — это успех.
+  // Счётчики лендинга: RPC site_stats должен быть доступен anon (был 401 из-за грантов).
+  try {
+    const res = await http(`${SUPABASE}/rest/v1/rpc/site_stats`, {
+      method: 'POST',
+      headers: { ...headers, 'Content-Type': 'application/json' },
+      body: '{}',
+    });
+    let data = null;
+    try { data = JSON.parse(res.text); } catch (e) { /* не JSON */ }
+    if (res.status === 200 && data && Number.isFinite(Number(data.clans))) {
+      ok('Supabase site_stats', `кланов ${data.clans}, игроков ${data.players}, событий ${data.events}`);
+    } else {
+      bad('Supabase site_stats', `status=${res.status} ${res.text.slice(0, 80)} — нужен grant execute ... to anon`);
+    }
+  } catch (e) {
+    bad('Supabase site_stats', e.message);
+  }
+  // Мониторинг ошибок: anon не должен видеть строки site_errors.
+  // 200 + пустой массив — это норма (RLS отфильтровал), строки — утечка.
   // 404 значит, что миграция ещё не применена (не роняем CI, просто напоминаем).
   try {
     const res = await http(`${SUPABASE}/rest/v1/site_errors?select=id&limit=1`, { headers });
     if (res.status === 404) wait('мониторинг ошибок', 'таблица site_errors не создана — выполни supabase/site_errors.sql');
     else if (res.status === 401 || res.status === 403) ok('Supabase site_errors (RLS закрыт для чтения)');
-    else if (res.status === 200) bad('Supabase site_errors', 'anon может читать ошибки — проверь RLS');
-    else wait('мониторинг ошибок', `status=${res.status} ${res.text.slice(0, 60)}`);
+    else if (res.status === 200) {
+      let rows = null;
+      try { rows = JSON.parse(res.text); } catch (e) { /* не JSON */ }
+      if (Array.isArray(rows) && rows.length === 0) ok('Supabase site_errors (RLS скрывает строки)');
+      else bad('Supabase site_errors', 'anon видит записи об ошибках — проверь RLS и гранты');
+    } else wait('мониторинг ошибок', `status=${res.status} ${res.text.slice(0, 60)}`);
   } catch (e) {
     wait('мониторинг ошибок', e.message);
   }
