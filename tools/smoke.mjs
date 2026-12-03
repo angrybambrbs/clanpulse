@@ -21,6 +21,7 @@ let failed = 0;
 const ok = (name, extra = '') => console.log(`✔ ${name}${extra ? ' — ' + extra : ''}`);
 const bad = (name, extra = '') => { failed++; console.log(`✖ ${name}${extra ? ' — ' + extra : ''}`); };
 const skip = (name, why = '') => console.log(`– ${name}${why ? ' — ' + why : ''} (пропущено)`);
+const wait = (name, why = '') => console.log(`! ${name}${why ? ' — ' + why : ''}`);
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 async function http(url, opts = {}) {
@@ -116,6 +117,17 @@ async function checkDb() {
     } catch (e) {
       bad(`Supabase ${table}`, e.message);
     }
+  }
+  // Мониторинг ошибок: anon не должен читать site_errors, поэтому 401 — это успех.
+  // 404 значит, что миграция ещё не применена (не роняем CI, просто напоминаем).
+  try {
+    const res = await http(`${SUPABASE}/rest/v1/site_errors?select=id&limit=1`, { headers });
+    if (res.status === 404) wait('мониторинг ошибок', 'таблица site_errors не создана — выполни supabase/site_errors.sql');
+    else if (res.status === 401 || res.status === 403) ok('Supabase site_errors (RLS закрыт для чтения)');
+    else if (res.status === 200) bad('Supabase site_errors', 'anon может читать ошибки — проверь RLS');
+    else wait('мониторинг ошибок', `status=${res.status} ${res.text.slice(0, 60)}`);
+  } catch (e) {
+    wait('мониторинг ошибок', e.message);
   }
 }
 
