@@ -1940,7 +1940,7 @@ async function viewPulse() {
       </div>`).join('')}</div></div>`
     + `<div class="card" style="margin-top:12px"><div class="top"><h2 style="margin:0">Сезон: топ-10</h2><span class="chip">8 недель</span></div>${topList(seasonRank)}</div>`
     + `<div class="card" style="margin-top:12px"><div class="top"><h2 style="margin:0">Явка на сборах</h2><span class="chip">${attEvents} прошедших</span></div>
-      ${attRows.length ? `
+      ${attEvents ? `
         <div class="rowline"><span>Ты</span><b>${myAtt ? `${myAtt.came} из ${myAtt.going} · ${myAtt.pct}%` : 'нет записей'}</b></div>
         ${reliable.length ? `<h3 style="margin:14px 0 6px;font-size:14px">✅ Стабильно приходят</h3>${reliable.map(x => `<div class="rowline"><span>${esc(x.name)}</span><b>${x.came}/${x.going} · ${x.pct}%</b></div>`).join('')}` : ''}
         ${missedTop.length ? `<h3 style="margin:14px 0 6px;font-size:14px">🫥 Записались и не пришли</h3>${missedTop.map(x => `<div class="rowline"><span>${esc(x.name)}</span><b style="color:var(--bad)">${x.missed} из ${x.going}</b></div>`).join('')}` : ''}
