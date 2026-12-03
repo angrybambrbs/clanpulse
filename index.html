@@ -1387,9 +1387,13 @@ function showLanding(errText, invited) {
     const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
     setTheme(next); if (curAccent() === 'custom') applyCustom(hexFromCurrent()); refreshFields(); sfx('click');
   };
-  app.querySelectorAll('.land-links a').forEach(a => a.onclick = e => {
-    e.preventDefault(); const t = app.querySelector(a.getAttribute('href'));
-    if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  app.querySelectorAll('.land-links a').forEach(a => {
+    const href = a.getAttribute('href') || '';
+    if (!href.startsWith('#') || a.target === '_blank') return;
+    a.onclick = e => {
+      e.preventDefault(); const t = app.querySelector(href);
+      if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
   });
   const secs = [...app.querySelectorAll('.land-sec[id]')];
   const onScroll = () => {
