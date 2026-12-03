@@ -1018,6 +1018,76 @@ const SUPABASE_URL = 'https://jzfaggufycangmgwuuks.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_0kJv9lAMAvBYwPQW23Qwyg_R_MkNBAe';
 // =========================================================
 
+// Мониторинг JS-ошибок: пишем в Supabase site_errors, читает только админ платформы.
+// Не отправляем query-строку (там бывают токены приглашений) и не спамим повторами.
+const CP_ERROR_LIMIT = 8;
+let cpErrorSent = 0;
+const cpErrorSeen = new Map();
+function reportSiteError(data = {}) {
+  try {
+    if (cpErrorSent >= CP_ERROR_LIMIT) return;
+    const message = String(data.message || '').replace(/\s+/g, ' ').trim().slice(0, 500);
+    if (!message) return;
+    if (/ResizeObserver loop|^Script error\.?$/i.test(message)) return;
+    const key = message + '|' + (data.source || '') + '|' + (data.line || 0);
+    const now = Date.now();
+    if (cpErrorSeen.has(key) && now - cpErrorSeen.get(key) < 30000) return;
+    cpErrorSeen.set(key, now);
+    cpErrorSent++;
+    const buildEl = document.querySelector('.cp-build');
+    // user/myRole объявлены ниже через let: обращение до инициализации бросило бы
+    // ReferenceError и потеряло бы весь отчёт, поэтому читаем их отдельно.
+    let uid = null, role = null;
+    try { if (typeof user !== 'undefined' && user) uid = user.id || null; } catch (e) {}
+    try { if (typeof myRole !== 'undefined' && myRole) role = myRole; } catch (e) {}
+    const payload = {
+      message,
+      stack: data.stack ? String(data.stack).slice(0, 8000) : null,
+      source: data.source ? String(data.source).replace(/[?#].*$/, '').slice(0, 300) : null,
+      line: Number.isFinite(+data.line) ? +data.line : null,
+      col: Number.isFinite(+data.col) ? +data.col : null,
+      page: location.pathname.slice(0, 200),
+      build: (buildEl && buildEl.textContent ? buildEl.textContent : 'v22.18').slice(0, 40),
+      user_id: uid,
+      role: role,
+      ua: String(navigator.userAgent || '').slice(0, 300),
+      viewport: innerWidth + 'x' + innerHeight,
+    };
+    fetch(SUPABASE_URL + '/rest/v1/site_errors', {
+      method: 'POST',
+      headers: {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: 'Bearer ' + SUPABASE_ANON_KEY,
+        'Content-Type': 'application/json',
+        Prefer: 'return=minimal',
+      },
+      body: JSON.stringify(payload),
+      keepalive: true,
+    }).catch(() => {});
+  } catch (e) {}
+}
+window.__cpReportError = reportSiteError;
+try {
+  addEventListener('error', e => {
+    try {
+      const t = e && e.target;
+      if (t && t !== window && (t.src || t.href)) {
+        const url = String(t.src || t.href);
+        if (url.indexOf(location.origin) !== 0) return;
+        reportSiteError({ message: 'Не загрузился ресурс: ' + (t.tagName || '?'), source: url });
+        return;
+      }
+      reportSiteError({ message: e.message, stack: e.error && e.error.stack, source: e.filename, line: e.lineno, col: e.colno });
+    } catch (err) {}
+  }, true);
+  addEventListener('unhandledrejection', e => {
+    try {
+      const r = e && e.reason;
+      reportSiteError({ message: (r && r.message) || String(r), stack: r && r.stack, source: 'promise' });
+    } catch (err) {}
+  });
+} catch (e) {}
+
 let sb = null;
 const sbInit = () => { try { sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); return !!sb; } catch (e) { return false; } };
 sbInit();
@@ -2765,6 +2835,16 @@ async function viewAdmin() {
   const events = fv.data || [], reports = dr.data || [], refs = fr.data || [];
   const count = e => events.filter(x => x.event === e).length;
   const used = refs.filter(r => r.user_id).length;
+  let errRows = [];
+  const er = await sb.from('site_errors')
+    .select('id,created_at,message,stack,source,line,page,build,user_id,role')
+    .order('created_at', { ascending: false }).limit(50);
+  if (!er.error) errRows = er.data || [];
+  const errorsCard = `<div class="card" style="margin-top:14px"><div class="top"><h2 style="margin:0">Ошибки сайта (${errRows.length})</h2>${errRows.length ? '<button class="ghost" id="err_clear">Очистить</button>' : ''}</div>
+    ${er.error ? `<p class="mut">Мониторинг ещё не включён. Выполни <code>supabase/site_errors.sql</code> в Supabase → SQL Editor.</p>`
+    : errRows.length ? `<div class="wrap"><table><tr><th>Когда</th><th>Страница</th><th>Ошибка</th><th>Где</th><th></th></tr>
+      ${errRows.map(x => `<tr><td>${esc(fmtTime(x.created_at))}</td><td>${esc(x.page || '—')}</td><td><b>${esc(x.message)}</b>${x.stack ? `<details><summary class="mut">stack</summary><pre style="white-space:pre-wrap;font-size:11px">${esc(x.stack)}</pre></details>` : ''}</td><td class="mut">${esc((x.source || '—') + (x.line ? ':' + x.line : ''))}<br>${esc(x.build || '')}${x.user_id ? ' · ' + esc(String(x.user_id).slice(0, 8)) : ''}</td><td><button class="ghost" data-err-del="${escAttr(x.id)}">Удалить</button></td></tr>`).join('')}</table></div>`
+    : '<p class="mut">Ошибок нет — это хороший знак.</p>'}</div>`;
   const metricsCard = `<div class="card"><h2>Метрики воронки</h2>
     <div class="topcard" style="margin-top:8px">
       <div class="stat"><b>${count('sign_in')}</b><span>входов</span></div>
@@ -2779,7 +2859,7 @@ async function viewAdmin() {
   const { data, error } = await sb.from('clan_verifications').select('*').eq('status', 'pending').order('created_at');
   if (error) return body.innerHTML = failBox(error);
   const urls = await Promise.all(data.map(v => sb.storage.from('verification-proofs').createSignedUrl(v.proof_path, 900)));
-  body.innerHTML = metricsCard + reportsCard + (data.length ? data.map((v, i) => { const u = urls[i].data && urls[i].data.signedUrl; return `<div class="card">
+  body.innerHTML = metricsCard + errorsCard + reportsCard + (data.length ? data.map((v, i) => { const u = urls[i].data && urls[i].data.signedUrl; return `<div class="card">
     <h2>${esc(v.clan_name)} · тир ${v.requested_tier}</h2>
     <p class="mut">Название в игре: ${esc(v.ingame_name || '—')}${v.note ? ' · ' + esc(v.note) : ''}</p>
     ${u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer"><img src="${esc(u)}" alt="" style="max-width:100%;border-radius:8px"></a>` : '<p class="err">Скриншот не загрузился</p>'}
@@ -2790,6 +2870,18 @@ async function viewAdmin() {
     if (e) return alert(e.message);
     viewAdmin();
   });
+  body.querySelectorAll('[data-err-del]').forEach(b => b.onclick = async () => {
+    const { error: e } = await sb.from('site_errors').delete().eq('id', b.dataset.errDel);
+    if (e) return alert(e.message);
+    viewAdmin();
+  });
+  const errClear = body.querySelector('#err_clear');
+  if (errClear) errClear.onclick = async () => {
+    if (!confirm('Удалить все записи об ошибках сайта?')) return;
+    const { error: e } = await sb.from('site_errors').delete().gte('created_at', '1970-01-01T00:00:00Z');
+    if (e) return alert(e.message);
+    viewAdmin();
+  };
   body.querySelectorAll('[data-ok]').forEach(b => b.onclick = async () => {
     const tier = body.querySelector(`[data-tier="${b.dataset.ok}"]`).value;
     const { error: e } = await sb.rpc('review_verification', { p_id: b.dataset.ok, p_approve: true, p_tier: tier, p_note: null });
