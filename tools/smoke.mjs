@@ -105,12 +105,28 @@ async function checkBotSource() {
   }
 }
 
+async function httpSoft(url, opts = {}, tries = 3) {
+  // GitHub-раннеры иногда не укладываются в таймаут до Supabase (eu-central-1),
+  // хотя сайт и бот при этом живы. Повторяем только сетевые обрывы.
+  let last;
+  for (let i = 0; i < tries; i++) {
+    try {
+      return await http(url, opts);
+    } catch (e) {
+      last = e;
+      if (i < tries - 1) await sleep(1500 * (i + 1));
+    }
+  }
+  throw last;
+}
+
 async function checkDb() {
   if (!KEY) return skip('Supabase REST', 'не задан SUPABASE_KEY');
   const headers = { apikey: KEY, Authorization: 'Bearer ' + KEY };
   for (const table of ['activity_events', 'event_slots', 'event_signups']) {
     try {
-      const res = await http(`${SUPABASE}/rest/v1/${table}?select=*&limit=1`, { headers });
+      // select=id вместо *: строки бывают тяжёлыми, а проверить нужно только доступ.
+      const res = await httpSoft(`${SUPABASE}/rest/v1/${table}?select=id&limit=1`, { headers });
       (res.status === 200 || res.status === 206)
         ? ok(`Supabase ${table}`)
         : bad(`Supabase ${table}`, `status=${res.status} ${res.text.slice(0, 80)}`);
@@ -120,7 +136,7 @@ async function checkDb() {
   }
   // Счётчики лендинга: RPC site_stats должен быть доступен anon (был 401 из-за грантов).
   try {
-    const res = await http(`${SUPABASE}/rest/v1/rpc/site_stats`, {
+    const res = await httpSoft(`${SUPABASE}/rest/v1/rpc/site_stats`, {
       method: 'POST',
       headers: { ...headers, 'Content-Type': 'application/json' },
       body: '{}',
@@ -139,7 +155,7 @@ async function checkDb() {
   // 200 + пустой массив — это норма (RLS отфильтровал), строки — утечка.
   // 404 значит, что миграция ещё не применена (не роняем CI, просто напоминаем).
   try {
-    const res = await http(`${SUPABASE}/rest/v1/site_errors?select=id&limit=1`, { headers });
+    const res = await httpSoft(`${SUPABASE}/rest/v1/site_errors?select=id&limit=1`, { headers });
     if (res.status === 404) wait('мониторинг ошибок', 'таблица site_errors не создана — выполни supabase/site_errors.sql');
     else if (res.status === 401 || res.status === 403) ok('Supabase site_errors (RLS закрыт для чтения)');
     else if (res.status === 200) {
