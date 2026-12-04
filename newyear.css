@@ -1,0 +1,130 @@
+/* Новогодняя тема ClanPulse. Подключается только newyear.js в период 15.12–15.01.
+   Вне периода файл не загружается — сайт автоматически возвращается к обычной теме. */
+
+html[data-festive="1"]:not(.light):not([data-theme="light"]) {
+  --bg: #07160f !important;
+  --card: #0d2318 !important;
+  --in: #0a1c12 !important;
+  --in2: #06110b !important;
+  --tx: #f2fff4 !important;
+  --mut: #a5c3ad !important;
+  --ac: #f43f5e !important;
+  --ac2: #fbbf24 !important;
+  --ac-rgb: 244, 63, 94 !important;
+  --btn1: #b91c1c !important;
+  --btn2: #15803d !important;
+  --cta: #dc2626 !important;
+  --bd: #1e4730 !important;
+  --bd2: #2c6b44 !important;
+  --ok: #4ade80 !important;
+  --warn: #fbbf24 !important;
+  --ring: rgba(251, 191, 36, .35) !important;
+  --glow: 0 0 20px rgba(251, 191, 36, .3) !important;
+  --g1: rgba(244, 63, 94, .12) !important;
+  --g2: rgba(21, 128, 61, .16) !important;
+}
+
+html[data-festive="1"].light,
+html[data-festive="1"][data-theme="light"] {
+  --bg: #fffaf0 !important;
+  --card: #ffffff !important;
+  --in: #ffffff !important;
+  --in2: #fdf6ec !important;
+  --tx: #2a1a12 !important;
+  --mut: #7a6353 !important;
+  --ac: #be123c !important;
+  --ac2: #b45309 !important;
+  --ac-rgb: 190, 18, 60 !important;
+  --btn1: #be123c !important;
+  --btn2: #15803d !important;
+  --cta: #be123c !important;
+  --bd: #ecd9c6 !important;
+  --bd2: #d9bda3 !important;
+  --ok: #15803d !important;
+  --warn: #b45309 !important;
+  --ring: rgba(190, 18, 60, .22) !important;
+  --glow: 0 4px 14px rgba(190, 18, 60, .18) !important;
+  --g1: rgba(190, 18, 60, .08) !important;
+  --g2: rgba(21, 128, 61, .08) !important;
+}
+
+/* Гирлянда сверху */
+html[data-festive="1"] body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 7px;
+  z-index: 72;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 3% 50%, #fbbf24 0 2px, transparent 3px),
+    radial-gradient(circle at 12% 50%, #f43f5e 0 2px, transparent 3px),
+    radial-gradient(circle at 21% 50%, #4ade80 0 2px, transparent 3px),
+    radial-gradient(circle at 30% 50%, #fbbf24 0 2px, transparent 3px),
+    radial-gradient(circle at 39% 50%, #f43f5e 0 2px, transparent 3px),
+    radial-gradient(circle at 48% 50%, #4ade80 0 2px, transparent 3px),
+    radial-gradient(circle at 57% 50%, #fbbf24 0 2px, transparent 3px),
+    radial-gradient(circle at 66% 50%, #f43f5e 0 2px, transparent 3px),
+    radial-gradient(circle at 75% 50%, #4ade80 0 2px, transparent 3px),
+    radial-gradient(circle at 84% 50%, #fbbf24 0 2px, transparent 3px),
+    radial-gradient(circle at 93% 50%, #f43f5e 0 2px, transparent 3px),
+    linear-gradient(90deg, #15803d, #b91c1c 50%, #15803d);
+  opacity: .85;
+}
+
+/* Падающий снег */
+html[data-festive="1"] body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 46;
+  pointer-events: none;
+  opacity: .55;
+  background-image:
+    radial-gradient(2px 2px at 8% 12%, #fff, transparent),
+    radial-gradient(3px 3px at 24% 68%, #fff, transparent),
+    radial-gradient(2px 2px at 41% 31%, #fff, transparent),
+    radial-gradient(2px 2px at 57% 84%, #fff, transparent),
+    radial-gradient(3px 3px at 72% 19%, #fff, transparent),
+    radial-gradient(2px 2px at 88% 56%, #fff, transparent),
+    radial-gradient(2px 2px at 96% 92%, #fff, transparent),
+    radial-gradient(3px 3px at 14% 94%, #fff, transparent),
+    radial-gradient(2px 2px at 33% 7%, #fff, transparent),
+    radial-gradient(2px 2px at 64% 46%, #fff, transparent),
+    radial-gradient(3px 3px at 81% 75%, #fff, transparent);
+  background-size: 520px 520px;
+  animation: ny-snow 18s linear infinite;
+}
+
+@keyframes ny-snow {
+  from { background-position: 0 0; }
+  to { background-position: 90px 520px; }
+}
+
+/* Приветствие — добавляется newyear.js только в праздничный период */
+.ny-badge {
+  position: fixed;
+  left: 14px;
+  bottom: 14px;
+  z-index: 60;
+  padding: 10px 16px;
+  border-radius: 999px;
+  font: 600 13px/1 'Exo 2', system-ui, sans-serif;
+  letter-spacing: .03em;
+  color: #fff;
+  background: linear-gradient(135deg, #b91c1c, #15803d);
+  border: 1px solid rgba(255, 255, 255, .25);
+  box-shadow: 0 12px 28px -10px rgba(0, 0, 0, .7);
+  pointer-events: none;
+}
+
+html[data-festive="1"] .land-nav,
+html[data-festive="1"] header {
+  box-shadow: inset 0 2px 0 rgba(251, 191, 36, .35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-festive="1"] body::after { animation: none; }
+}
