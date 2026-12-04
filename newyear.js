@@ -15,7 +15,7 @@
 
     var link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = 'newyear.css?v=22.28';
+    link.href = 'newyear.css?v=22.29';
     document.head.appendChild(link);
 
     // До 31 декабря — «наступающий», 1–13 января — «с Новым», с 14 января — «со старым».

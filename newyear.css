@@ -211,15 +211,37 @@ html[data-festive="1"] body::after {
   100% { transform: scale(5.5); opacity: 0; }
 }
 
-/* Кнопка Discord-сервера на главной */
-html[data-festive="1"] .land-cta a.sec {
-  border-color: rgba(251, 191, 36, .55);
-  box-shadow: 0 0 0 1px rgba(251, 191, 36, .18), 0 10px 30px -8px rgba(251, 191, 36, .75);
-  animation: ny-cta-glow 1.7s ease-in-out infinite;
+/* Статичная подсветка снизу у кнопок главной */
+html[data-festive="1"] .land-cta .sec {
+  border-bottom-color: rgba(251, 191, 36, .75);
+  box-shadow: inset 0 -2px 0 rgba(251, 191, 36, .7);
 }
-@keyframes ny-cta-glow {
-  0%, 100% { box-shadow: 0 0 0 1px rgba(251, 191, 36, .18), 0 10px 26px -10px rgba(251, 191, 36, .6); }
-  50% { box-shadow: 0 0 0 1px rgba(251, 191, 36, .35), 0 10px 36px -8px rgba(251, 191, 36, .95); }
+
+/* Динамичная подсветка только у входа и кабинета */
+html[data-festive="1"] .land-entry-btn,
+html[data-festive="1"] .land-session .ls-go {
+  position: relative;
+  overflow: hidden;
+  animation: ny-login-glow 1.8s ease-in-out infinite;
+}
+html[data-festive="1"] .land-entry-btn::after,
+html[data-festive="1"] .land-session .ls-go::after {
+  content: "";
+  position: absolute;
+  left: -45%;
+  bottom: 0;
+  width: 45%;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, #fff, transparent);
+  animation: ny-underline-sweep 2.4s linear infinite;
+}
+@keyframes ny-login-glow {
+  0%, 100% { box-shadow: inset 0 -2px 0 rgba(251, 191, 36, .65), 0 8px 24px -12px rgba(251, 191, 36, .5); }
+  50% { box-shadow: inset 0 -3px 0 rgba(251, 191, 36, 1), 0 12px 34px -8px rgba(251, 191, 36, .95); }
+}
+@keyframes ny-underline-sweep {
+  0% { left: -45%; }
+  100% { left: 105%; }
 }
 
 html[data-festive="1"] .land-nav,
