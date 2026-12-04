@@ -1011,9 +1011,21 @@ button.danger:hover{box-shadow:0 0 18px rgba(225,29,72,.45)}
 .onb b{font-size:15px}
 .onb span{font-size:12px;color:var(--mut)}
 .onb .chip{margin:0}
+
+/* Карта аирдропов */
+.dropmap-wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;margin-top:10px}
+.dropmap{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--bd2);line-height:0}
+.dropmap img{width:100%;display:block;filter:saturate(.9) brightness(.82)}
+.dropmark{position:absolute;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;background:rgba(251,191,36,.2);border:2px solid #fbbf24;box-shadow:0 0 18px rgba(251,191,36,.85);color:#fff;font:700 11px/26px 'Exo 2',sans-serif;text-align:center;cursor:pointer;z-index:2;animation:drop-pulse 1.8s ease-in-out infinite}
+.dropmark:hover{background:#fbbf24;color:#1a1204}
+@keyframes drop-pulse{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.14)}}
+.dropside{padding:14px;border:1px solid var(--bd);border-radius:12px;background:rgba(0,0,0,.2);font-size:13px}
+.dropside h3{margin:0 0 8px;font-size:15px}
+.dropside .rowline{border-bottom:1px solid var(--bd);padding:6px 0}
+@media(max-width:900px){.dropmap-wrap{grid-template-columns:1fr}}
 </style>
 <script>try{const t=localStorage.getItem('cp_theme')||(matchMedia('(prefers-color-scheme:light)').matches?'light':'dark');document.documentElement.dataset.theme=t;const a=localStorage.getItem('cp_accent');const c=localStorage.getItem('cp_custom');if(c&&/^#[0-9a-f]{6}$/i.test(c)){const n=c.replace('#',''),r=parseInt(n.slice(0,2),16),g=parseInt(n.slice(2,4),16),b=parseInt(n.slice(4,6),16),s=document.documentElement.style;s.setProperty('--ac',c);s.setProperty('--ac-rgb',r+','+g+','+b);s.setProperty('--ac2','#'+[r,g,b].map(x=>Math.round(x*.7+255*.3).toString(16).padStart(2,'0')).join(''));s.setProperty('--btn1',c);s.setProperty('--btn2','#'+[r,g,b].map(x=>Math.round(x*.8).toString(16).padStart(2,'0')).join(''));s.setProperty('--ring','rgba('+r+','+g+','+b+',.35)');s.setProperty('--glow','0 0 18px rgba('+r+','+g+','+b+',.35)');s.setProperty('--g1','rgba('+r+','+g+','+b+',.16)');document.documentElement.dataset.accent='custom';}else if(a&&a!=='violet')document.documentElement.dataset.accent=a;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#f4f3fa':'#0f0f23'}catch(e){}</script>
-<script src="newyear.js?v=22.30"></script>
+<script src="newyear.js?v=22.31"></script>
 </head>
 <body>
 <div id="tacTip" hidden></div>
@@ -1339,6 +1351,7 @@ function showLanding(errText, invited) {
     [ICONS.clock, 'PDF/PNG-экспорт', 'Рассадки и рейтинг клана — скачай как картинку или PDF.']
   ];
   const items = [
+    { v: 'v22.31', date: '4 декабря', t: 'Карта аирдропов', d: 'В событиях появилась карта точек выпадения и расписание голд-дропов по каждой точке.', list: ['Три точки: Рыжик → Рыжий лес, Янов → Комбинат «Уран», Затон → Тихая заводь.', 'Клик по точке показывает расписание голд-дропов и заметки.', 'Добавлена пометка: дроп появляется в случайном месте из доступных точек.'] },
     { v: 'v22.30', date: '4 декабря', t: 'Первый экран новичка', d: 'Вместо голого поиска кланов — приветствие, три понятных пути и быстрый вход по приглашению.', list: ['Карточка «Добро пожаловать» с действиями: найти клан, создать клан, заполнить профиль.', 'Прогресс заполнения профиля прямо на первом экране.', 'Поле для кода/ссылки приглашения без перехода в другую вкладку.'] },
     { v: 'v22.29', date: '4 декабря', t: 'Подсветка кнопок', d: 'Динамичная подсветка перенесена с кнопки Discord-сервера на вход и кабинет.', list: ['У кнопок главной — статичная золотая линия снизу, без пульсации.', '«Войти через Discord» и «В кабинет» получили дышащее свечение и бегущий блик по нижней линии.'] },
     { v: 'v22.28', date: '4 декабря', t: 'Пульс, файлы и приватность', d: 'Во вкладке «Пульс» появился живой ритм клана, выбор файла перестал выглядеть дефолтно, политика конфиденциальности переписана под Stalzone.', list: ['Пульс: бьющийся сердечный ритм, ЭКГ и активность по дням из реальных событий.', 'Кастомная кнопка «Выбери файл» с именем выбранного файла.', 'Реальная политика конфиденциальности: Stalzone, Discord, Supabase, Gemini, GitHub Pages.', 'В праздничной теме Discord-кнопка на главной получила свечение.', 'Ежедневная сводка бота отключена.'] },
@@ -1402,7 +1415,7 @@ function showLanding(errText, invited) {
       <svg class="dc d3" data-reveal viewBox="0 0 200 60"><path d="M0 30h40l10-20 10 40 10-40 10 40 10-20h110" fill="none" stroke="currentColor"/></svg>
       <div class="dc d4"></div><div class="dc d5"></div>
     </div>
-    <nav class="land-nav"><div class="logo"><i>⚡</i><span>ClanPulse</span><b class="cp-build">v22.30</b></div>
+    <nav class="land-nav"><div class="logo"><i>⚡</i><span>ClanPulse</span><b class="cp-build">v22.31</b></div>
       <div class="land-links nav-links"><a data-reveal href="#land-features">Что внутри</a><a data-reveal href="#land-systems">Системы и показатели</a><a data-reveal href="#land-flow">Как это работает</a><a data-reveal href="#land-hooks">Хуки и психология</a><a data-reveal href="#land-updates">Обновления</a></div>
       <div class="lbtns">${back}<button class="ghost" data-sfx-toggle aria-label="Звуки кнопок">${sfxOn ? ICONS.sound : ICONS.mute}</button><button class="ghost" data-max-toggle aria-label="Режим: нормальный текст">[М]</button>
         <button class="ghost" data-theme-panel aria-label="Настроить цвета" title="Настроить цвета">${ICONS.palette}</button></div></nav>
@@ -1466,7 +1479,7 @@ function showLanding(errText, invited) {
         <ul class="upd-list">${c.list.map(x => `<li>${esc(x)}</li>`).join('')}</ul></article>`).join('')}</div>
       <a class="upd-more" href="/changelog">Смотреть все обновления →</a></section>
     <footer class="land-foot">ClanPulse · Сделано для кланов, которые играют вместе<br>
-      <a href="about.html">О проекте</a> · <a href="privacy.html">Конфиденциальность</a> · <a href="terms.html">Условия</a> · <a href="changelog.html">Обновления</a> · <a href="https://discord.gg/YJPju8fydm" target="_blank" rel="noopener">Discord</a> · <a href="mailto:angrybambrbs@gmail.com?subject=ClanPulse%20%C2%B7%20%D0%BE%D0%B1%D1%80%D0%B0%D1%82%D0%BD%D0%B0%D1%8F%20%D1%81%D0%B2%D1%8F%D0%B7%D1%8C">Обратная связь</a><br>сборка v22.30</footer>
+      <a href="about.html">О проекте</a> · <a href="privacy.html">Конфиденциальность</a> · <a href="terms.html">Условия</a> · <a href="changelog.html">Обновления</a> · <a href="https://discord.gg/YJPju8fydm" target="_blank" rel="noopener">Discord</a> · <a href="mailto:angrybambrbs@gmail.com?subject=ClanPulse%20%C2%B7%20%D0%BE%D0%B1%D1%80%D0%B0%D1%82%D0%BD%D0%B0%D1%8F%20%D1%81%D0%B2%D1%8F%D0%B7%D1%8C">Обратная связь</a><br>сборка v22.31</footer>
   </div>`;
   const lerrEl = app.querySelector('#lerr');
   if (lerrEl) lerrEl.style.display = (errText || invited) ? 'block' : 'none';
@@ -6444,7 +6457,12 @@ function showImport(body, parsed, roster) {
 }
 
 const EV_KIND = { tournament: 'Турнир', brawl: 'Потасовка', base: 'Захват базы', chrono: 'Хроноразломы', airdrop: 'Аирдроп', other: 'Другое' };
-const ZONE_LOCATIONS = ['Тихая Заводь (Затон)', 'Дикий Север', 'Любеч-3', 'Комбинат «Уран»', 'Могильник', 'Южная', 'Северная', 'Другое'];
+const ZONE_LOCATIONS = ['Рыжий лес (Рыжик)', 'Комбинат «Уран» (Янов)', 'Тихая Заводь (Затон)', 'Дикий Север', 'Любеч-3', 'Могильник', 'Южная', 'Северная', 'Другое'];
+const DROP_MAP = [
+  { id: 'ryzhik', old: 'Рыжик', name: 'Рыжий лес', zone: 'Рыжий лес (Рыжик)', x: 24, y: 66 },
+  { id: 'uran', old: 'Янов', name: 'Комбинат «Уран»', zone: 'Комбинат «Уран» (Янов)', x: 50, y: 24 },
+  { id: 'zaton', old: 'Затон', name: 'Тихая заводь', zone: 'Тихая Заводь (Затон)', x: 76, y: 41 },
+];
 const AIR_ICON = {
   normal: svg(15, '<path d="M12 3v5M4 8a8 8 0 0 1 16 0M4 8l3 3M20 8l-3 3M6 11h12v9H6z"/><path d="M6 15h12"/>'),
   sugar: svg(15, '<path d="m12 2 8 5v10l-8 5-8-5V7z"/><path d="m4 7 8 5 8-5M12 12v10"/><path d="M12 2v5"/>'),
@@ -6700,7 +6718,7 @@ async function viewEvents() {
     </div>`).join('') : '<p class="mut">Пока нет турнирных записей.</p>'}
   </div>`;
   const zoneCard = `<div class="card"><h2>События зоны</h2>
-    <p class="mut">Хроноразломы и аирдропы — планируйте вылазки клана и добавляйте их в календарь.</p>
+    <p class="mut">Хроноразломы и аирдропы — планируйте вылазки клана и добавляйте их в календарь. Голд-дроп появляется в случайном месте из доступных точек на карте ниже.</p>
     ${canEdit() ? `<div class="zone-form" id="zone_form" hidden><div class="grid">
       ${fld('Тип события', '<select id="z_kind"><option value="chrono">Хроноразлом</option><option value="airdrop">Аирдроп</option></select>')}
       ${fld('Тип аирдропа', `<select id="z_atype">${selOpts(Object.fromEntries(Object.entries(AIRDROP_TYPES).map(([k,a])=>[k,a.label])),'normal')}</select>`)}
@@ -6708,6 +6726,16 @@ async function viewEvents() {
       ${fld('Дата и время', `<input type="datetime-local" id="z_dt" value="${localDt(tomorrow)}">`)}
       </div>${fld('Заметка', '<input id="z_note" maxlength="300" placeholder="Сбор, состав, задачи">')}
       <button id="z_add">Добавить в календарь</button></div>` : ''}
+  </div>`;
+  const goldDrops = ev.data.filter(e => e.kind === 'airdrop' && /золот|gold/i.test(String(e.title || '') + ' ' + String(e.note || '')) && new Date(e.starts_at) >= new Date());
+  const dropCard = `<div class="card"><div class="top"><h2 style="margin:0">Карта аирдропов</h2><span class="chip">Голд-дропы</span></div>
+    <p class="mut">Точки, где могут появиться контейнеры. Тыкни на точку — покажу расписание голд-дропов. Дроп появляется в случайном месте из доступных точек.</p>
+    <div class="dropmap-wrap">
+      <div class="dropmap"><img src="tactics/nizina.jpg" alt="Карта зон выпадования аирдропов">
+        ${DROP_MAP.map(p => `<button class="dropmark" data-drop="${p.id}" style="left:${p.x}%;top:${p.y}%" title="${esc(p.old)} → ${esc(p.name)}">★</button>`).join('')}
+      </div>
+      <div class="dropside" id="drop_schedule"><h3>Расписание</h3><p class="mut">Выбери точку на карте.</p></div>
+    </div>
   </div>`;
   const form = canEdit() ? `<div class="card" id="event_form" hidden><h2>Новое событие</h2><div class="grid">
     ${fld('Тип', `<select id="e_kind">${selOpts(EV_KIND,'tournament')}</select>`)}
@@ -6742,7 +6770,7 @@ async function viewEvents() {
       <select id="cal_rsvp"><option value="all">Любой RSVP</option>${Object.entries(RSVP).map(([k,v])=>`<option value="${k}" ${calRsvpFilter===k?'selected':''}>Мой RSVP: ${esc(v)}</option>`).join('')}</select>
     </div>
     <div class="calgrid ${calMode==='month'?'month':''}">${cells}</div></div>
-    ${form}${tourCard}${zoneCard}
+    ${dropCard}${form}${tourCard}${zoneCard}
     ${filtered.length ? filtered.map(card).join('') : `<div class="card empty"><div class="eico">${ICONS.cal}</div><h3>Событий нет</h3><p>Измени фильтры или создай новое событие.</p></div>`}`;
   document.getElementById('cal_prev').onclick = () => { calOffset--; viewEvents(); };
   document.getElementById('cal_next').onclick = () => { calOffset++; viewEvents(); };
@@ -6754,6 +6782,18 @@ async function viewEvents() {
   if (evn) evn.onclick = () => toggleForm('event_form', evn);
   const zbtn = document.getElementById('zone_new');
   if (zbtn) zbtn.onclick = () => toggleForm('zone_form', zbtn);
+  body.querySelectorAll('[data-drop]').forEach(b => b.onclick = () => {
+    const p = DROP_MAP.find(x => x.id === b.dataset.drop);
+    if (!p) return;
+    const base = p.zone.split(' (')[0];
+    const list = goldDrops.filter(e => String(e.location || '').includes(base)).sort((a, b2) => new Date(a.starts_at) - new Date(b2.starts_at));
+    const panel = document.getElementById('drop_schedule');
+    panel.innerHTML = `<h3>${esc(p.name)}</h3>
+      <p class="mut">Старое название: ${esc(p.old)} · голд-дропов: ${list.length}</p>
+      ${list.length ? list.map(e => `<div class="rowline"><b>${evDate(e.starts_at)}</b><div class="mut">${e.note ? esc(e.note) : 'Голд-дроп'}</div></div>`).join('')
+        : '<p class="mut">Расписания пока нет. Добавь событие «Зона» → «Аирдроп» → «Золотой» с этой локацией.</p>'}`;
+    body.querySelectorAll('[data-drop]').forEach(x => { x.style.outline = x === b ? '3px solid #fbbf24' : 'none'; });
+  });
   const tnb = document.getElementById('tour_new_btn');
   if (tnb) tnb.onclick = () => toggleForm('tour_form', tnb);
   const er = document.getElementById('e_repeat'), ed = document.getElementById('e_days'), dt = document.getElementById('e_dt'), next = document.getElementById('e_next');
