@@ -153,6 +153,54 @@ html[data-festive="1"] header {
   box-shadow: inset 0 2px 0 rgba(251, 191, 36, .35);
 }
 
+/* Праздничный кабинет */
+html[data-festive="1"] .sidebar {
+  background:
+    radial-gradient(420px 180px at 50% -40px, rgba(244, 63, 94, .18), transparent 70%),
+    repeating-linear-gradient(180deg, transparent 0 46px, rgba(251, 191, 36, .035) 47px 48px),
+    var(--in2);
+  border-right-color: rgba(251, 191, 36, .28);
+}
+html[data-festive="1"] .topbar {
+  background:
+    linear-gradient(90deg, rgba(185, 28, 28, .28), rgba(21, 128, 61, .18) 55%, rgba(251, 191, 36, .12)),
+    var(--bg);
+  border-bottom-color: rgba(251, 191, 36, .45);
+  box-shadow: 0 6px 24px rgba(185, 28, 28, .16);
+}
+html[data-festive="1"] .card {
+  border-color: rgba(251, 191, 36, .32);
+  background-image: linear-gradient(180deg, rgba(244, 63, 94, .055), transparent 58px);
+  box-shadow: 0 0 0 1px rgba(251, 191, 36, .08), var(--shadow);
+}
+html[data-festive="1"] .card:hover {
+  border-color: rgba(251, 191, 36, .5);
+  box-shadow: 0 0 0 1px rgba(251, 191, 36, .14), 0 10px 30px rgba(0, 0, 0, .28);
+}
+html[data-festive="1"] .navi.on {
+  background: rgba(251, 191, 36, .16) !important;
+  color: #fbbf24 !important;
+  box-shadow: inset 3px 0 0 #dc2626;
+}
+html[data-festive="1"] .side-sec {
+  color: #fbbf24;
+  letter-spacing: .16em;
+}
+html[data-festive="1"] .side-sec::before {
+  content: "✦ ";
+  color: #f43f5e;
+}
+html[data-festive="1"] .chip {
+  border-color: rgba(251, 191, 36, .4);
+}
+html[data-festive="1"] button:not(.ghost):not(.ny-badge) {
+  box-shadow: 0 4px 18px -8px rgba(251, 191, 36, .65);
+}
+html[data-festive="1"] .sec-kicker {
+  color: #fbbf24;
+  text-shadow: 0 0 12px rgba(251, 191, 36, .35);
+}
+
 /* Новогодний колпак на логотипе */
 html[data-festive="1"] .land-nav .logo i { position: relative; }
 html[data-festive="1"] .land-nav .logo i::after {
