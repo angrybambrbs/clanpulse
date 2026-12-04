@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
@@ -983,9 +983,28 @@ button.danger:hover{box-shadow:0 0 18px rgba(225,29,72,.45)}
 .db-layout-side .db-metrics{justify-content:flex-start}
 @media(max-width:1100px){.db-match-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.db-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.db-grid{grid-template-columns:1fr}.db-match-grid{grid-template-columns:1fr}.db-metrics{justify-content:flex-start}.db-head{align-items:stretch}.db-kd{display:none}}
+/* Кастомный выбор файла */
+.filebtn{position:relative;display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:linear-gradient(135deg,var(--btn1),var(--btn2));color:#fff;font-weight:600;font-size:13px;cursor:pointer;transition:transform .15s ease,filter .15s ease}
+.filebtn:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.filebtn::before{content:"↥";font-size:16px;line-height:1}
+.filebtn input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.fname{display:inline-block;margin-left:10px;color:var(--mut);font-size:12px;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle}
+
+/* Живой пульс клана */
+.pulse-live{display:inline-flex;align-items:center;gap:8px;font:600 11px 'Exo 2',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--ok)}
+.pulse-live i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 12px var(--ok);animation:pulse-beat 1.35s ease-in-out infinite}
+@keyframes pulse-beat{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.55);opacity:.5}}
+.pulse-heart{width:30px;height:30px;color:var(--cta);filter:drop-shadow(0 0 10px rgba(225,29,72,.55));animation:pulse-heart 1.35s ease-in-out infinite;flex:none}
+@keyframes pulse-heart{0%,100%{transform:scale(1)}18%{transform:scale(1.18)}36%{transform:scale(1.02)}54%{transform:scale(1.12)}}
+.pulse-num{font:800 46px/1 'Russo One','Exo 2',sans-serif;color:var(--tx);font-variant-numeric:tabular-nums}
+.pulse-ecg{width:100%;height:110px;display:block;margin:6px 0 2px}
+.pulse-ecg polyline{fill:none;stroke:var(--cta);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 0 6px rgba(225,29,72,.6));stroke-dasharray:1400;stroke-dashoffset:1400;animation:ecg-draw 2.4s ease-out forwards}
+@keyframes ecg-draw{to{stroke-dashoffset:0}}
+.pulse-days{display:flex;align-items:flex-end;gap:4px;height:54px;margin-top:8px}
+.pulse-days i{flex:1;min-width:4px;border-radius:3px 3px 0 0;background:linear-gradient(180deg,var(--ac),var(--cta));opacity:.75}
 </style>
 <script>try{const t=localStorage.getItem('cp_theme')||(matchMedia('(prefers-color-scheme:light)').matches?'light':'dark');document.documentElement.dataset.theme=t;const a=localStorage.getItem('cp_accent');const c=localStorage.getItem('cp_custom');if(c&&/^#[0-9a-f]{6}$/i.test(c)){const n=c.replace('#',''),r=parseInt(n.slice(0,2),16),g=parseInt(n.slice(2,4),16),b=parseInt(n.slice(4,6),16),s=document.documentElement.style;s.setProperty('--ac',c);s.setProperty('--ac-rgb',r+','+g+','+b);s.setProperty('--ac2','#'+[r,g,b].map(x=>Math.round(x*.7+255*.3).toString(16).padStart(2,'0')).join(''));s.setProperty('--btn1',c);s.setProperty('--btn2','#'+[r,g,b].map(x=>Math.round(x*.8).toString(16).padStart(2,'0')).join(''));s.setProperty('--ring','rgba('+r+','+g+','+b+',.35)');s.setProperty('--glow','0 0 18px rgba('+r+','+g+','+b+',.35)');s.setProperty('--g1','rgba('+r+','+g+','+b+',.16)');document.documentElement.dataset.accent='custom';}else if(a&&a!=='violet')document.documentElement.dataset.accent=a;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#f4f3fa':'#0f0f23'}catch(e){}</script>
-<script src="newyear.js?v=22.27"></script>
+<script src="newyear.js?v=22.28"></script>
 </head>
 <body>
 <div id="tacTip" hidden></div>
@@ -1311,6 +1330,7 @@ function showLanding(errText, invited) {
     [ICONS.clock, 'PDF/PNG-экспорт', 'Рассадки и рейтинг клана — скачай как картинку или PDF.']
   ];
   const items = [
+    { v: 'v22.28', date: '4 декабря', t: 'Пульс, файлы и приватность', d: 'Во вкладке «Пульс» появился живой ритм клана, выбор файла перестал выглядеть дефолтно, политика конфиденциальности переписана под Stalzone.', list: ['Пульс: бьющийся сердечный ритм, ЭКГ и активность по дням из реальных событий.', 'Кастомная кнопка «Выбери файл» с именем выбранного файла.', 'Реальная политика конфиденциальности: Stalzone, Discord, Supabase, Gemini, GitHub Pages.', 'В праздничной теме Discord-кнопка на главной получила свечение.', 'Ежедневная сводка бота отключена.'] },
     { v: 'v22.27', date: '4 декабря', t: 'Запуск фейерверков', d: 'Конфетти стало меньше и оно вылетает из точек взрыва; ракетки взлетают снизу перед вспышкой.', list: ['Вместо сплошного дождя — 5 очагов по 9 частиц с разной скоростью и сносом.', 'Фейерверки ярче конфетти: ракетка, вспышка и 22 искры в каждом.', 'Искры и конфетти появляются только после взрыва, с задержкой полёта ракетки.'] },
     { v: 'v22.26', date: '4 декабря', t: 'Фейерверк по кнопке', d: 'Гораздо больше конфетти, медленное падение и пять фейерверков с разлётом искр.', list: ['Конфетти: 120 частиц вместо 36, падение замедлено до 6,4 секунды.', 'По клику запускается 5 фейерверков: вспышка и 20 искр в каждом.', 'Файлы темы версионированы на v22.26.'] },
     { v: 'v22.25', date: '4 декабря', t: 'Праздник внутри', d: 'Новогоднее оформление добавлено в кабинет: боковая панель, шапка, карточки и меню.', list: ['Боковая панель и верхняя панель кабинета получили красно-золотой градиент.', 'Карточки и чипы — с золотистой окантовкой, активный пункт меню подсвечен.', 'Файлы темы снова версионированы, чтобы обновление подхватилось без чистки кэша.'] },
@@ -1371,7 +1391,7 @@ function showLanding(errText, invited) {
       <svg class="dc d3" data-reveal viewBox="0 0 200 60"><path d="M0 30h40l10-20 10 40 10-40 10 40 10-20h110" fill="none" stroke="currentColor"/></svg>
       <div class="dc d4"></div><div class="dc d5"></div>
     </div>
-    <nav class="land-nav"><div class="logo"><i>⚡</i><span>ClanPulse</span><b class="cp-build">v22.27</b></div>
+    <nav class="land-nav"><div class="logo"><i>⚡</i><span>ClanPulse</span><b class="cp-build">v22.28</b></div>
       <div class="land-links nav-links"><a data-reveal href="#land-features">Что внутри</a><a data-reveal href="#land-systems">Системы и показатели</a><a data-reveal href="#land-flow">Как это работает</a><a data-reveal href="#land-hooks">Хуки и психология</a><a data-reveal href="#land-updates">Обновления</a></div>
       <div class="lbtns">${back}<button class="ghost" data-sfx-toggle aria-label="Звуки кнопок">${sfxOn ? ICONS.sound : ICONS.mute}</button><button class="ghost" data-max-toggle aria-label="Режим: нормальный текст">[М]</button>
         <button class="ghost" data-theme-panel aria-label="Настроить цвета" title="Настроить цвета">${ICONS.palette}</button></div></nav>
@@ -1435,7 +1455,7 @@ function showLanding(errText, invited) {
         <ul class="upd-list">${c.list.map(x => `<li>${esc(x)}</li>`).join('')}</ul></article>`).join('')}</div>
       <a class="upd-more" href="/changelog">Смотреть все обновления →</a></section>
     <footer class="land-foot">ClanPulse · Сделано для кланов, которые играют вместе<br>
-      <a href="about.html">О проекте</a> · <a href="privacy.html">Конфиденциальность</a> · <a href="terms.html">Условия</a> · <a href="changelog.html">Обновления</a> · <a href="https://discord.gg/YJPju8fydm" target="_blank" rel="noopener">Discord</a> · <a href="mailto:angrybambrbs@gmail.com?subject=ClanPulse%20%C2%B7%20%D0%BE%D0%B1%D1%80%D0%B0%D1%82%D0%BD%D0%B0%D1%8F%20%D1%81%D0%B2%D1%8F%D0%B7%D1%8C">Обратная связь</a><br>сборка v22.27</footer>
+      <a href="about.html">О проекте</a> · <a href="privacy.html">Конфиденциальность</a> · <a href="terms.html">Условия</a> · <a href="changelog.html">Обновления</a> · <a href="https://discord.gg/YJPju8fydm" target="_blank" rel="noopener">Discord</a> · <a href="mailto:angrybambrbs@gmail.com?subject=ClanPulse%20%C2%B7%20%D0%BE%D0%B1%D1%80%D0%B0%D1%82%D0%BD%D0%B0%D1%8F%20%D1%81%D0%B2%D1%8F%D0%B7%D1%8C">Обратная связь</a><br>сборка v22.28</footer>
   </div>`;
   const lerrEl = app.querySelector('#lerr');
   if (lerrEl) lerrEl.style.display = (errText || invited) ? 'block' : 'none';
@@ -1706,6 +1726,7 @@ const numv = id => { const v = val(id); return v === '' ? null : Number(v); };
 const selOpts = (obj, sel, any) => (any ? `<option value="">${any}</option>` : '') +
   Object.entries(obj).map(([k, v]) => `<option value="${k}" ${String(sel ?? '') === k ? 'selected' : ''}>${esc(v)}</option>`).join('');
 const fld = (label, inner) => `<label class="fld"><span>${label}</span>${inner}</label>`;
+const fileField = (id, accept) => `<label class="filebtn" for="${id}">Выбери файл<input type="file" id="${id}" accept="${accept}"></label> <span class="fname" data-file-for="${id}">Файл не выбран</span>`;
 const pgHead = (title, subtitle, actions = '') => `<div class="pg-head card"><div><h2>${esc(title)}</h2><p>${esc(subtitle)}</p></div><div class="pg-actions">${actions}</div></div>`;
 
 const NAV_ICON = {
@@ -2009,9 +2030,33 @@ async function viewPulse() {
   const topList = list => list.length
     ? list.slice(0, 10).map((x, i) => `<div class="rowline"><span>${medal(i)} ${esc(x.name)}${x.uid === user.id ? ' <span class="chip">вы</span>' : ''}</span><b>${fmt(x.pts)}</b></div>`).join('')
     : '<p class="mut">Пока нет очков — самое время начать.</p>';
+  // Живой пульс: частота событий за сутки и ЭКГ по дням из реальных activity_events.
+  const last24 = new Date(now.getTime() - 24 * 3600 * 1000);
+  const recent = rows.filter(r => new Date(r.created_at) >= last24);
+  const pulseIndex = Math.min(170, 52 + recent.length * 5);
+  const days = Array.from({ length: 14 }, (_, i) => {
+    const s = new Date(now); s.setHours(0, 0, 0, 0); s.setDate(s.getDate() - (13 - i));
+    const e = new Date(s); e.setDate(e.getDate() + 1);
+    return { s, n: rows.filter(r => { const t = new Date(r.created_at); return t >= s && t < e; }).length };
+  });
+  const maxDay = Math.max(1, ...days.map(d => d.n));
+  const ecgPts = days.map((d, i) => `${Math.round(i * 600 / 13)},${Math.round(98 - (d.n / maxDay) * 76)}`).join(' ');
+  const lastAct = rows.length ? new Date(rows[0].created_at) : null;
+  const mins = lastAct ? Math.max(0, Math.round((now - lastAct) / 60000)) : 0;
+  const ago = !lastAct ? 'нет сигналов' : mins < 60 ? `${mins} мин назад` : mins < 1440 ? `${Math.round(mins / 60)} ч назад` : `${Math.round(mins / 1440)} дн назад`;
   const KIND = { match: 'Матчи', win: 'Победы', rsvp: 'RSVP', checkin: 'Check-in', tactic: 'Тактики', chat: 'Чат', recruit: 'Рекрутинг', manual: 'Вручную' };
   const myByKind = Object.entries(KIND).map(([k, label]) => ({ label, pts: pointsOf(myWeek.filter(r => r.kind === k)) })).filter(x => x.pts > 0);
-  body.innerHTML = pgHead('Пульс клана', 'Очки вклада за неделю и сезон. Начисляются автоматически, без ручного контроля.', '')
+  body.innerHTML = pgHead('Пульс клана', 'Живая активность клана и очки вклада. Всё считается автоматически из событий клана.', '')
+    + `<div class="card"><div class="top"><h2 style="margin:0">Пульс клана</h2><span class="pulse-live"><i></i> LIVE</span></div>
+      <div class="row" style="align-items:center;gap:18px;margin-top:10px">
+        <svg class="pulse-heart" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-8-5.1-8-10.2C4 7.6 6 5.5 8.6 5.5c1.7 0 2.9.9 3.4 1.9.5-1 1.7-1.9 3.4-1.9C18 5.5 20 7.6 20 10.8 20 15.9 12 21 12 21z"/></svg>
+        <div><div class="pulse-num">${pulseIndex}</div><div class="mut" style="font-size:12px">индекс активности · ${recent.length} событий за 24 часа</div></div>
+        <div style="margin-left:auto;text-align:right"><div class="mut" style="font-size:11px">Последний сигнал</div><b style="font-size:14px">${ago}</b></div>
+      </div>
+      <svg class="pulse-ecg" viewBox="0 0 600 110" preserveAspectRatio="none" aria-label="ЭКГ активности клана за 14 дней"><polyline points="${ecgPts}"/></svg>
+      <div class="pulse-days">${days.map(d => `<i style="height:${Math.max(3, Math.round(d.n / maxDay * 52))}px" title="${d.s.toLocaleDateString('ru-RU')}: ${d.n} событий"></i>`).join('')}</div>
+      <div class="mut" style="font-size:11px;margin-top:6px">Активность по дням за 2 недели: бои, RSVP, чек-ины, тактика и чат.</div>
+    </div>`
     + `<div class="card"><div class="top"><h2 style="margin:0">Командная цель недели</h2><span class="chip">${pct}%</span></div>
       <p class="mut">${fmt(teamWeek)} из ${fmt(TEAM_GOAL)} очков. Цель общая, поэтому выгодно помогать друг другу, а не гнаться только за личным топом.</p>
       <div class="poll-bar" style="height:10px"><i style="width:${pct}%"></i></div></div>`
@@ -2812,7 +2857,7 @@ async function viewVerification() {
     ${pending ? '<p class="mut">Заявка на рассмотрении, ответ придёт в эту вкладку.</p>' : `<div class="grid">
     ${fld('Тир, который нужно подтвердить', `<select id="v_tier">${selOpts(TIERS, '', 'Выбери')}</select>`)}
     ${fld('Название клана в игре', `<input id="v_name" value="${esc(clan.name)}">`)}
-    ${fld('Скриншот списка лидеров с рейтингом клана', '<input id="v_file" type="file" accept="image/*">')}</div>
+    ${fld('Скриншот списка лидеров с рейтингом клана', fileField('v_file', 'image/*'))}</div>
     ${fld('Комментарий (необязательно)', '<textarea id="v_note"></textarea>')}
     <button id="v_send">Отправить на проверку</button>`}</div>`;
   const send = document.getElementById('v_send');
@@ -2933,7 +2978,7 @@ async function viewSettings() {
     <button id="perm_save">Сохранить права</button></div>` : '';
   body.innerHTML = `<div class="card"><h2>Клан в поиске</h2>
     <div class="row" style="align-items:center">${c.avatar_url ? `<img class="av" src="${esc(c.avatar_url)}" alt="">` : '<div class="av" style="background:var(--bd)"></div>'}
-    <input type="file" id="s_file" accept="image/png,image/jpeg,image/webp">${c.avatar_url ? '<button class="ghost" id="s_rmav">Убрать аватарку</button>' : ''}</div>
+    ${fileField('s_file', 'image/png,image/jpeg,image/webp')}${c.avatar_url ? '<button class="ghost" id="s_rmav">Убрать аватарку</button>' : ''}</div>
     <div class="grid">
     ${fld('Фракция', `<select id="s_faction">${selOpts(FACTIONS, c.faction, '—')}</select>`)}
     ${fld('Тир (заявлен лидером)', `<select id="s_tier">${selOpts(TIERS, c.tier, '—')}</select>`)}
@@ -6260,7 +6305,7 @@ function cleanParsed(raw) {
 function importCardHtml() {
   return `<div class="card"><h2>Загрузить скриншот боя</h2>
     <p class="mut">Экран «Сводка с поля боя» с таблицей игроков клана. Данные распознаются автоматически, перед сохранением ты их проверяешь.</p>
-    <input type="file" id="shot" accept="image/*">
+    ${fileField('shot', 'image/*')}
     <div class="row" style="margin-top:8px"><button id="shotgo">Распознать</button><button class="ghost" id="jsonopen">Вставить JSON</button></div>
     <div id="jsonbox" style="display:none;margin-top:8px"><textarea id="jsontxt" placeholder='{"players":[{"nick":"Ник","kills":0,"deaths":0,"assists":0,"score":0}]}'></textarea>
     <button id="jsongo" style="margin-top:8px">Загрузить JSON</button></div>
@@ -6757,6 +6802,15 @@ function openEventModal(e, by, mine, matches, slots = [], signups = [], names = 
   const del = document.getElementById('evdel');
   if (del) del.onclick = async () => { if(!confirm('Удалить событие?')) return; const { error } = await sb.from('clan_events').delete().eq('id', e.id); if (error) return alert(error.message); closeModal(); viewEvents(); };
 }
+
+// Показываем имя выбранного файла для кастомных кнопок выбора.
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t && t.matches && t.matches('input[type=file][id]')) {
+    const label = document.querySelector('[data-file-for="' + t.id + '"]');
+    if (label) label.textContent = t.files && t.files[0] ? t.files[0].name : 'Файл не выбран';
+  }
+});
 
 const registerAuth = () => {
   if (sb && sb.auth && typeof sb.auth.onAuthStateChange === 'function') {

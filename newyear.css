@@ -211,6 +211,17 @@ html[data-festive="1"] body::after {
   100% { transform: scale(5.5); opacity: 0; }
 }
 
+/* Кнопка Discord-сервера на главной */
+html[data-festive="1"] .land-cta a.sec {
+  border-color: rgba(251, 191, 36, .55);
+  box-shadow: 0 0 0 1px rgba(251, 191, 36, .18), 0 10px 30px -8px rgba(251, 191, 36, .75);
+  animation: ny-cta-glow 1.7s ease-in-out infinite;
+}
+@keyframes ny-cta-glow {
+  0%, 100% { box-shadow: 0 0 0 1px rgba(251, 191, 36, .18), 0 10px 26px -10px rgba(251, 191, 36, .6); }
+  50% { box-shadow: 0 0 0 1px rgba(251, 191, 36, .35), 0 10px 36px -8px rgba(251, 191, 36, .95); }
+}
+
 html[data-festive="1"] .land-nav,
 html[data-festive="1"] header {
   box-shadow: inset 0 2px 0 rgba(251, 191, 36, .35);
