@@ -1023,24 +1023,130 @@ button.danger:hover{box-shadow:0 0 18px rgba(225,29,72,.45)}
 .dropside{padding:14px;border:1px solid var(--bd);border-radius:12px;background:rgba(0,0,0,.2);font-size:13px}
 .dropside h3{margin:0 0 8px;font-size:15px}
 .dropside .rowline{border-bottom:1px solid var(--bd);padding:6px 0}
-/* Интерактивные карты из SC Tools */
-.maps-toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
-.maps-toolbar input{flex:1;min-width:180px}
-.map-stage{position:relative;border:1px solid var(--bd2);border-radius:12px;overflow:hidden;background:var(--in2);line-height:0}
-.map-stage img{width:100%;display:block;user-select:none;pointer-events:none}
-.map-point{position:absolute;width:13px;height:13px;border-radius:50%;transform:translate(-50%,-50%);padding:0;border:2px solid rgba(255,255,255,.9);background:var(--pt);box-shadow:0 0 10px var(--pt);cursor:pointer;z-index:2;line-height:1}
-.map-point:hover{transform:translate(-50%,-50%) scale(1.6)}
-.map-point.hit{width:19px;height:19px;border-color:#fff;box-shadow:0 0 18px #fff}
-.map-layers{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px;margin-top:12px}
-.map-layer{display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid var(--bd);border-radius:8px;font-size:12px;cursor:pointer}
-.map-layer.off{opacity:.45}
-.map-layers i{width:10px;height:10px;border-radius:50%;background:var(--pt);flex:none}
-.map-pop{position:fixed;z-index:70;max-width:300px;padding:12px 14px;border-radius:12px;border:1px solid var(--bd2);background:var(--card);box-shadow:var(--shadow);font-size:13px}
-.map-pop b{display:block;margin-bottom:4px}
-.map-pop button{margin-top:8px}
+/* ===== Интерактивные карты (копия SC Tools) ===== */
+.maps-head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.maps-head h2{margin:0 0 4px}
+.maps-head p{margin:0;max-width:680px;font-size:13px}
+.maps-stats{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.maps-picker{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);flex:none}
+.maps-picker select{min-width:190px}
+.maps-shell{position:relative;height:clamp(520px,calc(100vh - 260px),820px);border:1px solid var(--bd2);border-radius:16px;overflow:hidden;background:#0b0b0c;box-shadow:var(--shadow);isolation:isolate}
+.maps-view{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab;background:#0b0b0c;outline:none}
+.maps-view.dragging{cursor:grabbing}
+.maps-world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+.maps-world>img.maps-base{display:block;width:100%;height:100%;user-select:none;pointer-events:none}
+.maps-areas{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.maps-areas polygon{cursor:pointer;transition:fill-opacity .15s ease}
+.maps-areas polygon:hover{fill-opacity:.34}
+.maps-areas .mp-lvl{pointer-events:none;font-weight:800;font-size:var(--lvl,14px);paint-order:stroke;stroke:rgba(0,0,0,.55);stroke-width:3px;stroke-linejoin:round}
+#map_markers{--ms:1px}
+.mp-marker{position:absolute;width:calc(var(--ms,1px) * var(--b,22));height:calc(var(--ms,1px) * var(--b,22));transform:translate(-50%,-50%);padding:0;border:0;background:none;cursor:pointer;line-height:0;z-index:2;filter:drop-shadow(0 1px 3px rgba(0,0,0,.75));transition:filter .12s ease}
+.mp-marker img{width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none}
+.mp-marker:hover,.mp-marker.sel{filter:drop-shadow(0 0 7px var(--mc,#fff)) drop-shadow(0 1px 3px rgba(0,0,0,.85));z-index:4}
+.mp-marker[hidden]{display:none}
+.mp-tip{position:absolute;z-index:35;pointer-events:none;padding:4px 8px;border-radius:8px;background:rgba(18,16,38,.94);border:1px solid var(--bd2);color:#e8eaf6;font-size:12px;font-weight:500;white-space:nowrap;transform:translate(-50%,-100%);margin-top:-12px;box-shadow:0 6px 18px rgba(0,0,0,.5);opacity:0;transition:opacity .1s ease}
+.mp-tip.on{opacity:1}
+.mp-panel{position:absolute;left:12px;top:12px;bottom:12px;width:336px;z-index:20;display:flex;flex-direction:column;gap:9px;padding:12px;border:1px solid rgba(255,255,255,.11);border-radius:14px;background:rgba(17,15,34,.91);backdrop-filter:blur(14px);box-shadow:0 12px 40px rgba(0,0,0,.48);color:#e8eaf6}
+#map_panel_body{display:flex;flex-direction:column;gap:9px;min-height:0;flex:1}
+[data-theme="light"] .mp-panel{background:rgba(255,255,255,.94);border-color:var(--bd);color:var(--tx)}
+.mp-panel-head{display:flex;align-items:center;gap:8px}
+.mp-panel-head h3{margin:0;font-size:14px;flex:1}
+.mp-presets{display:flex;gap:5px;flex-wrap:wrap}
+.mp-chip{border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:3px 9px;font-size:11px;color:#b9bdd6;background:transparent;cursor:pointer;transition:border-color .12s,background .12s,color .12s}
+.mp-chip:hover{border-color:rgba(255,255,255,.4);color:#fff}
+.mp-chip.on{border-color:var(--ac);background:rgba(var(--ac-rgb),.22);color:#fff}
+[data-theme="light"] .mp-chip{color:var(--mut);border-color:var(--bd)}
+[data-theme="light"] .mp-chip.on{color:var(--tx);background:rgba(var(--ac-rgb),.12)}
+.mp-desc{margin:0;font-size:11.5px;line-height:1.5;color:#a9aecb;max-height:86px;overflow:auto;scrollbar-width:thin}
+[data-theme="light"] .mp-desc{color:var(--mut)}
+.mp-effects{display:flex;flex-direction:column;gap:4px;font-size:11px;color:#a9aecb}
+[data-theme="light"] .mp-effects{color:var(--mut)}
+.mp-effect b{font-weight:700}
+.mp-searchrow{display:flex;gap:6px;align-items:center}
+.mp-searchrow input{flex:1;min-width:0;font-size:12.5px;padding:7px 9px;background:rgba(0,0,0,.22);border-color:rgba(255,255,255,.14);color:#e8eaf6}
+[data-theme="light"] .mp-searchrow input{background:#fff;border-color:var(--bd);color:var(--tx)}
+.mp-icon{width:31px;height:31px;flex:none;display:grid;place-items:center;border:1px solid rgba(255,255,255,.14);border-radius:8px;background:transparent;color:#a9aecb;cursor:pointer;padding:0;transition:border-color .12s,color .12s,background .12s}
+.mp-icon:hover{border-color:var(--ac);color:#fff;background:rgba(var(--ac-rgb),.16)}
+[data-theme="light"] .mp-icon{border-color:var(--bd);color:var(--mut)}
+[data-theme="light"] .mp-icon:hover{color:var(--tx)}
+.mp-layers{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -4px;padding:0 4px;scrollbar-width:thin}
+.mp-group{border-bottom:1px solid rgba(255,255,255,.09);padding-bottom:1px}
+.mp-group:last-child{border-bottom:0}
+.mp-group-head{display:flex;align-items:center;gap:2px}
+.mp-group-toggle{display:flex;align-items:center;gap:6px;flex:1;min-width:0;padding:7px 2px;background:none;border:0;color:inherit;cursor:pointer;text-align:left}
+.mp-group-toggle h4{margin:0;font-size:11.5px;font-weight:700;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.01em}
+.mp-group-count{font-size:10px;color:#8e93b0;font-variant-numeric:tabular-nums}
+[data-theme="light"] .mp-group-count{color:var(--mut)}
+.mp-caret{transition:transform .15s ease;color:#8e93b0;display:inline-flex}
+[data-theme="light"] .mp-caret{color:var(--mut)}
+.mp-caret.closed{transform:rotate(-90deg)}
+.mp-group-body{padding:0 0 4px}
+.mp-group-body[hidden]{display:none}
+.mp-type{display:flex;align-items:center;gap:7px;width:100%;padding:4px 5px;border:1px solid transparent;border-radius:7px;background:none;color:inherit;cursor:pointer;text-align:left;font-size:11.5px;transition:border-color .12s,background .12s,opacity .12s}
+.mp-type:hover{border-color:rgba(255,255,255,.16);background:rgba(255,255,255,.04)}
+[data-theme="light"] .mp-type:hover{border-color:var(--bd);background:rgba(var(--ac-rgb),.05)}
+.mp-type.off{opacity:.38}
+.mp-type img{width:19px;height:19px;object-fit:contain;flex:none}
+.mp-swatch{width:13px;height:13px;border-radius:50%;border:2px solid;flex:none}
+.mp-type-name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mp-type-count{font-size:10px;color:#8e93b0;min-width:18px;text-align:right;font-variant-numeric:tabular-nums}
+[data-theme="light"] .mp-type-count{color:var(--mut)}
+.mp-eye{flex:none;color:#8e93b0;display:inline-flex}
+[data-theme="light"] .mp-eye{color:var(--mut)}
+.mp-controls{position:absolute;right:12px;top:12px;z-index:25;display:flex;flex-direction:column;gap:6px}
+.mp-ctrl{width:36px;height:36px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.17);border-radius:9px;background:rgba(17,15,34,.84);backdrop-filter:blur(8px);color:#e8eaf6;cursor:pointer;padding:0;transition:border-color .12s,background .12s}
+.mp-ctrl:hover{border-color:var(--ac);background:rgba(var(--ac-rgb),.3)}
+.mp-mini{position:absolute;right:12px;bottom:12px;z-index:25;width:182px;border:1px solid rgba(255,255,255,.2);border-radius:10px;overflow:hidden;background:#000;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.5);touch-action:none}
+.mp-mini img{display:block;width:100%;height:auto;pointer-events:none;user-select:none}
+.mp-mini-view{position:absolute;border:2px solid #fff;background:rgba(255,255,255,.13);pointer-events:none;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.45)}
+.mp-attrib{position:absolute;right:206px;bottom:10px;z-index:24;font-size:10px;color:rgba(255,255,255,.55);background:rgba(0,0,0,.38);padding:2px 6px;border-radius:5px;white-space:nowrap}
+.mp-attrib a{color:rgba(255,255,255,.78);text-decoration:none}
+.mp-attrib a:hover{text-decoration:underline}
+.mp-pop{position:absolute;z-index:40;width:min(300px,calc(100% - 20px));padding:12px 14px;border:1px solid rgba(255,255,255,.15);border-radius:12px;background:rgba(18,16,38,.96);backdrop-filter:blur(12px);box-shadow:0 14px 40px rgba(0,0,0,.58);color:#e8eaf6;font-size:12px;line-height:1.45;transform:translate(-50%,-100%);margin-top:-12px}
+[data-theme="light"] .mp-pop{background:rgba(255,255,255,.98);border-color:var(--bd);color:var(--tx)}
+.mp-pop[hidden]{display:none}
+.mp-pop::after{content:"";position:absolute;left:50%;bottom:-7px;width:12px;height:12px;background:inherit;border-right:1px solid rgba(255,255,255,.15);border-bottom:1px solid rgba(255,255,255,.15);transform:translateX(-50%) rotate(45deg)}
+[data-theme="light"] .mp-pop::after{border-color:var(--bd)}
+.mp-pop.below{transform:translate(-50%,0);margin-top:12px}
+.mp-pop.below::after{bottom:auto;top:-7px;border:0;border-left:1px solid rgba(255,255,255,.15);border-top:1px solid rgba(255,255,255,.15)}
+[data-theme="light"] .mp-pop.below::after{border-color:var(--bd)}
+.mp-pop-head{display:flex;gap:8px;align-items:center;padding-right:22px}
+.mp-pop-head img{width:24px;height:24px;object-fit:contain;flex:none}
+.mp-pop-head .mp-swatch{width:18px;height:18px}
+.mp-pop-head span{display:block;font-size:10px;color:#9aa0bd}
+[data-theme="light"] .mp-pop-head span{color:var(--mut)}
+.mp-pop-head strong{display:block;font-size:13px;line-height:1.25;margin-top:1px}
+.mp-pop p{margin:8px 0 0;color:#b6bad3}
+[data-theme="light"] .mp-pop p{color:var(--mut)}
+.mp-pop-meta{margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.11);font-size:10px;color:#8e93b0;font-variant-numeric:tabular-nums}
+[data-theme="light"] .mp-pop-meta{border-color:var(--bd);color:var(--mut)}
+.mp-pop-close{position:absolute;right:8px;top:8px;width:22px;height:22px;display:grid;place-items:center;border:1px solid transparent;border-radius:6px;background:none;color:#9aa0bd;cursor:pointer;padding:0;font-size:16px;line-height:1}
+.mp-pop-close:hover{border-color:rgba(255,255,255,.2);color:#fff}
+[data-theme="light"] .mp-pop-close:hover{border-color:var(--bd);color:var(--tx)}
+.mp-show{position:absolute;left:12px;top:12px;z-index:22;display:none;align-items:center;gap:6px;padding:7px 10px;border:1px solid rgba(255,255,255,.17);border-radius:9px;background:rgba(17,15,34,.86);backdrop-filter:blur(8px);color:#e8eaf6;cursor:pointer;font-size:12px}
+.mp-show:hover{border-color:var(--ac)}
+.maps-shell.panel-hidden .mp-panel{display:none}
+.maps-shell.panel-hidden .mp-show{display:flex}
+.maps-shell.map-full{position:fixed;inset:0;z-index:95;height:100dvh;max-width:none;margin:0;border-radius:0}
+body.map-lock{overflow:hidden}
+.mp-loading{display:flex;align-items:center;justify-content:center;min-height:340px;color:var(--mut);font-size:13px}
+@media(max-width:900px){
+  .maps-head{align-items:flex-start}
+  .maps-picker{width:100%}
+  .maps-picker select{flex:1;min-width:0}
+  .maps-shell{height:calc(100dvh - 238px);min-height:480px;border-radius:12px}
+  .mp-panel{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:72%;display:none}
+  .maps-shell.panel-open .mp-panel{display:flex}
+  .mp-show{display:flex}
+  .maps-shell.panel-open .mp-show{display:none}
+  .mp-mini{display:none}
+  .mp-attrib{right:8px;bottom:8px}
+  .mp-controls{right:8px;top:8px}
+  .mp-pop{width:min(280px,calc(100% - 16px))}
+}
 </style>
 <script>try{const t=localStorage.getItem('cp_theme')||(matchMedia('(prefers-color-scheme:light)').matches?'light':'dark');document.documentElement.dataset.theme=t;const a=localStorage.getItem('cp_accent');const c=localStorage.getItem('cp_custom');if(c&&/^#[0-9a-f]{6}$/i.test(c)){const n=c.replace('#',''),r=parseInt(n.slice(0,2),16),g=parseInt(n.slice(2,4),16),b=parseInt(n.slice(4,6),16),s=document.documentElement.style;s.setProperty('--ac',c);s.setProperty('--ac-rgb',r+','+g+','+b);s.setProperty('--ac2','#'+[r,g,b].map(x=>Math.round(x*.7+255*.3).toString(16).padStart(2,'0')).join(''));s.setProperty('--btn1',c);s.setProperty('--btn2','#'+[r,g,b].map(x=>Math.round(x*.8).toString(16).padStart(2,'0')).join(''));s.setProperty('--ring','rgba('+r+','+g+','+b+',.35)');s.setProperty('--glow','0 0 18px rgba('+r+','+g+','+b+',.35)');s.setProperty('--g1','rgba('+r+','+g+','+b+',.16)');document.documentElement.dataset.accent='custom';}else if(a&&a!=='violet')document.documentElement.dataset.accent=a;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#f4f3fa':'#0f0f23'}catch(e){}</script>
-<script src="newyear.js?v=22.37"></script>
+<script src="newyear.js?v=22.38"></script>
 </head>
 <body>
 <div id="tacTip" hidden></div>
@@ -1366,6 +1472,7 @@ function showLanding(errText, invited) {
     [ICONS.clock, 'PDF/PNG-экспорт', 'Рассадки и рейтинг клана — скачай как картинку или PDF.']
   ];
   const items = [
+    { v: 'v22.38', date: '4 декабря', t: 'Интерактивные карты STALZONE', d: 'Новая вкладка «Карты»: полная копия интерактивных карт SC Tools — 6 локаций с реальными изображениями, метками, зонами, фильтрами, зумом, мини-картой и полноэкранным режимом. Заодно исправлены задвоенные заголовки в меню.', list: ['Метки SC Tools с реальными иконками (68 видов), тултипы, попапы, зоны заражения с уровнями.', 'Панель фильтров: группы, пресеты, поиск, «показать/скрыть все», сохранение видимости.', 'Панорамирование и зум (колесо, перетаскивание, щипок, кнопки), мини-карта, полноэкранный режим.', 'Точный Web Mercator как в SC Tools; золотой аирдроп «Дикого Севера» на 3 точках. Карты — SC Tools.', 'Меню слева: по одному заголовку на раздел (Клан / Разделы / Управление / Аккаунт).'] },
     { v: 'v22.37', date: '4 декабря', t: 'Правовая информация', d: 'Добавлен дисклеймер: проект неофициальный и не связан с EXBO и правообладателями игр; контакты для претензий.', list: ['Новая страница legal.html с дисклеймером о брендах, картах и скриншотах.', 'Ссылка «Правовая информация» в подвале и на странице «О проекте».', 'Дополнение в политике конфиденциальности об использовании чужих материалов.'] },
     { v: 'v22.36', date: '4 декабря', t: 'Интерактивные карты', d: 'Отдельная вкладка с шестью картами из SC Tools: слои событий можно включать и выключать, метки ищутся и открываются.', list: ['Карты: Дикий Север, Лабиринт, Любеч-3, Могильник, Северная и Южная Зона.', 'Переключатели по каждому типу меток, кнопки «Показать всё / Скрыть всё».', 'Поиск по меткам, всплывающие подсказки с координатами и описанием.'] },
     { v: 'v22.35', date: '4 декабря', t: 'Иконка и точки дропов', d: 'Маркеры заменены на настоящую иконку золотого дропа из sctools, точки разнесены по Рыжему лесу и Комбинату «Уран».', list: ['Вместо самодельного SVG — официальная иконка waypoint_event_gold_airdrop.png.', 'Точки видимо смещены: три разных места в левой части карты Дикого Севера.'] },
@@ -1436,7 +1543,7 @@ function showLanding(errText, invited) {
       <svg class="dc d3" data-reveal viewBox="0 0 200 60"><path d="M0 30h40l10-20 10 40 10-40 10 40 10-20h110" fill="none" stroke="currentColor"/></svg>
       <div class="dc d4"></div><div class="dc d5"></div>
     </div>
-    <nav class="land-nav"><div class="logo"><i>⚡</i><span>ClanPulse</span><b class="cp-build">v22.37</b></div>
+    <nav class="land-nav"><div class="logo"><i>⚡</i><span>ClanPulse</span><b class="cp-build">v22.38</b></div>
       <div class="land-links nav-links"><a data-reveal href="#land-features">Что внутри</a><a data-reveal href="#land-systems">Системы и показатели</a><a data-reveal href="#land-flow">Как это работает</a><a data-reveal href="#land-hooks">Хуки и психология</a><a data-reveal href="#land-updates">Обновления</a></div>
       <div class="lbtns">${back}<button class="ghost" data-sfx-toggle aria-label="Звуки кнопок">${sfxOn ? ICONS.sound : ICONS.mute}</button><button class="ghost" data-max-toggle aria-label="Режим: нормальный текст">[М]</button>
         <button class="ghost" data-theme-panel aria-label="Настроить цвета" title="Настроить цвета">${ICONS.palette}</button></div></nav>
@@ -1500,7 +1607,7 @@ function showLanding(errText, invited) {
         <ul class="upd-list">${c.list.map(x => `<li>${esc(x)}</li>`).join('')}</ul></article>`).join('')}</div>
       <a class="upd-more" href="/changelog">Смотреть все обновления →</a></section>
     <footer class="land-foot">ClanPulse · Сделано для кланов, которые играют вместе<br>
-      <a href="about.html">О проекте</a> · <a href="privacy.html">Конфиденциальность</a> · <a href="legal.html">Правовая информация</a> · <a href="terms.html">Условия</a> · <a href="changelog.html">Обновления</a> · <a href="https://discord.gg/YJPju8fydm" target="_blank" rel="noopener">Discord</a> · <a href="mailto:angrybambrbs@gmail.com?subject=ClanPulse%20%C2%B7%20%D0%BE%D0%B1%D1%80%D0%B0%D1%82%D0%BD%D0%B0%D1%8F%20%D1%81%D0%B2%D1%8F%D0%B7%D1%8C">Обратная связь</a><br>сборка v22.37</footer>
+      <a href="about.html">О проекте</a> · <a href="privacy.html">Конфиденциальность</a> · <a href="legal.html">Правовая информация</a> · <a href="terms.html">Условия</a> · <a href="changelog.html">Обновления</a> · <a href="https://discord.gg/YJPju8fydm" target="_blank" rel="noopener">Discord</a> · <a href="mailto:angrybambrbs@gmail.com?subject=ClanPulse%20%C2%B7%20%D0%BE%D0%B1%D1%80%D0%B0%D1%82%D0%BD%D0%B0%D1%8F%20%D1%81%D0%B2%D1%8F%D0%B7%D1%8C">Обратная связь</a><br>сборка v22.38</footer>
   </div>`;
   const lerrEl = app.querySelector('#lerr');
   if (lerrEl) lerrEl.style.display = (errText || invited) ? 'block' : 'none';
@@ -1789,7 +1896,7 @@ const NAV_ICON = {
   global: svg(16, '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>')
 };
 const NAV_GROUP = {
-  dash: 'Разделы', quests: 'Разделы', clan: 'Разделы', rating: 'Разделы', match: 'Разделы', history: 'Разделы', stats: 'Разделы', pulse: 'Разделы', seasons: 'Разделы', events: 'Разделы', tours: 'Разделы', tactics: 'Разделы', chat: 'Разделы', team: 'Разделы',
+  dash: 'Разделы', quests: 'Разделы', clan: 'Разделы', rating: 'Разделы', match: 'Разделы', history: 'Разделы', stats: 'Разделы', pulse: 'Разделы', maps: 'Разделы', seasons: 'Разделы', events: 'Разделы', tours: 'Разделы', tactics: 'Разделы', chat: 'Разделы', team: 'Разделы',
   roster: 'Управление', apps: 'Управление', audit: 'Управление', treasury: 'Управление', settings: 'Управление',
   search: 'Клан', myapps: 'Клан', start: 'Клан',
   catalog: 'Аккаунт', dm: 'Аккаунт', notifs: 'Аккаунт', badges: 'Аккаунт', profile: 'Аккаунт', admin: 'Аккаунт', global: 'Аккаунт'
@@ -1807,11 +1914,23 @@ function shell(title, tabs, views, again, icon, primary) {
   const brandCls = 'side-brand' + (clan ? ' clan-link' : '');
   const brandAttr = clan ? ' data-clan-card role="button" tabindex="0" title="Профиль клана" aria-label="Профиль клана"' : '';
   const themeIcon = document.documentElement.dataset.theme === 'light' ? TSVG.sun : TSVG.moon;
-  let nav = '', group = '';
+  let nav = '';
+  const navGroups = new Map();
   for (const [id, l] of tabs) {
     const g = NAV_GROUP[id] || 'Аккаунт';
-    if (g !== group) { nav += `<div class="side-sec">${g}</div>`; group = g; }
-    nav += `<button class="navi ${tab === id ? 'on' : ''}" data-t="${id}" ${tab === id ? 'aria-current="page"' : ''}>${NAV_ICON[id] || ICONS.list}<span class="nlabel">${esc(l)}</span>${id === 'dm' ? cnt : id === 'notifs' ? ncnt : ''}</button>`;
+    if (!navGroups.has(g)) navGroups.set(g, []);
+    navGroups.get(g).push([id, l]);
+  }
+  const groupOrder = ['Клан', 'Разделы', 'Управление', 'Аккаунт'];
+  const orderedGroups = [...navGroups.keys()].sort((a, b) => {
+    const ia = groupOrder.indexOf(a), ib = groupOrder.indexOf(b);
+    return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+  });
+  for (const g of orderedGroups) {
+    nav += `<div class="side-sec">${g}</div>`;
+    for (const [id, l] of navGroups.get(g)) {
+      nav += `<button class="navi ${tab === id ? 'on' : ''}" data-t="${id}" ${tab === id ? 'aria-current="page"' : ''}>${NAV_ICON[id] || ICONS.list}<span class="nlabel">${esc(l)}</span>${id === 'dm' ? cnt : id === 'notifs' ? ncnt : ''}</button>`;
+    }
   }
   const pageTitle = tab === 'player' ? 'Профиль игрока' : (label[tab] || title);
   try { document.title = pageTitle + ' · ClanPulse'; } catch (e) {}
@@ -2147,7 +2266,7 @@ function render() {
   if (tab !== 'player' && !tabs.some(t => t[0] === tab)) tab = 'dash';
   saveTab();
   shell(clan.name, tabs, { dash: viewDashboard, quests: viewQuests, clan: () => viewClanCard(clan.id, () => { tab = 'dash'; render(); }), rating: viewRating, match: viewMatch, history: viewHistory, stats: viewStats, seasons: viewSeasons, tactics: viewTactics, roster: viewRoster, team: viewTeam, apps: viewApps, audit: viewAudit,
-    settings: viewSettings, profile: viewProfile, badges: viewBadges, admin: viewAdmin, chat: viewChat, dm: viewDm, notifs: viewNotifs, events: viewEvents, tours: viewTours, polls: viewPolls, player: viewPlayer, catalog: viewCatalog, global: viewGlobalChat, treasury: viewTreasury, pulse: viewPulse, maps: viewMaps }, render, clan.avatar_url, ['dash', 'rating', 'pulse', 'match', 'tactics', 'events', 'polls', 'chat']);
+    settings: viewSettings, profile: viewProfile, badges: viewBadges, admin: viewAdmin, chat: viewChat, dm: viewDm, notifs: viewNotifs, events: viewEvents, tours: viewTours, polls: viewPolls, player: viewPlayer, catalog: viewCatalog, global: viewGlobalChat, treasury: viewTreasury, pulse: viewPulse, maps: viewMaps }, render, clan.avatar_url, ['dash', 'rating', 'pulse', 'maps', 'match', 'tactics', 'events', 'polls', 'chat']);
 }
 
 function renderHub() {
@@ -2156,7 +2275,7 @@ function renderHub() {
   if (!tabs.some(t => t[0] === tab)) tab = 'search';
   saveTab();
   shell('ClanPulse', tabs, { search: viewSearch, myapps: viewMyApps, maps: viewMaps, start: viewStart, profile: viewProfile, admin: viewAdmin, dm: viewDm, notifs: viewNotifs, catalog: viewCatalog, global: viewGlobalChat },
-    renderHub, null, ['search', 'myapps']);
+    renderHub, null, ['search', 'myapps', 'maps']);
 }
 
 async function viewStart() {
@@ -6668,93 +6787,794 @@ function modal(html) {
   return ov;
 }
 const MAPS_LIST = [
-  { slug: 'wild-north', name: 'Дикий Север' },
-  { slug: 'labyrinth', name: 'Лабиринт' },
-  { slug: 'lyubech', name: 'Любеч-3' },
-  { slug: 'graveyard', name: 'Могильник' },
-  { slug: 'north-zone', name: 'Северная Зона' },
-  { slug: 'south-zone', name: 'Южная Зона' },
+  { slug: 'wild-north', name: 'Дикий Север', desc: 'Опасные территории Рыжего леса и Комбината «Уран», доступные после прохождения северного сюжета. Заброшенные промышленные объекты и лесные участки заняты мутантами и бойцами «Шепота». Здесь добывают ценные ресурсы и уникальные артефакты, в том числе с помощью специальных аномальных установок. Путь начинается в Нижнем баре «Пьяный гейгер» и проходит через Подземку.' },
+  { slug: 'north-zone', name: 'Северная Зона', desc: 'Регион противостояния четырёх фракций: Зари, Рубежа, Наёмников и Завета. Здесь расположены их базы, домашние и оспариваемые территории, заражённые участки и центральная локация Кузня-11. Север сочетает фракционный сюжет, добычу ресурсов и сражения между игроками.' },
+  { slug: 'south-zone', name: 'Южная Зона', desc: 'Обширный регион, в котором начинается освоение Зоны и проходит южная сюжетная линия. Он объединяет Болота, Обочину, Свалку техники, лесные и промышленные территории, поселения и Бар. По мере продвижения игрок знакомится с аномалиями, мутантами и конфликтом сталкеров и бандитов.' },
+  { slug: 'graveyard', name: 'Могильник', desc: 'Остатки неизвестного городка, погребённого внутри Зоны и обнажившегося после мощного выброса. Подземные улицы и разрушенные здания заполнены мутантами, зомбированными и аномалиями. Это небольшая южная локация с участками биологического, термического и пси-заражения; переходы связывают её с Лесом и Полесским.' },
+  { slug: 'lyubech', name: 'Любеч-3', desc: 'Город-призрак, попасть в который можно через пространственные пузыри. Среди городской застройки встречаются военные, зомбированные, бойцы «Шепота», мутанты и боссы. Безопасных зон нет, счётчик ближайших игроков отключён. Чтобы выбраться с добычей, необходимо получить пропуск — «ксиву» — и найти выходной пузырь.' },
+  { slug: 'labyrinth', name: 'Лабиринт', desc: 'Огромное скопление загадочных кубических образований, между которыми тянутся запутанные коридоры с аномалиями и мутантами. Локация отличается сильным пси- и биозаражением и требует серьёзной защиты. Главная приманка для исследователей — артефакты и особенно богатые ими участки, называемые Клондайками. Входы расположены на домашних территориях северных фракций.' },
 ];
-const mapState = { slug: 'wild-north', hidden: new Set(), cache: {}, search: '' };
+const MAP_PRESETS = [['all', 'Все'], ['loot', 'Тайники и сейфы'], ['events', 'События'], ['shelters', 'Укрытия и выходы'], ['outposts', 'Аванпосты'], ['zones', 'Зоны']];
+const MAP_INFECTION_NAMES = { psy: 'пси', bio: 'био', radiation: 'радиация', thermal: 'термо' };
+const MAP_INFECTION_COLORS = { psy: '#B488F0', bio: '#6FDB65', radiation: '#FF6B6B', thermal: '#FF9F45' };
+const mapState = {
+  slug: (() => { try { return localStorage.getItem('cp_map_slug') || 'wild-north'; } catch (e) { return 'wild-north'; } })(),
+  cache: {}, hidden: {}, open: {}, search: '', preset: 'all',
+  scale: 1, tx: 0, ty: 0, fit: 1, data: null, el: null, popup: null,
+  pointers: new Map(), drag: null, pinch: null, ro: null, keyHandler: null, needFit: true,
+};
+
+const mapRu = n => n && typeof n === 'object' ? (n.ru || n.en || '') : String(n || '');
+const mapEye = open => open
+  ? svg(15, '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>')
+  : svg(15, '<path d="M3 3l18 18"/><path d="M10.6 5.1A11 11 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.6 6.6C3.6 8.4 2 12 2 12s3.6 7 10 7a11 11 0 0 0 5.4-1.4"/>');
+
+function mapTypeDesc(t) {
+  const d = t && t.description;
+  if (!d) return '';
+  if (typeof d === 'string') return d;
+  return mapRu(d.text) || '';
+}
+
+function mapMarkerDesc(m, t) {
+  const d = m && m.description;
+  if (d) return typeof d === 'string' ? d : mapRu(d);
+  return mapTypeDesc(t);
+}
+
+function mapMerc(lat, lng, z) {
+  const D = 256 * Math.pow(2, z);
+  const s = Math.sin(lat * Math.PI / 180);
+  return { x: (lng + 180) / 360 * D, y: (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * D };
+}
+
+function mapHiddenSet(slug) {
+  if (!mapState.hidden[slug]) {
+    let arr = [];
+    try { arr = JSON.parse(localStorage.getItem('cp_map_hidden_' + slug) || '[]'); } catch (e) {}
+    mapState.hidden[slug] = new Set(Array.isArray(arr) ? arr : []);
+  }
+  return mapState.hidden[slug];
+}
+
+function mapPersistHidden() {
+  try { localStorage.setItem('cp_map_hidden_' + mapState.slug, JSON.stringify([...mapHiddenSet(mapState.slug)])); } catch (e) {}
+}
+
+function mapAllTypes(data) {
+  const out = [];
+  for (const g of data.markerGroups || []) for (const t of g.types || []) out.push({ kind: 'm', group: g, type: t, key: 'm:' + t.slug, count: (t.markers || []).length });
+  for (const g of data.areaGroups || []) for (const t of g.types || []) out.push({ kind: 'a', group: g, type: t, key: 'a:' + t.slug, count: (t.areas || []).length });
+  return out;
+}
+
+function mapPresetMatch(id, item) {
+  if (id === 'all') return true;
+  if (id === 'zones') return item.kind === 'a';
+  const n = mapRu(item.type.name).toLowerCase();
+  if (id === 'loot') return /сейф|тайник|прикоп|cache|stash|safe/.test(n);
+  if (id === 'shelters') return /укрыт|выход|bunker|exit/.test(n);
+  if (id === 'outposts') return /аванпост|застав|база|штаб|стоянк|пункт управлен|outpost|base/.test(n);
+  if (id === 'events') return item.kind === 'm' && !/сейф|укрыт|выход|спавн|тайник|прикоп/.test(n);
+  return true;
+}
+
+function mapPresetActive(id, all, hidden) {
+  const matched = all.filter(x => mapPresetMatch(id, x));
+  if (!matched.length) return false;
+  const keys = new Set(matched.map(x => x.key));
+  return matched.every(x => !hidden.has(x.key)) && all.every(x => keys.has(x.key) || hidden.has(x.key));
+}
+
+function mapGroupHtml(g, kind, hidden) {
+  const key = kind + ':' + g.slug;
+  const types = g.types || [];
+  const shown = types.filter(t => !hidden.has(kind + ':' + t.slug)).length;
+  const open = mapState.open[key] !== false;
+  return `<section class="mp-group" data-group="${key}" data-open="${open ? '1' : '0'}">
+    <div class="mp-group-head">
+      <button class="mp-group-toggle" data-group-toggle="${key}" aria-expanded="${open}">
+        <span class="mp-caret ${open ? '' : 'closed'}">${svg(14, '<path d="m6 9 6 6 6-6"/>')}</span>
+        <h4>${esc(mapRu(g.name))}</h4>
+        <span class="mp-group-count">${shown}/${types.length}</span>
+      </button>
+      <button class="mp-icon" data-group-eye="${key}" title="${shown ? 'Скрыть группу' : 'Показать группу'}" aria-label="${shown ? 'Скрыть группу' : 'Показать группу'}">${mapEye(shown > 0)}</button>
+    </div>
+    <div class="mp-group-body" ${open ? '' : 'hidden'}>
+      ${types.map(t => {
+        const k = kind + ':' + t.slug;
+        const off = hidden.has(k);
+        const icon = kind === 'm'
+          ? `<img src="maps/icons/${esc(t.icon)}" alt="">`
+          : `<span class="mp-swatch" style="border-color:${esc(t.border || '#888')};background:${esc(t.fill || '#888')}55"></span>`;
+        return `<button class="mp-type ${off ? 'off' : ''}" data-type-key="${k}" aria-pressed="${!off}">${icon}<span class="mp-type-name">${esc(mapRu(t.name))}</span><span class="mp-type-count">${kind === 'm' ? (t.markers || []).length : (t.areas || []).length}</span><span class="mp-eye">${mapEye(!off)}</span></button>`;
+      }).join('')}
+    </div>
+  </section>`;
+}
+
+function mapPanelHtml(data, meta) {
+  const hidden = mapHiddenSet(meta.slug);
+  const all = mapAllTypes(data);
+  const shown = all.filter(x => !hidden.has(x.key)).length;
+  const presets = MAP_PRESETS.filter(([id]) => {
+    if (id === 'all') return true;
+    const m = all.filter(x => mapPresetMatch(id, x));
+    return m.length > 0 && m.length < all.length;
+  });
+  const effects = (data.effects || []).map(e => `<div class="mp-effect"><span>${esc(mapRu(e.where))}: </span>${e.infections.map(i => `<b style="color:${MAP_INFECTION_COLORS[i.kind] || '#fff'}">${i.levels.join('–')}</b> ${esc(MAP_INFECTION_NAMES[i.kind] || i.kind)}`).join(' · ')}</div>`).join('');
+  const groups = [];
+  for (const g of data.markerGroups || []) groups.push(mapGroupHtml(g, 'm', hidden));
+  for (const g of data.areaGroups || []) groups.push(mapGroupHtml(g, 'a', hidden));
+  return `<div class="mp-panel-head"><h3>Фильтры</h3><span class="mp-group-count mp-total">${shown}/${all.length}</span><button class="mp-icon" data-map-panel="hide" title="Скрыть панель" aria-label="Скрыть панель">${svg(16, '<path d="M18 6 6 18M6 6l12 12"/>')}</button></div>
+    <div class="mp-presets">${presets.map(([id, label]) => `<button class="mp-chip ${mapPresetActive(id, all, hidden) ? 'on' : ''}" data-preset="${id}">${label}</button>`).join('')}</div>
+    <p class="mp-desc">${esc(meta.desc)}</p>
+    ${effects ? `<div class="mp-effects">${effects}</div>` : ''}
+    <div class="mp-searchrow"><input id="map_search" type="search" placeholder="Поиск по меткам" value="${esc(mapState.search)}" aria-label="Поиск по меткам"><button class="mp-icon" data-map-all title="${shown ? 'Скрыть все' : 'Показать все'}" aria-label="${shown ? 'Скрыть все' : 'Показать все'}">${mapEye(shown > 0)}</button></div>
+    <div class="mp-layers" id="map_layers">${groups.join('')}</div>`;
+}
+
+function mapFilterPanel() {
+  const q = mapState.search.trim().toLowerCase();
+  document.querySelectorAll('#map_layers .mp-group').forEach(group => {
+    let any = false;
+    group.querySelectorAll('.mp-type').forEach(row => {
+      const name = (row.querySelector('.mp-type-name') || {}).textContent || '';
+      const ok = !q || name.toLowerCase().includes(q);
+      row.hidden = !ok;
+      if (ok) any = true;
+    });
+    group.hidden = !any;
+    const body = group.querySelector('.mp-group-body');
+    const caret = group.querySelector('.mp-caret');
+    const open = group.dataset.open !== '0';
+    if (q) { body.hidden = false; caret.classList.remove('closed'); }
+    else { body.hidden = !open; caret.classList.toggle('closed', !open); }
+  });
+}
+
+function mapUpdateGroupCount(group) {
+  if (!group) return;
+  const rows = [...group.querySelectorAll('.mp-type')];
+  const shown = rows.filter(r => !r.classList.contains('off')).length;
+  const el = group.querySelector('.mp-group-head .mp-group-count');
+  if (el) el.textContent = shown + '/' + rows.length;
+  mapUpdateTotal();
+}
+
+function mapUpdateTotal() {
+  const rows = [...document.querySelectorAll('#map_layers .mp-type')];
+  const shown = rows.filter(r => !r.classList.contains('off')).length;
+  const el = document.querySelector('.mp-total');
+  if (el) el.textContent = shown + '/' + rows.length;
+  mapUpdateAllButton();
+}
+
+function mapUpdateAllButton() {
+  const btn = document.querySelector('[data-map-all]');
+  if (!btn) return;
+  const rows = [...document.querySelectorAll('#map_layers .mp-type')];
+  const shown = rows.filter(r => !r.classList.contains('off')).length;
+  const label = shown ? 'Скрыть все' : 'Показать все';
+  btn.title = label;
+  btn.setAttribute('aria-label', label);
+  btn.innerHTML = mapEye(shown > 0);
+}
+
+function mapRenderPanel() {
+  const body = document.getElementById('map_panel_body');
+  if (!body) return;
+  const meta = MAPS_LIST.find(m => m.slug === mapState.slug) || MAPS_LIST[0];
+  body.innerHTML = mapPanelHtml(mapState.data, meta);
+  mapBindPanel();
+  mapFilterPanel();
+}
+
+function mapBindPanel() {
+  const body = document.getElementById('map_panel_body');
+  if (!body) return;
+  body.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => mapApplyPreset(b.dataset.preset));
+  body.querySelectorAll('[data-map-panel="hide"]').forEach(b => b.onclick = () => mapPanelToggle(false));
+  body.querySelectorAll('[data-map-all]').forEach(b => b.onclick = () => mapToggleAll());
+  body.querySelectorAll('[data-group-toggle]').forEach(b => b.onclick = () => mapToggleGroup(b.dataset.groupToggle));
+  body.querySelectorAll('[data-group-eye]').forEach(b => b.onclick = () => mapToggleGroupAll(b.dataset.groupEye));
+  body.querySelectorAll('[data-type-key]').forEach(b => b.onclick = () => mapToggleType(b.dataset.typeKey));
+  const search = document.getElementById('map_search');
+  if (search) {
+    search.value = mapState.search;
+    search.oninput = () => { mapState.search = search.value; mapFilterPanel(); };
+  }
+}
+
+function mapPanelToggle(show) {
+  const shell = mapState.el && mapState.el.shell;
+  if (!shell) return;
+  const mobile = window.matchMedia('(max-width:900px)').matches;
+  if (mobile) shell.classList.toggle('panel-open', show);
+  else shell.classList.toggle('panel-hidden', !show);
+}
+
+function mapToggleGroup(key) {
+  const group = [...document.querySelectorAll('#map_layers .mp-group')].find(g => g.dataset.group === key);
+  if (!group) return;
+  const open = group.dataset.open !== '1';
+  group.dataset.open = open ? '1' : '0';
+  const body = group.querySelector('.mp-group-body');
+  const caret = group.querySelector('.mp-caret');
+  if (body) body.hidden = !open;
+  if (caret) caret.classList.toggle('closed', !open);
+  const btn = group.querySelector('[data-group-toggle]');
+  if (btn) btn.setAttribute('aria-expanded', String(open));
+}
+
+function mapToggleGroupAll(key) {
+  const group = [...document.querySelectorAll('#map_layers .mp-group')].find(g => g.dataset.group === key);
+  if (!group) return;
+  const rows = [...group.querySelectorAll('.mp-type')];
+  if (!rows.length) return;
+  const hide = rows.some(r => !r.classList.contains('off'));
+  const hidden = mapHiddenSet(mapState.slug);
+  rows.forEach(row => {
+    const k = row.dataset.typeKey;
+    if (hide) hidden.add(k); else hidden.delete(k);
+    row.classList.toggle('off', hide);
+    row.setAttribute('aria-pressed', String(!hide));
+    const eye = row.querySelector('.mp-eye');
+    if (eye) eye.innerHTML = mapEye(!hide);
+  });
+  mapUpdateGroupCount(group);
+  mapPersistHidden();
+  mapApplyVisibility();
+}
+
+function mapToggleType(key) {
+  const row = [...document.querySelectorAll('#map_layers .mp-type')].find(r => r.dataset.typeKey === key);
+  if (!row) return;
+  const hidden = mapHiddenSet(mapState.slug);
+  const off = !hidden.has(key);
+  if (off) hidden.add(key); else hidden.delete(key);
+  row.classList.toggle('off', off);
+  row.setAttribute('aria-pressed', String(!off));
+  const eye = row.querySelector('.mp-eye');
+  if (eye) eye.innerHTML = mapEye(!off);
+  mapUpdateGroupCount(row.closest('.mp-group'));
+  mapPersistHidden();
+  mapApplyVisibility();
+}
+
+function mapToggleAll() {
+  const rows = [...document.querySelectorAll('#map_layers .mp-type')];
+  if (!rows.length) return;
+  const hide = rows.some(r => !r.classList.contains('off'));
+  const hidden = mapHiddenSet(mapState.slug);
+  rows.forEach(row => {
+    const k = row.dataset.typeKey;
+    if (hide) hidden.add(k); else hidden.delete(k);
+    row.classList.toggle('off', hide);
+    row.setAttribute('aria-pressed', String(!hide));
+    const eye = row.querySelector('.mp-eye');
+    if (eye) eye.innerHTML = mapEye(!hide);
+  });
+  document.querySelectorAll('#map_layers .mp-group').forEach(mapUpdateGroupCount);
+  mapPersistHidden();
+  mapApplyVisibility();
+}
+
+function mapApplyPreset(id) {
+  const all = mapAllTypes(mapState.data);
+  const hidden = mapHiddenSet(mapState.slug);
+  if (id === 'all' || mapPresetActive(id, all, hidden)) {
+    hidden.clear();
+  } else {
+    const keys = new Set(all.filter(x => mapPresetMatch(id, x)).map(x => x.key));
+    all.forEach(x => { if (keys.has(x.key)) hidden.delete(x.key); else hidden.add(x.key); });
+  }
+  mapState.preset = id;
+  mapPersistHidden();
+  mapRenderPanel();
+  mapApplyVisibility();
+}
+
+function mapBuildMarkers(data) {
+  const st = data.settings;
+  let html = '';
+  for (const g of data.markerGroups || []) for (const t of g.types || []) {
+    const key = 'm:' + t.slug;
+    const size = (t.size && t.size[0]) || 22;
+    for (const m of t.markers || []) {
+      const p = mapMerc(m.lat, m.lng, st.defaultZoom);
+      if (p.x < 0 || p.x > st.width || p.y < 0 || p.y > st.height) continue;
+      html += `<button class="mp-marker" data-key="${key}" data-lat="${m.lat}" data-lng="${m.lng}" data-name="${esc(mapRu(t.name))}" data-group="${esc(mapRu(g.name))}" data-desc="${esc(mapMarkerDesc(m, t))}" data-icon="${esc(t.icon)}" style="left:${p.x.toFixed(1)}px;top:${p.y.toFixed(1)}px;--b:${size};--mc:${esc(t.color || '#fff')}" aria-label="${esc(mapRu(t.name))}"><img src="maps/icons/${esc(t.icon)}" alt="" draggable="false"></button>`;
+    }
+  }
+  return html;
+}
+
+function mapBuildAreas(data) {
+  const st = data.settings;
+  let html = '';
+  for (const g of data.areaGroups || []) for (const t of g.types || []) {
+    const key = 'a:' + t.slug;
+    let shapes = '';
+    const level = (/(\d+)/.exec(t.pattern || '') || [])[1] || '';
+    for (const a of t.areas || []) {
+      const pts = (a.points || []).map(([lat, lng]) => {
+        const p = mapMerc(lat, lng, st.defaultZoom);
+        return p.x.toFixed(1) + ',' + p.y.toFixed(1);
+      }).join(' ');
+      shapes += `<polygon points="${pts}" fill="${esc(t.fill || '#888')}" fill-opacity=".2" stroke="${esc(t.border || '#888')}" stroke-width="2" vector-effect="non-scaling-stroke"${t.dash ? ` stroke-dasharray="${t.dash} ${t.dash}"` : ''} data-area-key="${key}" data-name="${esc(mapRu(t.name))}" data-group="${esc(mapRu(g.name))}" data-desc="${esc(mapTypeDesc(t))}" data-fill="${esc(t.fill || '#888')}" data-border="${esc(t.border || '#888')}"></polygon>`;
+      if (level && a.points && a.points.length) {
+        let cx = 0, cy = 0;
+        for (const [lat, lng] of a.points) { const p = mapMerc(lat, lng, st.defaultZoom); cx += p.x; cy += p.y; }
+        cx /= a.points.length; cy /= a.points.length;
+        shapes += `<text class="mp-lvl" x="${cx.toFixed(1)}" y="${cy.toFixed(1)}" fill="${esc(t.border || '#fff')}" text-anchor="middle" dominant-baseline="middle">${level}</text>`;
+      }
+    }
+    html += `<g data-area-key="${key}">${shapes}</g>`;
+  }
+  return html;
+}
+
+function mapApplyVisibility() {
+  if (!mapState.el || !mapState.data) return;
+  const hidden = mapHiddenSet(mapState.slug);
+  document.querySelectorAll('#map_markers .mp-marker').forEach(el => { el.hidden = hidden.has(el.dataset.key); });
+  document.querySelectorAll('#maps_areas g[data-area-key]').forEach(el => { el.style.display = hidden.has(el.dataset.areaKey) ? 'none' : ''; });
+  if (mapState.popup && mapState.popup.marker && mapState.popup.marker.hidden) mapClosePopup();
+}
+
+function mapMinScale() {
+  const st = mapState.data.settings;
+  const byZoom = Math.pow(2, st.minZoom - st.defaultZoom);
+  return Math.max(0.02, Math.min(mapState.fit, byZoom) * 0.92);
+}
+
+function mapMaxScale() {
+  const st = mapState.data.settings;
+  return Math.max(Math.pow(2, st.maxZoom - st.defaultZoom), mapState.fit * 1.05);
+}
+
+function mapClampScale(s) {
+  return Math.max(mapMinScale(), Math.min(mapMaxScale(), s));
+}
+
+function mapClampPan() {
+  const view = mapState.el.view, st = mapState.data.settings;
+  const vw = view.clientWidth, vh = view.clientHeight;
+  const w = st.width * mapState.scale, h = st.height * mapState.scale;
+  if (w <= vw) mapState.tx = (vw - w) / 2;
+  else mapState.tx = Math.min(0, Math.max(vw - w, mapState.tx));
+  if (h <= vh) mapState.ty = (vh - h) / 2;
+  else mapState.ty = Math.min(0, Math.max(vh - h, mapState.ty));
+}
+
+function mapPositionPopup() {
+  const el = mapState.el;
+  if (!el || !el.pop || !mapState.popup) return;
+  const view = el.view;
+  let x, y;
+  if (mapState.popup.marker) {
+    const b = mapState.popup.marker;
+    if (!b.isConnected) { mapClosePopup(); return; }
+    x = mapState.tx + parseFloat(b.style.left) * mapState.scale;
+    y = mapState.ty + parseFloat(b.style.top) * mapState.scale;
+  } else {
+    x = mapState.popup.x;
+    y = mapState.popup.y;
+  }
+  const pop = el.pop;
+  pop.hidden = false;
+  pop.classList.remove('below');
+  pop.style.left = x + 'px';
+  pop.style.top = y + 'px';
+  const vw = view.clientWidth;
+  const pw = pop.offsetWidth, ph = pop.offsetHeight;
+  let left = x;
+  if (y - ph - 16 < 6) pop.classList.add('below');
+  left = Math.max(pw / 2 + 8, Math.min(vw - pw / 2 - 8, left));
+  pop.style.left = left + 'px';
+}
+
+function mapApply() {
+  const el = mapState.el;
+  if (!el || !mapState.data) return;
+  const st = mapState.data.settings, s = mapState.scale;
+  el.world.style.transform = `translate3d(${mapState.tx}px,${mapState.ty}px,0) scale(${s})`;
+  const zoom = st.defaultZoom + Math.log2(s);
+  const factor = 1.35 * Math.max(0.5, Math.pow(0.88, zoom - st.defaultZoom));
+  const inv = 1 / s;
+  el.markers.style.setProperty('--ms', (factor * inv).toFixed(4) + 'px');
+  el.areas.style.setProperty('--lvl', Math.max(10, 14 * inv).toFixed(2) + 'px');
+  if (el.miniView) {
+    const x0 = Math.max(0, -mapState.tx / s), y0 = Math.max(0, -mapState.ty / s);
+    const x1 = Math.min(st.width, (el.view.clientWidth - mapState.tx) / s);
+    const y1 = Math.min(st.height, (el.view.clientHeight - mapState.ty) / s);
+    el.miniView.style.left = (x0 / st.width * 100) + '%';
+    el.miniView.style.top = (y0 / st.height * 100) + '%';
+    el.miniView.style.width = Math.max(0, (x1 - x0) / st.width * 100) + '%';
+    el.miniView.style.height = Math.max(0, (y1 - y0) / st.height * 100) + '%';
+  }
+  if (mapState.popup) mapPositionPopup();
+}
+
+function mapFit() {
+  const el = mapState.el;
+  if (!el || !mapState.data) return;
+  const st = mapState.data.settings;
+  const vw = el.view.clientWidth, vh = el.view.clientHeight;
+  if (!vw || !vh) return;
+  const s = Math.min(vw / st.width, vh / st.height) * 0.98;
+  mapState.fit = s;
+  mapState.scale = s;
+  mapState.tx = (vw - st.width * s) / 2;
+  mapState.ty = (vh - st.height * s) / 2;
+  mapApply();
+}
+
+function mapZoomAt(factor, cx, cy) {
+  const ns = mapClampScale(mapState.scale * factor);
+  if (Math.abs(ns - mapState.scale) < 1e-6) return;
+  const wx = (cx - mapState.tx) / mapState.scale;
+  const wy = (cy - mapState.ty) / mapState.scale;
+  mapState.scale = ns;
+  mapState.tx = cx - wx * ns;
+  mapState.ty = cy - wy * ns;
+  mapClampPan();
+  mapApply();
+}
+
+function mapShowTip(b) {
+  const el = mapState.el;
+  if (!el || !el.tip) return;
+  const x = mapState.tx + parseFloat(b.style.left) * mapState.scale;
+  const y = mapState.ty + parseFloat(b.style.top) * mapState.scale;
+  el.tip.textContent = b.dataset.name || '';
+  el.tip.style.left = x + 'px';
+  el.tip.style.top = y + 'px';
+  el.tip.classList.add('on');
+}
+
+function mapShowTipAt(cx, cy, name) {
+  const el = mapState.el;
+  if (!el || !el.tip) return;
+  const r = el.view.getBoundingClientRect();
+  el.tip.textContent = name || '';
+  el.tip.style.left = (cx - r.left) + 'px';
+  el.tip.style.top = (cy - r.top) + 'px';
+  el.tip.classList.add('on');
+}
+
+function mapHideTip() {
+  if (mapState.el && mapState.el.tip) mapState.el.tip.classList.remove('on');
+}
+
+function mapClosePopup() {
+  if (!mapState.popup) return;
+  mapState.popup = null;
+  if (mapState.el && mapState.el.pop) {
+    mapState.el.pop.hidden = true;
+    mapState.el.pop.innerHTML = '';
+  }
+  document.querySelectorAll('#map_markers .mp-marker.sel').forEach(el => el.classList.remove('sel'));
+}
+
+function mapOpenMarker(b) {
+  const pop = mapState.el.pop;
+  const lat = Number(b.dataset.lat), lng = Number(b.dataset.lng);
+  const desc = b.dataset.desc || '';
+  pop.innerHTML = `<button class="mp-pop-close" aria-label="Закрыть">×</button>
+    <div class="mp-pop-head"><img src="maps/icons/${esc(b.dataset.icon)}" alt=""><div><span>${esc(b.dataset.group || '')}</span><strong>${esc(b.dataset.name || '')}</strong></div></div>
+    ${desc ? `<p>${esc(desc)}</p>` : ''}
+    <div class="mp-pop-meta">${lat.toFixed(4)}, ${lng.toFixed(4)}</div>`;
+  mapState.popup = { marker: b };
+  pop.querySelector('.mp-pop-close').onclick = mapClosePopup;
+  document.querySelectorAll('#map_markers .mp-marker.sel').forEach(el => el.classList.remove('sel'));
+  b.classList.add('sel');
+  mapPositionPopup();
+}
+
+function mapOpenArea(p, e) {
+  const pop = mapState.el.pop;
+  const r = mapState.el.view.getBoundingClientRect();
+  const desc = p.dataset.desc || '';
+  pop.innerHTML = `<button class="mp-pop-close" aria-label="Закрыть">×</button>
+    <div class="mp-pop-head"><span class="mp-swatch" style="border-color:${esc(p.dataset.border || '#888')};background:${esc(p.dataset.fill || '#888')}55"></span><div><span>${esc(p.dataset.group || 'Зона')}</span><strong>${esc(p.dataset.name || '')}</strong></div></div>
+    ${desc ? `<p>${esc(desc)}</p>` : ''}`;
+  mapState.popup = { x: e.clientX - r.left, y: e.clientY - r.top };
+  pop.querySelector('.mp-pop-close').onclick = mapClosePopup;
+  mapPositionPopup();
+}
+
+function mapFullscreen(force) {
+  const el = mapState.el;
+  if (!el) return;
+  const on = force === undefined ? !el.shell.classList.contains('map-full') : !!force;
+  el.shell.classList.toggle('map-full', on);
+  document.body.classList.toggle('map-lock', on);
+  const btn = el.shell.querySelector('[data-map-act="full"]');
+  if (btn) {
+    btn.title = on ? 'Выйти из полноэкранного режима' : 'На весь экран';
+    btn.setAttribute('aria-label', btn.title);
+  }
+  setTimeout(() => { if (mapState.el === el) mapFit(); }, 60);
+}
+
+function mapAbout() {
+  const meta = MAPS_LIST.find(m => m.slug === mapState.slug) || MAPS_LIST[0];
+  const ov = modal(`<div class="tac-dlg-box" style="text-align:left;max-width:560px">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px"><h3 style="margin:0">${esc(meta.name)}</h3><button class="ghost" data-close style="padding:4px 9px">×</button></div>
+    <p class="mut" style="font-size:13px;line-height:1.6;margin:0 0 12px">${esc(meta.desc)}</p>
+    <p class="mut" style="font-size:11px;margin:0">Карта и метки: <a href="https://sctools.tech/maps/${meta.slug}" target="_blank" rel="noopener">SC Tools</a>. Фанатский проект, не связан с EXBO.</p>
+  </div>`);
+  const close = ov.querySelector('[data-close]');
+  if (close) close.onclick = closeModal;
+}
+
+function mapBindView() {
+  const el = mapState.el;
+  const view = el.view;
+  el.shell.querySelectorAll('[data-map-act]').forEach(b => b.onclick = () => {
+    const act = b.dataset.mapAct;
+    if (act === 'in') mapZoomAt(1.5, view.clientWidth / 2, view.clientHeight / 2);
+    else if (act === 'out') mapZoomAt(1 / 1.5, view.clientWidth / 2, view.clientHeight / 2);
+    else if (act === 'reset') mapFit();
+    else if (act === 'full') mapFullscreen();
+    else if (act === 'about') mapAbout();
+  });
+  el.shell.querySelectorAll('[data-map-panel="show"]').forEach(b => b.onclick = () => mapPanelToggle(true));
+
+  view.addEventListener('wheel', e => {
+    if (e.target.closest('.mp-panel,.mp-controls,.mp-mini,.mp-pop')) return;
+    e.preventDefault();
+    const r = view.getBoundingClientRect();
+    mapHideTip();
+    mapZoomAt(Math.exp(-e.deltaY * 0.0015), e.clientX - r.left, e.clientY - r.top);
+  }, { passive: false });
+
+  view.addEventListener('dblclick', e => {
+    if (e.target.closest('.mp-panel,.mp-controls,.mp-mini,.mp-pop,.mp-marker,.mp-show')) return;
+    const r = view.getBoundingClientRect();
+    mapZoomAt(1.6, e.clientX - r.left, e.clientY - r.top);
+  });
+
+  view.addEventListener('pointerdown', e => {
+    if (e.target.closest('.mp-panel,.mp-controls,.mp-mini,.mp-pop,.mp-marker,.mp-show,.mp-attrib')) return;
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    mapHideTip();
+    mapState.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    try { view.setPointerCapture(e.pointerId); } catch (_) {}
+    if (mapState.pointers.size === 1) {
+      mapState.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, tx: mapState.tx, ty: mapState.ty };
+      view.classList.add('dragging');
+      mapClosePopup();
+    } else if (mapState.pointers.size === 2) {
+      mapState.drag = null;
+      const pts = [...mapState.pointers.values()];
+      mapState.pinch = {
+        dist: Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y),
+        mid: { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 },
+        scale: mapState.scale, tx: mapState.tx, ty: mapState.ty,
+      };
+    }
+  });
+
+  view.addEventListener('pointermove', e => {
+    if (!mapState.pointers.has(e.pointerId)) return;
+    mapState.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (mapState.pointers.size === 2 && mapState.pinch) {
+      const pts = [...mapState.pointers.values()];
+      const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      const mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+      const r = view.getBoundingClientRect();
+      const p = mapState.pinch;
+      const ns = mapClampScale(p.scale * dist / (p.dist || 1));
+      const wx = (p.mid.x - r.left - p.tx) / p.scale;
+      const wy = (p.mid.y - r.top - p.ty) / p.scale;
+      mapState.scale = ns;
+      mapState.tx = mid.x - r.left - wx * ns;
+      mapState.ty = mid.y - r.top - wy * ns;
+      mapClampPan();
+      mapApply();
+      return;
+    }
+    if (mapState.drag && mapState.drag.id === e.pointerId) {
+      mapState.tx = mapState.drag.tx + (e.clientX - mapState.drag.x);
+      mapState.ty = mapState.drag.ty + (e.clientY - mapState.drag.y);
+      mapClampPan();
+      mapApply();
+    }
+  });
+
+  const endPointer = e => {
+    mapState.pointers.delete(e.pointerId);
+    if (mapState.drag && mapState.drag.id === e.pointerId) {
+      mapState.drag = null;
+      view.classList.remove('dragging');
+    }
+    if (mapState.pointers.size < 2) mapState.pinch = null;
+    if (mapState.pointers.size === 1) {
+      const [id, p] = [...mapState.pointers.entries()][0];
+      mapState.drag = { id, x: p.x, y: p.y, tx: mapState.tx, ty: mapState.ty };
+      view.classList.add('dragging');
+    }
+  };
+  view.addEventListener('pointerup', endPointer);
+  view.addEventListener('pointercancel', endPointer);
+
+  el.markers.addEventListener('pointerover', e => {
+    const b = e.target.closest('.mp-marker');
+    if (b) mapShowTip(b);
+  });
+  el.markers.addEventListener('pointerout', e => {
+    if (e.target.closest('.mp-marker')) mapHideTip();
+  });
+  el.markers.addEventListener('click', e => {
+    const b = e.target.closest('.mp-marker');
+    if (!b) return;
+    e.stopPropagation();
+    mapHideTip();
+    mapOpenMarker(b);
+  });
+
+  el.areas.addEventListener('pointerover', e => {
+    const p = e.target.closest('[data-area-key]');
+    if (p && p.tagName === 'polygon') mapShowTipAt(e.clientX, e.clientY, p.dataset.name);
+  });
+  el.areas.addEventListener('pointerout', e => {
+    if (e.target.closest('polygon[data-area-key]')) mapHideTip();
+  });
+  el.areas.addEventListener('click', e => {
+    const p = e.target.closest('polygon[data-area-key]');
+    if (!p) return;
+    e.stopPropagation();
+    mapHideTip();
+    mapOpenArea(p, e);
+  });
+
+  view.addEventListener('click', e => {
+    if (e.target.closest('.mp-marker,.mp-pop,.mp-panel,.mp-controls,.mp-mini,.mp-show')) return;
+    mapClosePopup();
+  });
+
+  const mini = el.mini;
+  if (mini) {
+    const miniMove = e => {
+      const r = mini.getBoundingClientRect();
+      const x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * mapState.data.settings.width;
+      const y = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)) * mapState.data.settings.height;
+      mapState.tx = view.clientWidth / 2 - x * mapState.scale;
+      mapState.ty = view.clientHeight / 2 - y * mapState.scale;
+      mapClampPan();
+      mapApply();
+    };
+    mini.addEventListener('pointerdown', e => {
+      e.stopPropagation();
+      try { mini.setPointerCapture(e.pointerId); } catch (_) {}
+      mini.dataset.drag = '1';
+      miniMove(e);
+    });
+    mini.addEventListener('pointermove', e => { if (mini.dataset.drag) miniMove(e); });
+    mini.addEventListener('pointerup', () => { mini.dataset.drag = ''; });
+    mini.addEventListener('pointercancel', () => { mini.dataset.drag = ''; });
+  }
+
+  if (mapState.ro) mapState.ro.disconnect();
+  mapState.ro = new ResizeObserver(() => {
+    if (!mapState.el) return;
+    if (mapState.needFit) { mapState.needFit = false; mapFit(); }
+    else { mapClampPan(); mapApply(); }
+  });
+  mapState.ro.observe(view);
+
+  if (mapState.keyHandler) document.removeEventListener('keydown', mapState.keyHandler);
+  mapState.keyHandler = e => {
+    if (e.key !== 'Escape') return;
+    if (mapState.el && mapState.el.shell.classList.contains('map-full')) mapFullscreen(false);
+    else mapClosePopup();
+  };
+  document.addEventListener('keydown', mapState.keyHandler);
+}
+
+function mapInit(data) {
+  mapState.data = data;
+  mapState.el = {
+    shell: document.getElementById('maps_shell'),
+    view: document.getElementById('maps_view'),
+    world: document.getElementById('maps_world'),
+    markers: document.getElementById('map_markers'),
+    areas: document.getElementById('maps_areas'),
+    mini: document.getElementById('map_mini'),
+    miniView: document.getElementById('map_mini_view'),
+    panel: document.getElementById('map_panel'),
+    pop: document.getElementById('map_pop'),
+    tip: document.getElementById('map_tip'),
+  };
+  mapState.popup = null;
+  mapState.pointers.clear();
+  mapState.drag = null;
+  mapState.pinch = null;
+  mapState.needFit = true;
+  mapBindPanel();
+  mapBindView();
+  mapApplyVisibility();
+  requestAnimationFrame(() => { if (mapState.needFit) { mapState.needFit = false; mapFit(); } });
+}
 
 async function viewMaps() {
+  if (mapState.ro) { mapState.ro.disconnect(); mapState.ro = null; }
+  if (mapState.keyHandler) { document.removeEventListener('keydown', mapState.keyHandler); mapState.keyHandler = null; }
+  if (document.body.classList.contains('map-lock')) document.body.classList.remove('map-lock');
+  if (typeof closeModal === 'function') closeModal();
+
   const body = document.getElementById('body');
-  const oldPop = document.getElementById('map_pop');
-  if (oldPop) oldPop.remove();
-  const meta = MAPS_LIST.find(x => x.slug === mapState.slug) || MAPS_LIST[0];
+  if (!MAPS_LIST.some(m => m.slug === mapState.slug)) mapState.slug = 'wild-north';
+  const meta = MAPS_LIST.find(m => m.slug === mapState.slug) || MAPS_LIST[0];
   let data = mapState.cache[meta.slug];
   if (!data) {
+    body.innerHTML = `<div class="card"><div class="mp-loading">Загружаю карту…</div></div>`;
     try {
       const r = await fetch('maps/data/' + meta.slug + '.json');
       if (!r.ok) throw new Error('HTTP ' + r.status);
       data = await r.json();
       mapState.cache[meta.slug] = data;
-    } catch (e) { body.innerHTML = `<div class="card err">Не удалось загрузить карту: ${esc(e.message)}</div>`; return; }
+    } catch (e) {
+      body.innerHTML = `<div class="card err">Не удалось загрузить карту: ${esc(e.message)}. Данные карт доступны на <a href="https://sctools.tech/maps" target="_blank" rel="noopener">sctools.tech</a>.</div>`;
+      return;
+    }
   }
-  const all = [];
-  const layers = [];
-  for (const g of data.markerGroups || []) for (const t of g.types || []) {
-    const ms = t.markers || [];
-    all.push(...ms.map(m => [m.lat, m.lng]));
-    layers.push({ key: g.slug + ':' + t.slug, name: t.name?.ru || t.slug, color: t.color || '#fbbf24', markers: ms });
-  }
-  const maxLat = Math.max(...all.map(p => p[0])), minLat = Math.min(...all.map(p => p[0]));
-  const maxLng = Math.max(...all.map(p => p[1])), minLng = Math.min(...all.map(p => p[1]));
-  const pos = m => ({ x: (maxLng - m.lng) / (maxLng - minLng) * 100, y: (maxLat - m.lat) / (maxLat - minLat) * 100 });
+  if (tab !== 'maps') return;
 
-  body.innerHTML = `<div class="card"><div class="top"><h2 style="margin:0">Интерактивные карты</h2><span class="chip">SC Tools</span></div>
-    <p class="mut">Копии карт и меток с <a href="https://sctools.tech/maps" target="_blank" rel="noopener">sctools.tech</a> — фанатский проект, не связанный с EXBO. Включай и выключай слои событий, ищи метки по названию.</p>
-    <div class="maps-toolbar">
-      <select id="map_slug">${MAPS_LIST.map(m => `<option value="${m.slug}" ${m.slug === meta.slug ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select>
-      <input id="map_search" placeholder="Поиск по меткам" value="${esc(mapState.search)}">
-      <button class="ghost" id="map_all">Показать всё</button><button class="ghost" id="map_none">Скрыть всё</button>
+  mapState.search = '';
+  mapState.preset = 'all';
+  mapState.popup = null;
+  const st = data.settings;
+  let markerCount = 0, areaCount = 0;
+  for (const g of data.markerGroups || []) for (const t of g.types || []) markerCount += (t.markers || []).length;
+  for (const g of data.areaGroups || []) for (const t of g.types || []) areaCount += (t.areas || []).length;
+
+  body.innerHTML = `<div class="maps-head">
+    <div>
+      <h2>Интерактивные карты</h2>
+      <p class="mut">События, тайники, сейфы, укрытия и зоны заражения. Карты и метки — <a href="https://sctools.tech/maps" target="_blank" rel="noopener">SC Tools</a>, фанатский проект.</p>
+      <div class="maps-stats"><span class="chip">${markerCount} меток</span><span class="chip">${areaCount} зон</span><span class="chip">${esc(meta.name)}</span></div>
     </div>
-    <div class="map-stage" id="map_stage"><img src="maps/${meta.slug}.webp" alt="${esc(meta.name)}"></div>
-    <div class="map-layers" id="map_layers">${layers.map(l => `<label class="map-layer ${mapState.hidden.has(l.key) ? 'off' : ''}" style="--pt:${esc(l.color)}"><input type="checkbox" data-layer="${esc(l.key)}" ${mapState.hidden.has(l.key) ? '' : 'checked'}><i></i><span>${esc(l.name)} · ${l.markers.length}</span></label>`).join('')}</div>
-    <p class="mut" style="margin-top:10px">Меток всего: ${all.length}. Положение меток на изображении приблизительное (координаты из API SC Tools).</p>
+    <label class="maps-picker"><span>Карта</span><select id="map_slug">${MAPS_LIST.map(m => `<option value="${m.slug}" ${m.slug === meta.slug ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select></label>
+  </div>
+  <div class="maps-shell" id="maps_shell">
+    <div class="maps-view" id="maps_view" tabindex="0">
+      <div class="maps-world" id="maps_world" style="width:${st.width}px;height:${st.height}px">
+        <img class="maps-base" src="maps/full/${meta.slug}.webp" alt="${esc(meta.name)}" draggable="false">
+        <svg class="maps-areas" id="maps_areas" viewBox="0 0 ${st.width} ${st.height}" preserveAspectRatio="none">${mapBuildAreas(data)}</svg>
+        <div id="map_markers">${mapBuildMarkers(data)}</div>
+      </div>
+      <div class="mp-tip" id="map_tip"></div>
+      <div class="mp-controls">
+        <button class="mp-ctrl" data-map-act="in" title="Приблизить" aria-label="Приблизить">${svg(18, '<path d="M12 5v14M5 12h14"/>')}</button>
+        <button class="mp-ctrl" data-map-act="out" title="Отдалить" aria-label="Отдалить">${svg(18, '<path d="M5 12h14"/>')}</button>
+        <button class="mp-ctrl" data-map-act="reset" title="Сбросить вид" aria-label="Сбросить вид">${svg(16, '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>')}</button>
+        <button class="mp-ctrl" data-map-act="full" title="На весь экран" aria-label="На весь экран">${svg(16, '<path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>')}</button>
+        <button class="mp-ctrl" data-map-act="about" title="О карте" aria-label="О карте">${svg(16, '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>')}</button>
+      </div>
+      <div class="mp-mini" id="map_mini" title="Мини-карта"><img src="maps/mini/${meta.slug}.webp" alt=""><div class="mp-mini-view" id="map_mini_view"></div></div>
+      <div class="mp-attrib"><a href="https://sctools.tech/maps/${meta.slug}" target="_blank" rel="noopener">SC Tools</a> · фанатская карта</div>
+      <div class="mp-pop" id="map_pop" hidden></div>
+    </div>
+    <button class="mp-show" data-map-panel="show" aria-label="Показать фильтры">${svg(15, '<path d="M4 6h16M7 12h10M10 18h4"/>')} Фильтры</button>
+    <aside class="mp-panel" id="map_panel"><div id="map_panel_body">${mapPanelHtml(data, meta)}</div></aside>
   </div>`;
 
-  const stage = document.getElementById('map_stage');
-  const paint = () => {
-    stage.querySelectorAll('.map-point').forEach(el => el.remove());
-    const q = mapState.search.trim().toLowerCase();
-    for (const l of layers) {
-      if (mapState.hidden.has(l.key)) continue;
-      for (const m of l.markers) {
-        const p = pos(m);
-        if (p.x < 0 || p.x > 100 || p.y < 0 || p.y > 100) continue;
-        const hit = q && (String(l.name) + ' ' + String(m.description || '')).toLowerCase().includes(q);
-        const el = document.createElement('button');
-        el.className = 'map-point' + (hit ? ' hit' : '');
-        el.style.left = p.x + '%';
-        el.style.top = p.y + '%';
-        el.style.setProperty('--pt', l.color);
-        el.title = l.name + (m.description ? ' · ' + m.description : '');
-        el.onclick = ev => {
-          const old = document.getElementById('map_pop'); if (old) old.remove();
-          const pop = document.createElement('div');
-          pop.className = 'map-pop'; pop.id = 'map_pop';
-          pop.style.left = Math.min(ev.clientX + 14, window.innerWidth - 320) + 'px';
-          pop.style.top = ev.clientY + 'px';
-          pop.innerHTML = `<b>${esc(l.name)}</b><div>${esc(m.description || 'Метка без описания')}</div><div class="mut" style="margin-top:6px">${p.x.toFixed(1)}% × ${p.y.toFixed(1)}% · ${Number(m.lat).toFixed(2)}, ${Number(m.lng).toFixed(2)}</div><button class="ghost" id="map_pop_close">Закрыть</button>`;
-          document.body.appendChild(pop);
-          pop.querySelector('button').onclick = () => pop.remove();
-        };
-        stage.appendChild(el);
-      }
-    }
+  const sel = document.getElementById('map_slug');
+  if (sel) sel.onchange = () => {
+    mapState.slug = sel.value;
+    try { localStorage.setItem('cp_map_slug', mapState.slug); } catch (e) {}
+    mapState.search = '';
+    mapState.preset = 'all';
+    mapState.popup = null;
+    viewMaps();
   };
-  document.getElementById('map_slug').onchange = e => { mapState.slug = e.target.value; viewMaps(); };
-  document.getElementById('map_search').oninput = e => { mapState.search = e.target.value; paint(); };
-  document.getElementById('map_all').onclick = () => { mapState.hidden.clear(); viewMaps(); };
-  document.getElementById('map_none').onclick = () => { layers.forEach(l => mapState.hidden.add(l.key)); viewMaps(); };
-  body.querySelectorAll('[data-layer]').forEach(ch => ch.onchange = () => {
-    if (ch.checked) mapState.hidden.delete(ch.dataset.layer); else mapState.hidden.add(ch.dataset.layer);
-    ch.closest('.map-layer').classList.toggle('off', !ch.checked);
-    paint();
-  });
-  paint();
+  mapInit(data);
 }
+
 
 async function viewEvents() {
   const body = document.getElementById('body');
