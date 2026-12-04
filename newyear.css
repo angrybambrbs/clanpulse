@@ -141,11 +141,45 @@ html[data-festive="1"] body::after {
   display: block;
   border-radius: 2px;
   opacity: .95;
-  animation: ny-confetti-fall 2.7s ease-in forwards;
+  animation: ny-confetti-fall 6.4s cubic-bezier(.25, .55, .7, 1) forwards;
 }
 @keyframes ny-confetti-fall {
   0% { transform: translate3d(0, -30px, 0) rotate(0deg); opacity: 1; }
-  100% { transform: translate3d(var(--dx, 0px), 105vh, 0) rotate(720deg); opacity: 0; }
+  82% { opacity: 1; }
+  100% { transform: translate3d(var(--dx, 0px), 112vh, 0) rotate(600deg); opacity: 0; }
+}
+
+/* Фейерверки */
+.ny-firework { position: absolute; width: 0; height: 0; }
+.ny-spark {
+  position: absolute;
+  left: -4px;
+  top: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  box-shadow: 0 0 14px currentColor;
+  opacity: 0;
+  animation: ny-spark 1.7s cubic-bezier(.12, .7, .3, 1) forwards;
+}
+@keyframes ny-spark {
+  0% { transform: translate(0, 0) scale(.35); opacity: 1; }
+  55% { opacity: 1; }
+  100% { transform: translate(var(--tx, 0px), var(--ty, 0px)) scale(.2); opacity: 0; }
+}
+.ny-flash {
+  position: absolute;
+  left: -18px;
+  top: -18px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff, rgba(251, 191, 36, .6) 38%, transparent 72%);
+  animation: ny-flash .7s ease-out forwards;
+}
+@keyframes ny-flash {
+  0% { transform: scale(.25); opacity: 1; }
+  100% { transform: scale(4.5); opacity: 0; }
 }
 
 html[data-festive="1"] .land-nav,
