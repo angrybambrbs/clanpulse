@@ -81,28 +81,31 @@ html[data-festive="1"] body::after {
   content: "";
   position: fixed;
   inset: 0;
-  z-index: 46;
+  z-index: 90;
   pointer-events: none;
-  opacity: .55;
+  opacity: .78;
   background-image:
-    radial-gradient(2px 2px at 8% 12%, #fff, transparent),
-    radial-gradient(3px 3px at 24% 68%, #fff, transparent),
-    radial-gradient(2px 2px at 41% 31%, #fff, transparent),
-    radial-gradient(2px 2px at 57% 84%, #fff, transparent),
+    radial-gradient(3px 3px at 8% 12%, #fff, transparent),
+    radial-gradient(4px 4px at 24% 68%, #fff, transparent),
+    radial-gradient(3px 3px at 41% 31%, #fff, transparent),
+    radial-gradient(4px 4px at 57% 84%, #fff, transparent),
     radial-gradient(3px 3px at 72% 19%, #fff, transparent),
-    radial-gradient(2px 2px at 88% 56%, #fff, transparent),
-    radial-gradient(2px 2px at 96% 92%, #fff, transparent),
-    radial-gradient(3px 3px at 14% 94%, #fff, transparent),
-    radial-gradient(2px 2px at 33% 7%, #fff, transparent),
-    radial-gradient(2px 2px at 64% 46%, #fff, transparent),
-    radial-gradient(3px 3px at 81% 75%, #fff, transparent);
-  background-size: 520px 520px;
-  animation: ny-snow 18s linear infinite;
+    radial-gradient(5px 5px at 88% 56%, #fff, transparent),
+    radial-gradient(4px 4px at 96% 92%, #fff, transparent),
+    radial-gradient(5px 5px at 14% 94%, #fff, transparent),
+    radial-gradient(3px 3px at 33% 7%, #fff, transparent),
+    radial-gradient(4px 4px at 64% 46%, #fff, transparent),
+    radial-gradient(5px 5px at 81% 75%, #fff, transparent),
+    radial-gradient(3px 3px at 5% 47%, #dbeafe, transparent),
+    radial-gradient(4px 4px at 47% 92%, #dbeafe, transparent),
+    radial-gradient(5px 5px at 92% 27%, #fff, transparent);
+  background-size: 420px 420px, 660px 660px;
+  animation: ny-snow 15s linear infinite;
 }
 
 @keyframes ny-snow {
-  from { background-position: 0 0; }
-  to { background-position: 90px 520px; }
+  from { background-position: 0 0, 0 0; }
+  to { background-position: 70px 420px, -90px 660px; }
 }
 
 /* Приветствие — добавляется newyear.js только в праздничный период */
