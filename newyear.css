@@ -137,49 +137,78 @@ html[data-festive="1"] body::after {
 .ny-confetti-wrap { position: fixed; inset: 0; z-index: 80; pointer-events: none; overflow: hidden; }
 .ny-confetti {
   position: absolute;
-  top: -30px;
+  left: 0;
+  top: 0;
+  z-index: 1;
   display: block;
   border-radius: 2px;
-  opacity: .95;
-  animation: ny-confetti-fall 6.4s cubic-bezier(.25, .55, .7, 1) forwards;
+  opacity: 0;
+  animation: ny-confetti-fall var(--fall-dur, 5.5s) cubic-bezier(.22, .6, .65, 1) forwards;
 }
 @keyframes ny-confetti-fall {
-  0% { transform: translate3d(0, -30px, 0) rotate(0deg); opacity: 1; }
-  82% { opacity: 1; }
-  100% { transform: translate3d(var(--dx, 0px), 112vh, 0) rotate(600deg); opacity: 0; }
+  0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: .58; }
+  14% { opacity: .58; }
+  100% { transform: translate3d(var(--dx, 0px), 118vh, 0) rotate(520deg); opacity: 0; }
 }
 
 /* Фейерверки */
-.ny-firework { position: absolute; width: 0; height: 0; }
+.ny-firework { position: absolute; width: 0; height: 0; z-index: 2; }
+.ny-rocket {
+  position: absolute;
+  left: -3px;
+  top: 0;
+  width: 6px;
+  height: 16px;
+  border-radius: 6px;
+  background: linear-gradient(#fff, var(--c, #fbbf24));
+  box-shadow: 0 0 18px 4px rgba(251, 191, 36, .75);
+  opacity: 0;
+  z-index: 3;
+  animation: ny-rocket .72s cubic-bezier(.3, .1, .5, 1) forwards;
+}
+.ny-rocket::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 14px;
+  width: 2px;
+  height: 44px;
+  background: linear-gradient(rgba(251, 191, 36, .85), transparent);
+}
+@keyframes ny-rocket {
+  0% { transform: translateY(var(--rise, 80vh)) scale(.7); opacity: 1; }
+  78% { opacity: 1; }
+  100% { transform: translateY(0) scale(1); opacity: 0; }
+}
 .ny-spark {
   position: absolute;
-  left: -4px;
-  top: -4px;
-  width: 8px;
-  height: 8px;
+  left: -5px;
+  top: -5px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
-  box-shadow: 0 0 14px currentColor;
+  box-shadow: 0 0 20px 3px currentColor;
   opacity: 0;
-  animation: ny-spark 1.7s cubic-bezier(.12, .7, .3, 1) forwards;
+  animation: ny-spark 1.9s cubic-bezier(.12, .7, .3, 1) forwards;
 }
 @keyframes ny-spark {
-  0% { transform: translate(0, 0) scale(.35); opacity: 1; }
+  0% { transform: translate(0, 0) scale(.4); opacity: 1; }
   55% { opacity: 1; }
-  100% { transform: translate(var(--tx, 0px), var(--ty, 0px)) scale(.2); opacity: 0; }
+  100% { transform: translate(var(--tx, 0px), var(--ty, 0px)) scale(.15); opacity: 0; }
 }
 .ny-flash {
   position: absolute;
-  left: -18px;
-  top: -18px;
-  width: 36px;
-  height: 36px;
+  left: -24px;
+  top: -24px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
-  background: radial-gradient(circle, #fff, rgba(251, 191, 36, .6) 38%, transparent 72%);
-  animation: ny-flash .7s ease-out forwards;
+  background: radial-gradient(circle, #fff, rgba(251, 191, 36, .75) 38%, transparent 72%);
+  animation: ny-flash .85s ease-out forwards;
 }
 @keyframes ny-flash {
   0% { transform: scale(.25); opacity: 1; }
-  100% { transform: scale(4.5); opacity: 0; }
+  100% { transform: scale(5.5); opacity: 0; }
 }
 
 html[data-festive="1"] .land-nav,
