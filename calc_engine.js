@@ -154,5 +154,25 @@
       formattedValue: { ru: wO(ehp), en: wO(ehp) }, isPositive: false, isNeutral: false, isHighlighted: true });
     return stats;
   }
-  window.CALC_ENGINE = { calcStats: calcStats, artifactStats: artifactStats, armorStats: armorStats, mergeStats: mergeStats, wO: wO, suffix: suffix };
+  function warnings(stats) {
+    var out = [];
+    for (var st of (stats || [])) {
+      if (!st.value) continue;
+      var lim = null;
+      for (var pair of ACC_KEYS) if (pair[0] === st.key) lim = pair[1];
+      if (lim == null) continue;
+      var n = Number(st.value);
+      var rounded = Math.abs(Math.round(n) - n) < 1e-6 ? Math.round(n)
+        : Math.abs(Math.round(2 * n) / 2 - n) < 1e-6 ? Math.round(2 * n) / 2
+        : Number(n.toFixed(2));
+      if (rounded > lim) out.push(st.key);
+    }
+    return out;
+  }
+  var QUALITY_CLASSES = ['ordinary', 'unordinary', 'special', 'rare', 'exclusive', 'legend', 'unique'];
+  function qualityClass(quality) {
+    var i = Math.max(0, Math.min(Math.floor((quality - 85.0001) / 15), QUALITY_CLASSES.length - 1));
+    return QUALITY_CLASSES[i];
+  }
+  window.CALC_ENGINE = { calcStats: calcStats, artifactStats: artifactStats, armorStats: armorStats, mergeStats: mergeStats, wO: wO, suffix: suffix, warnings: warnings, qualityClass: qualityClass, QUALITY_CLASSES: QUALITY_CLASSES, ACC_KEYS: ACC_KEYS };
 })();
