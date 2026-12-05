@@ -1066,6 +1066,11 @@ body:has(.calc-wrap) .tac-dlg{background:rgba(0,0,0,.74)}
 .calc-art-row{display:flex;gap:6px;align-items:center}
 .calc-art-row.sel .calc-slot{border-color:var(--ac);box-shadow:inset 0 0 0 1px rgba(var(--ac-rgb),.45)}
 .calc-art-replace{font-size:11px;padding:6px 8px;white-space:nowrap;border-radius:8px}
+.calc-art-copy{font-size:11px;padding:6px 8px;white-space:nowrap;border-radius:8px}
+.calc-art-copy.on{border-color:var(--ac);background:rgba(var(--ac-rgb),.14);color:var(--ac2)}
+.calc-paste-target{border-color:var(--ok);background:rgba(52,211,153,.06);color:var(--ok)}
+.calc-copy-note{margin-top:8px;padding:8px 10px;border:1px solid var(--ac);border-radius:10px;background:rgba(var(--ac-rgb),.08);font-size:11.5px;color:var(--mut)}
+.calc-copy-note kbd{padding:1px 5px;border:1px solid var(--bd2);border-radius:5px;background:var(--in);font:600 10px/1.4 'Exo 2',sans-serif;color:var(--tx)}
 .calc-slot .x{margin-left:auto;flex:none;opacity:.7}
 .calc-slot .x:hover{opacity:1;color:var(--bad)}
 .calc-detail{margin-top:12px;padding:14px;border:1px solid rgba(var(--ac-rgb),.34);border-radius:13px;background:linear-gradient(180deg,rgba(var(--ac-rgb),.12),rgba(var(--ac-rgb),.02)),var(--in)}
@@ -1385,7 +1390,7 @@ body.map-lock{overflow:hidden}
 }
 </style>
 <script>try{const t=localStorage.getItem('cp_theme')||(matchMedia('(prefers-color-scheme:light)').matches?'light':'dark');document.documentElement.dataset.theme=t;const a=localStorage.getItem('cp_accent');const c=localStorage.getItem('cp_custom');if(c&&/^#[0-9a-f]{6}$/i.test(c)){const n=c.replace('#',''),r=parseInt(n.slice(0,2),16),g=parseInt(n.slice(2,4),16),b=parseInt(n.slice(4,6),16),s=document.documentElement.style;s.setProperty('--ac',c);s.setProperty('--ac-rgb',r+','+g+','+b);s.setProperty('--ac2','#'+[r,g,b].map(x=>Math.round(x*.7+255*.3).toString(16).padStart(2,'0')).join(''));s.setProperty('--btn1',c);s.setProperty('--btn2','#'+[r,g,b].map(x=>Math.round(x*.8).toString(16).padStart(2,'0')).join(''));s.setProperty('--ring','rgba('+r+','+g+','+b+',.35)');s.setProperty('--glow','0 0 18px rgba('+r+','+g+','+b+',.35)');s.setProperty('--g1','rgba('+r+','+g+','+b+',.16)');document.documentElement.dataset.accent='custom';}else if(a&&a!=='violet')document.documentElement.dataset.accent=a;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#f4f3fa':'#0f0f23'}catch(e){}</script>
-<script src="newyear.js?v=22.52"></script>
+<script src="newyear.js?v=22.53"></script>
 </head>
 <body>
 <div id="tacTip" hidden></div>
@@ -1397,7 +1402,7 @@ body.map-lock{overflow:hidden}
   <div class="boot-dots"><i></i><i></i><i></i></div>
 </div></main>
 
-<script src="calc_engine.js?v=22.52"></script>
+<script src="calc_engine.js?v=22.53"></script>
 <script>/* CP_BOOT_LOADER */
 (function () {
   var CDNS = [
@@ -1420,7 +1425,7 @@ body.map-lock{overflow:hidden}
   setTimeout(function () { if (!fired) { window.__cpLibError = window.__cpLibError || 'CDN не отвечает за 10 секунд'; ready(); } }, 10000);
 })();
 </script>
-<script src="public_builds.js?v=22.52"></script>
+<script src="public_builds.js?v=22.53"></script>
 <script>
 // ===== НАСТРОЙКИ: вставь свой anon / publishable key =====
 const SUPABASE_URL = 'https://jzfaggufycangmgwuuks.supabase.co';
@@ -1814,6 +1819,7 @@ function showLanding(errText, invited) {
     [ICONS.clock, 'PDF/PNG-экспорт', 'Рассадки и рейтинг клана — скачай как картинку или PDF.']
   ];
   const items = [
+    { v: 'v22.53', date: '5 декабря', t: 'Копирование артефактов', d: 'Кнопка «Копировать» + вставка в свободную ячейку + Esc; артефакты требуют рюкзак/контейнер.', list: ['«Копировать» → свободная ячейка; копия с той же редкостью/качеством/заточкой/доп. статами.', 'Esc или «Отмена» отменяет копирование.', 'Без рюкзака / контейнера артефакты добавлять нельзя, слоты не показываются.'] },
     { v: 'v22.52', date: '5 декабря', t: 'Заражения и ссылки', d: 'Знак накопления и порог урона исправлены; ссылки открываются даже без клана.', list: ['−X на заражении — положительное, +X — негативное; порог урона только при +X > порог.', 'Пример «Дубак»: −50 термо зелёное, +10 био — нет.', '?tab=calc#calc=… и ?tab=builds&build=… не сбрасываются без клана.'] },
     { v: 'v22.51', date: '5 декабря', t: 'Артефакты: выбор и замена', d: 'Клик по артефакту выбирает его, отдельная кнопка «Заменить» меняет артефакт, редкость/заточка — для выбранного слота.', list: ['Клик по заполненному артефакту выбирает для настройки редкости и +уровня.', 'Кнопка «Заменить» открывает выбор любого другого артефакта для ячейки.', 'Пустая ячейка открывает выбор артефакта; редкость применяется к выбранному, не только к первому.'] },
     { v: 'v22.50', date: '5 декабря', t: 'Заражения, артефакты, ссылки', d: 'Исправлены пороги заражений, дублирование артефактов, редкость/качество для каждого слота, ссылки на сборки.', list: ['Пороги: пси/радиация/био/термо 10, холод 20; контейнер учитывается; шкалы и предупреждения работают.', 'Повтор одного артефакта в нескольких слотах не дублирует настройки и не меняет каталог.', 'Редкость, качество, уровень и доп. статы для каждого артефакта.', 'Ссылка из калькулятора открывает сборку; карточка сообщества — копируемая ссылка.'] },
@@ -1899,7 +1905,7 @@ function showLanding(errText, invited) {
       <svg class="dc d3" data-reveal viewBox="0 0 200 60"><path d="M0 30h40l10-20 10 40 10-40 10 40 10-20h110" fill="none" stroke="currentColor"/></svg>
       <div class="dc d4"></div><div class="dc d5"></div>
     </div>
-    <nav class="land-nav"><div class="logo"><i>⚡</i><span>ClanPulse</span><b class="cp-build">v22.52</b></div>
+    <nav class="land-nav"><div class="logo"><i>⚡</i><span>ClanPulse</span><b class="cp-build">v22.53</b></div>
       <div class="land-links nav-links"><a data-reveal href="#land-features">Что внутри</a><a data-reveal href="#land-systems">Системы и показатели</a><a data-reveal href="#land-flow">Как это работает</a><a data-reveal href="#land-hooks">Хуки и психология</a><a data-reveal href="#land-updates">Обновления</a></div>
       <div class="lbtns">${back}<button class="ghost" data-sfx-toggle aria-label="Звуки кнопок">${sfxOn ? ICONS.sound : ICONS.mute}</button><button class="ghost" data-max-toggle aria-label="Режим: нормальный текст">[М]</button>
         <button class="ghost" data-theme-panel aria-label="Настроить цвета" title="Настроить цвета">${ICONS.palette}</button></div></nav>
@@ -1963,7 +1969,7 @@ function showLanding(errText, invited) {
         <ul class="upd-list">${c.list.map(x => `<li>${esc(x)}</li>`).join('')}</ul></article>`).join('')}</div>
       <a class="upd-more" href="/changelog">Смотреть все обновления →</a></section>
     <footer class="land-foot">ClanPulse · Сделано для кланов, которые играют вместе<br>
-      <a href="about.html">О проекте</a> · <a href="privacy.html">Конфиденциальность</a> · <a href="legal.html">Правовая информация</a> · <a href="terms.html">Условия</a> · <a href="changelog.html">Обновления</a> · <a href="https://discord.gg/YJPju8fydm" target="_blank" rel="noopener">Discord</a> · <a href="mailto:angrybambrbs@gmail.com?subject=ClanPulse%20%C2%B7%20%D0%BE%D0%B1%D1%80%D0%B0%D1%82%D0%BD%D0%B0%D1%8F%20%D1%81%D0%B2%D1%8F%D0%B7%D1%8C">Обратная связь</a><br>сборка v22.52</footer>
+      <a href="about.html">О проекте</a> · <a href="privacy.html">Конфиденциальность</a> · <a href="legal.html">Правовая информация</a> · <a href="terms.html">Условия</a> · <a href="changelog.html">Обновления</a> · <a href="https://discord.gg/YJPju8fydm" target="_blank" rel="noopener">Discord</a> · <a href="mailto:angrybambrbs@gmail.com?subject=ClanPulse%20%C2%B7%20%D0%BE%D0%B1%D1%80%D0%B0%D1%82%D0%BD%D0%B0%D1%8F%20%D1%81%D0%B2%D1%8F%D0%B7%D1%8C">Обратная связь</a><br>сборка v22.53</footer>
   </div>`;
   const lerrEl = app.querySelector('#lerr');
   if (lerrEl) lerrEl.style.display = (errText || invited) ? 'block' : 'none';
@@ -7865,7 +7871,7 @@ function mapInit(data) {
 let CALC_DATA = null;
 let calcPickFilter = 'all';
 const CALC_NEW = () => ({ id: 'b' + Date.now() + Math.floor(Math.random() * 1000), name: '', container: null, artifacts: [null, null, null, null, null, null], armor: null, armorLevel: 15, boosts: [], enabled: true });
-const calcState = { builds: [CALC_NEW()], active: 0, reaction: '', showAll: false, artEdit: 0 };
+const calcState = { builds: [CALC_NEW()], active: 0, reaction: '', showAll: false, artEdit: 0, copyFrom: null };
 const calcName = x => (x && x.name && (x.name.ru || x.name.en)) || '';
 const calcIcon = x => x && x.iconURL ? `<img referrerpolicy="no-referrer" src="${esc(x.iconURL)}" alt="">` : '';
 const calcQLabel = q => ({ ordinary: 'Обычный', unordinary: 'Необычный', special: 'Особый', rare: 'Редкий', exclusive: 'Исключительный', legend: 'Легендарный', unique: 'Уникальный' })[q] || q;
@@ -7878,11 +7884,12 @@ function calcStatPreview(x, n) {
   return arr.slice(0, n || 3).map(s => `${(s.name && (s.name.ru || s.name.en)) || s.key}: ${calcStatText(s)}`).join(' · ');
 }
 const cb = () => calcState.builds[calcState.active] || calcState.builds[0];
-function calcSlots(b) { return Math.max(6, (b.container && b.container.slots) || 0); }
+function calcSlots(b) { return b && b.container ? Math.max(6, (b.container.slots) || 0) : 0; }
 function calcNorm(b) {
   const slots = calcSlots(b);
   while (b.artifacts.length < slots) b.artifacts.push(null);
   b.artifacts.length = Math.max(6, slots);
+  if (!b.container) { for (let i = 0; i < b.artifacts.length; i++) b.artifacts[i] = null; return b; }
   for (let i = slots; i < b.artifacts.length; i++) b.artifacts[i] = null;
   return b;
 }
@@ -7955,14 +7962,46 @@ function calcBuildStats(b) {
 function calcSetContainer(id) {
   const src = (CALC_DATA.containers || []).find(x => x.id === id);
   cb().container = src ? Object.assign({}, src, { stats: (src.stats || []).slice() }) : null;
+  calcState.copyFrom = null;
   calcNorm(cb()); calcPersist(); closeModal(); renderCalc();
 }
+const cloneArtifact = src => Object.assign({}, src, {
+  stats: (src.stats || []).slice(),
+  addStats: (src.addStats || []).slice(),
+  selectedAddStatKeys: (src.selectedAddStatKeys || []).map(s => Object.assign({}, s))
+});
 function calcSetArtifact(i, id) {
   const b = cb();
+  if (id && !b.container) { if (typeof toast === 'function') toast('Сначала выберите рюкзак / контейнер', 'err'); closeModal(); renderCalc(); return; }
   const src = id ? (CALC_DATA.artifacts || []).find(x => x.id === id) : null;
-  b.artifacts[i] = src ? Object.assign({}, src, { selectedAddStatKeys: (src.selectedAddStatKeys || []).map(s => Object.assign({}, s)) }) : null;
+  b.artifacts[i] = src ? cloneArtifact(src) : null;
   calcState.artEdit = i;
+  if (!src && calcState.copyFrom === i) calcState.copyFrom = null;
   calcPersist(); closeModal(); renderCalc();
+}
+function calcCopyArtifact(i) {
+  const b = cb();
+  if (!b.container || !b.artifacts[i]) return;
+  calcState.copyFrom = i;
+  renderCalc();
+}
+function calcCancelCopy() {
+  if (calcState.copyFrom == null) return;
+  calcState.copyFrom = null;
+  renderCalc();
+}
+function calcPasteArtifact(target) {
+  const b = cb(), src = b.artifacts[calcState.copyFrom];
+  if (!b.container || !src || target < 0 || target >= calcSlots(b) || b.artifacts[target]) { calcCancelCopy(); return; }
+  b.artifacts[target] = cloneArtifact(src);
+  calcState.artEdit = target;
+  calcState.copyFrom = null;
+  calcPersist(); renderCalc();
+}
+let calcCopyKeyBound = false;
+if (typeof document !== 'undefined' && !calcCopyKeyBound) {
+  calcCopyKeyBound = true;
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && calcState.copyFrom != null) calcCancelCopy(); });
 }
 function calcSetArmor(id) {
   const src = (CALC_DATA.armors || []).find(x => x.id === id);
@@ -8090,6 +8129,7 @@ function calcPickBoostGroups(list) {
     `<div class="calc-picker-group"><h4 class="calc-picker-group-title">${esc(g)}<span>${arr.length}</span></h4>${arr.map(calcPickBoostRow).join('')}</div>`).join('');
 }
 function openCalcPicker(kind, index) {
+  if (kind === 'artifact' && !cb().container) { if (typeof toast === 'function') toast('Сначала выберите рюкзак / контейнер', 'err'); return; }
   const isBoost = kind === 'boost';
   const titles = { container: 'Выбрать контейнер', artifact: 'Выбрать артефакт', armor: 'Выбрать броню', boost: 'Усиления' };
   const src = kind === 'container' ? CALC_DATA.containers : kind === 'artifact' ? CALC_DATA.artifacts : kind === 'armor' ? CALC_DATA.armors : CALC_DATA.boosts;
@@ -8334,11 +8374,12 @@ function renderCalc() {
   </div>` : '';
   const arts = b.artifacts.slice(0, slots).map((a, i) => {
       const selected = !!a && i === artIdx;
+      const copying = calcState.copyFrom != null;
       return `<div class="calc-art-row ${selected ? 'sel' : ''}" style="display:flex;gap:6px;align-items:center">
       ${a
         ? `<button class="calc-slot qlt-line ${selected ? 'on' : ''}" style="color:${esc(calcQColor(a.qualityClass))}" data-calc-art-edit="${i}" title="Выбрать для настройки редкости и заточки">${calcIcon(a)}<span style="flex:1;min-width:0"><b>${esc(calcName(a))}</b><small style="color:inherit;opacity:.85">${a.quality}% · ${esc(calcQLabel(a.qualityClass))} · +${a.level || 0} · ${esc(calcStatPreview(a, 2))}</small></span></button>`
-        : `<button class="calc-slot empty" data-calc-open="artifact" data-index="${i}"><span style="flex:1;min-width:0"><b>Пустая ячейка</b></span></button>`}
-      ${a ? `<button class="ghost calc-art-replace" data-calc-replace="${i}" title="Заменить артефакт" aria-label="Заменить артефакт">Заменить</button><button class="ghost x" data-calc-art-clear="${i}" title="Убрать" aria-label="Убрать артефакт">×</button>` : ''}
+        : `<button class="calc-slot empty ${copying ? 'calc-paste-target' : ''}" ${copying ? `data-calc-paste="${i}" title="Вставить копию"` : `data-calc-open="artifact" data-index="${i}"`}><span style="flex:1;min-width:0"><b>${copying ? 'Вставить' : 'Пустая ячейка'}</b></span></button>`}
+      ${a ? `<button class="ghost calc-art-copy ${calcState.copyFrom === i ? 'on' : ''}" data-calc-copy="${i}" title="Копировать артефакт" aria-label="Копировать артефакт">Копировать</button><button class="ghost calc-art-replace" data-calc-replace="${i}" title="Заменить артефакт" aria-label="Заменить артефакт">Заменить</button><button class="ghost x" data-calc-art-clear="${i}" title="Убрать" aria-label="Убрать артефакт">×</button>` : ''}
     </div>`;
     }).join('');
   const tabs = calcState.builds.map((x, i) => `<div class="calc-tab ${i === calcState.active ? 'on' : ''}" data-calc-tab="${i}"><button data-calc-select="${i}" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.name || 'Сборка ' + (i + 1))}</button><button class="ghost x" data-calc-close="${i}" title="Закрыть" aria-label="Закрыть сборку">×</button></div>`).join('');
@@ -8355,7 +8396,9 @@ function renderCalc() {
         <div class="top" style="margin-bottom:8px"><h2 style="margin:0">Контейнер</h2><span class="chip">${b.container ? esc(calcName(b.container)) : 'не выбран'}</span></div>
         <button class="calc-slot" ${b.container ? `style="color:${esc(calcRankColor(b.container.color))}"` : ''} data-calc-open="container">${b.container ? calcIcon(b.container) : ''}<span style="flex:1;min-width:0"><b>${esc(b.container ? calcName(b.container) : 'Выбрать контейнер')}</b>${b.container ? `<small>${b.container.slots || 0} слотов · защита ${b.container.protection || 0}% · эффективность ${b.container.efficiency || 0}%</small>` : ''}</span></button>
         <div class="calc-sec"><div class="calc-sec-head"><h3>Артефакты</h3><span class="mut" style="font-size:11px">${b.artifacts.slice(0, slots).filter(Boolean).length}/${slots}</span></div>
+        ${!b.container ? '<p class="mut" style="font-size:12px;margin:0 0 8px">Сначала выберите <b>рюкзак / контейнер</b> — без него артефакты добавлять нельзя.</p>' : ''}
         <div style="display:grid;gap:6px">${arts}</div>
+        ${calcState.copyFrom != null ? `<div class="calc-copy-note">Копирование артефакта ${calcState.copyFrom + 1}: выберите <b>свободную ячейку</b> · <kbd>Esc</kbd> отменить <button class="ghost" data-calc-copy-cancel style="padding:2px 8px;font-size:11px">Отмена</button></div>` : ''}
         ${artPanel}</div>
       </div>
       <div class="card calc-stack" style="margin:0">
@@ -8376,6 +8419,9 @@ function renderCalc() {
   body.querySelectorAll('[data-calc-art-clear]').forEach(x => x.onclick = () => calcSetArtifact(Number(x.dataset.calcArtClear ?? 0), null));
   body.querySelectorAll('[data-calc-art-edit]').forEach(x => x.onclick = () => { calcState.artEdit = Number(x.dataset.calcArtEdit) || 0; renderCalc(); });
   body.querySelectorAll('[data-calc-replace]').forEach(x => x.onclick = e => { e.stopPropagation(); openCalcPicker('artifact', Number(x.dataset.calcReplace) || 0); });
+  body.querySelectorAll('[data-calc-copy]').forEach(x => x.onclick = e => { e.stopPropagation(); calcCopyArtifact(Number(x.dataset.calcCopy) || 0); });
+  body.querySelectorAll('[data-calc-paste]').forEach(x => x.onclick = e => { e.stopPropagation(); calcPasteArtifact(Number(x.dataset.calcPaste) || 0); });
+  body.querySelector('[data-calc-copy-cancel]') && (body.querySelector('[data-calc-copy-cancel]').onclick = () => calcCancelCopy());
   body.querySelectorAll('[data-calc-unboost]').forEach(x => x.onclick = () => calcToggleBoost(x.dataset.calcUnboost));
   const set = (sel, fn) => { const x = body.querySelector(sel); if (x) x.onchange = fn; };
   set('[data-calc-level]', e => { b.armorLevel = Number(e.target.value); calcPersist(); renderCalc(); });
