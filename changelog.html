@@ -23,10 +23,18 @@ h1{margin:0;font:700 clamp(24px,4vw,36px) 'Russo One','Exo 2',sans-serif;letter-
 .release li::marker{color:var(--ok)}
 footer.chf{text-align:center;padding:30px 0 10px;color:var(--mut);font-size:12px;margin-top:20px;border-top:1px solid var(--bd)}
 </style>
-<script src="newyear.js?v=22.51"></script></head><body><div class="layout">
+<script src="newyear.js?v=22.52"></script></head><body><div class="layout">
 <a class="back" href="./">← На главную</a>
 <h1>Обновления</h1>
 <p class="lead">Сводка изменений и новых возможностей ClanPulse.</p>
+
+<div class="release"><div class="meta">v22.52 — 5 декабря 2026</div><h2>Заражения: знак и порог; ссылки без клана</h2>
+<p class="what">Исправлено чтение знака накопления и порога урона, и сброс вкладки при открытии ссылки без клана.</p>
+<ul>
+<li>Заражение <b>−X</b> (например «Дубак» −50 термо) — положительное свойство, зелёный; <b>+X</b> — негативное, красный.</li>
+<li>Порог урона считается только при <b>+X &gt; порог</b>, а не по модулю: минус не даёт красную шкалу. Предупреждения так же.</li>
+<li>Ссылка <code>?tab=calc#calc=…</code> и «Сборки сообщества» открываются даже если у аккаунта нет клана; вкладка больше не сбрасывается на «Поиск клана».</li>
+</ul></div>
 
 <div class="release"><div class="meta">v22.51 — 5 декабря 2026</div><h2>Артефакты: выбор слота и замена</h2>
 <p class="what">Клик по артефакту выбирает именно его, отдельная кнопка «Заменить» открывает каталог, редкость/заточка применяются к выбранному слоту.</p>
@@ -499,5 +507,5 @@ footer.chf{text-align:center;padding:30px 0 10px;color:var(--mut);font-size:12px
 <p class="what">Блок о сообществе и ссылка на обновления.</p>
 <ul><li>Добавлен раздел «Сообщество».</li><li>Появилась ссылка на страницу обновлений.</li></ul></div>
 
-<footer class="chf">ClanPulse • v22.51</footer>
+<footer class="chf">ClanPulse • v22.52</footer>
 </div></body></html>
