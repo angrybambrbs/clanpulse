@@ -171,6 +171,8 @@ async function viewBuilds() {
   buildsRows = rows;
   myLikedBuilds = liked;
   renderBuildsShell();
+  const buildParam = new URLSearchParams(location.search).get('build');
+  if (buildParam) { const row = rows.find(x => x.id === buildParam); if (row) openBuildDetail(row); }
 }
 function buildPreviewHtml(snap) {
   if (!snap) return '';
@@ -281,12 +283,15 @@ async function openBuildDetail(row) {
       <button class="build-like ${liked ? 'on' : ''}" data-detail-like="${buildsEsc(row.id)}">${buildsHeart(liked)}<span>${row.likes || 0}</span></button>
       <span class="build-views">${buildsEye}<span>${row.views || 0}</span></span>
       ${mine ? `<button class="ghost" data-detail-edit>Редактировать</button><button class="ghost" data-detail-del>Удалить</button>` : ''}
+      <button class="ghost" data-detail-share>Ссылка</button>
       <button data-open-calc style="margin-left:auto">Открыть в калькуляторе</button></div></div>`);
   ov.querySelector('[data-close]').onclick = closeModal;
   ov.querySelector('[data-open-calc]').onclick = () => openBuildInCalc(row);
+  ov.querySelector('[data-detail-share]').onclick = async () => { const url = buildShareUrl(row); try { await navigator.clipboard.writeText(url); toast('Ссылка на сборку скопирована'); } catch (e) { window.prompt('Скопируйте ссылку', url); } };
   ov.querySelector('[data-detail-like]').onclick = async () => { await toggleBuildLike(row.id); closeModal(); };
   if (mine) { ov.querySelector('[data-detail-edit]').onclick = () => { closeModal(); openEditBuild(row); }; ov.querySelector('[data-detail-del]').onclick = () => { closeModal(); deleteBuild(row); }; }
 }
+async function buildShareUrl(row) { return location.origin + location.pathname + '?tab=builds&build=' + encodeURIComponent(row.id); }
 async function openBuildInCalc(row) {
   if (!row || !row.build) return;
   closeModal();

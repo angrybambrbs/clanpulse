@@ -23,10 +23,20 @@ h1{margin:0;font:700 clamp(24px,4vw,36px) 'Russo One','Exo 2',sans-serif;letter-
 .release li::marker{color:var(--ok)}
 footer.chf{text-align:center;padding:30px 0 10px;color:var(--mut);font-size:12px;margin-top:20px;border-top:1px solid var(--bd)}
 </style>
-<script src="newyear.js?v=22.49"></script></head><body><div class="layout">
+<script src="newyear.js?v=22.50"></script></head><body><div class="layout">
 <a class="back" href="./">← На главную</a>
 <h1>Обновления</h1>
 <p class="lead">Сводка изменений и новых возможностей ClanPulse.</p>
+
+<div class="release"><div class="meta">v22.50 — 5 декабря 2026</div><h2>Заражения, артефакты по слотам и ссылки</h2>
+<p class="what">Исправлены пороги заражений, дублирование артефактов, редкость/качество для каждого слота и ссылки на сборки.</p>
+<ul>
+<li>Пороги заражений теперь <code>[ключ, порог]</code>: пси/радиация/био/термо — 10, холод — 20. Шкалы и предупреждения считаются от реального накопления; контейнер учитывается.</li>
+<li>Артефакты в слотах — отдельные копии: повтор одного артефакта в нескольких ячейках не меняет другие и не трогает каталог.</li>
+<li>Редкость, качество, уровень и доп. характеристики настраиваются для <b>каждого</b> артефакта, а не только первого.</li>
+<li>Ссылка на сборку из калькулятора теперь открывает калькулятор и подставляет сборку (<code>?tab=calc#calc=…</code>).</li>
+<li>Сборки сообщества: кнопка «Ссылка» копирует <code>?tab=builds&amp;build=…</code>, открывает карточку сборки.</li>
+</ul></div>
 
 <div class="release"><div class="meta">v22.49 — 5 декабря 2026</div><h2>Сборки сообщества</h2>
 <p class="what">Новый раздел «Сборки сообщества»: публикуй свою сборку из калькулятора и смотри сборки других игроков. Данные хранятся в Supabase, читать могут авторизованные пользователи, редактировать — только автор.</p>
@@ -480,5 +490,5 @@ footer.chf{text-align:center;padding:30px 0 10px;color:var(--mut);font-size:12px
 <p class="what">Блок о сообществе и ссылка на обновления.</p>
 <ul><li>Добавлен раздел «Сообщество».</li><li>Появилась ссылка на страницу обновлений.</li></ul></div>
 
-<footer class="chf">ClanPulse • v22.49</footer>
+<footer class="chf">ClanPulse • v22.50</footer>
 </div></body></html>

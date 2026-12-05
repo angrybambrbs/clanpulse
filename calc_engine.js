@@ -7,11 +7,11 @@
     return String(r);
   };
   var ACC_KEYS = [
-    'stalker.artefact_properties.factor.psycho_accumulation',
-    'stalker.artefact_properties.factor.radiation_accumulation',
-    'stalker.artefact_properties.factor.biological_accumulation',
-    'stalker.artefact_properties.factor.thermal_accumulation',
-    'stalker.artefact_properties.factor.frost_accumulation'
+    ['stalker.artefact_properties.factor.psycho_accumulation', 10],
+    ['stalker.artefact_properties.factor.radiation_accumulation', 10],
+    ['stalker.artefact_properties.factor.biological_accumulation', 10],
+    ['stalker.artefact_properties.factor.thermal_accumulation', 10],
+    ['stalker.artefact_properties.factor.frost_accumulation', 20]
   ];
   var QMAP = { 100: ['ordinary', 'unordinary'], 115: ['unordinary', 'special'], 130: ['special', 'rare'], 145: ['rare', 'exclusive'], 160: ['exclusive', 'legend'], 175: ['legend', 'unique'] };
   function suffix(str) {
