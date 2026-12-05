@@ -23,10 +23,20 @@ h1{margin:0;font:700 clamp(24px,4vw,36px) 'Russo One','Exo 2',sans-serif;letter-
 .release li::marker{color:var(--ok)}
 footer.chf{text-align:center;padding:30px 0 10px;color:var(--mut);font-size:12px;margin-top:20px;border-top:1px solid var(--bd)}
 </style>
-<script src="newyear.js?v=22.48"></script></head><body><div class="layout">
+<script src="newyear.js?v=22.49"></script></head><body><div class="layout">
 <a class="back" href="./">← На главную</a>
 <h1>Обновления</h1>
 <p class="lead">Сводка изменений и новых возможностей ClanPulse.</p>
+
+<div class="release"><div class="meta">v22.49 — 5 декабря 2026</div><h2>Сборки сообщества</h2>
+<p class="what">Новый раздел «Сборки сообщества»: публикуй свою сборку из калькулятора и смотри сборки других игроков. Данные хранятся в Supabase, читать могут авторизованные пользователи, редактировать — только автор.</p>
+<ul>
+<li>Кнопка «Опубликовать» в калькуляторе: выбор своей сборки, название, описание, предпросмотр снаряжения и статов.</li>
+<li>Лента с карточками: автор, название, контейнер, броня, артефакты с иконками, усиления, ключевые статы, лайки и просмотры.</li>
+<li>Поиск по названию/автору/снаряжению, фильтр по контейнеру, сортировка «Новые / Популярные / Просмотры».</li>
+<li>«Открыть в калькуляторе» загружает сборку как отдельную вкладку; редактирование и удаление своих.</li>
+<li>SQL-миграция <code>supabase/public_builds.sql</code>: таблицы + RLS + лайки через RPC. Чёрная тема раздела.</li>
+</ul></div>
 
 <div class="release"><div class="meta">v22.48 — 5 декабря 2026</div><h2>Настоящие цвета рангов</h2>
 <p class="what">Исправлена палитра брони, контейнеров и усилений: ранги теперь совпадают с SC Tools. Раньше цвета были сдвинуты на один уровень.</p>
@@ -470,5 +480,5 @@ footer.chf{text-align:center;padding:30px 0 10px;color:var(--mut);font-size:12px
 <p class="what">Блок о сообществе и ссылка на обновления.</p>
 <ul><li>Добавлен раздел «Сообщество».</li><li>Появилась ссылка на страницу обновлений.</li></ul></div>
 
-<footer class="chf">ClanPulse • v22.48</footer>
+<footer class="chf">ClanPulse • v22.49</footer>
 </div></body></html>
