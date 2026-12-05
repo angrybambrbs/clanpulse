@@ -28,7 +28,7 @@
 <meta http-equiv="Expires" content="0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700&family=Russo+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&family=Russo+One&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0f0f23;--card:#181634;--tx:#e8eaf6;--mut:#9aa3c7;--ac:#8b5cf6;--ac2:#a78bfa;--ac-rgb:139,92,246;--btn1:#7c3aed;--btn2:#6d28d9;--cta:#e11d48;--bd:#2c2854;--bd2:#3d376e;--bad:#f87171;--in:#121026;--in2:#0d0b1e;--ok:#34d399;--warn:#fbbf24;--warn-bg:rgba(251,191,36,.12);--bad-bg:rgba(248,113,113,.12);--ring:rgba(var(--ac-rgb),.35);--glow:0 0 18px rgba(var(--ac-rgb),.35);--shadow:0 8px 24px rgba(5,4,18,.4);--g1:rgba(var(--ac-rgb),.16);--g2:rgba(244,63,94,.07)}
 [data-theme="light"]{--bg:#f4f3fa;--card:#fff;--tx:#201d2b;--mut:#67617d;--ac:#7c3aed;--ac2:#6d28d9;--ac-rgb:124,58,237;--cta:#be123c;--bd:#ddd8ea;--bd2:#c9c2de;--bad:#dc2626;--in:#fff;--in2:#f2f0f8;--ok:#059669;--warn:#b45309;--warn-bg:rgba(245,158,11,.14);--bad-bg:rgba(220,38,38,.10);--ring:rgba(var(--ac-rgb),.22);--glow:0 4px 14px rgba(var(--ac-rgb),.22);--shadow:0 6px 18px rgba(32,29,43,.08);--g1:rgba(var(--ac-rgb),.07);--g2:rgba(244,63,94,.05)}
@@ -1027,8 +1027,15 @@ button.danger:hover{box-shadow:0 0 18px rgba(225,29,72,.45)}
 .dropside h3{margin:0 0 8px;font-size:15px}
 .dropside .rowline{border-bottom:1px solid var(--bd);padding:6px 0}
 /* ===== Сборки SC Tools ===== */
+/* Калькулятор: чёрная тема в духе STALZONE Wiki */
+html:not([data-theme="light"]) body:has(.calc-wrap){--bg:#070807;--card:#101214;--in:#0b0d0e;--in2:#080a0a;--tx:#f4f4f5;--mut:#9ba1a6;--ac:#f59e0b;--ac2:#fbbf24;--ac-rgb:245,158,11;--btn1:#d97706;--btn2:#b45309;--bd:#24272a;--bd2:#33373b;--ok:#22c55e;--bad:#ef4444;--warn:#fbbf24;--warn-bg:rgba(245,158,11,.1);--bad-bg:rgba(239,68,68,.1);--ring:rgba(245,158,11,.35);--glow:0 0 18px rgba(245,158,11,.25);--shadow:0 8px 24px rgba(0,0,0,.5);--g1:rgba(245,158,11,.1);--g2:rgba(245,158,11,.03)}
+#body:has(.calc-wrap){max-width:none}
+.calc-wrap,.calc-picker-box{font-family:'Montserrat','Exo 2',system-ui,sans-serif}
+.calc-wrap h2,.calc-wrap h3,.calc-picker-box h3,.calc-picker-box h4{font-family:'Montserrat','Exo 2',sans-serif;letter-spacing:0}
+body:has(.calc-wrap) .card{background:linear-gradient(180deg,rgba(255,255,255,.018),transparent 150px),var(--card);border-color:var(--bd)}
+body:has(.calc-wrap) .tac-dlg{background:rgba(0,0,0,.74)}
 .calc-wrap{display:flex;flex-direction:column;gap:16px}
-.calc-toolbar,.calc-tabs,.calc-grid{width:100%;max-width:1220px;margin:0 auto}
+.calc-toolbar,.calc-tabs,.calc-grid{width:100%;max-width:none;margin:0 auto}
 .calc-bar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 16px;border:1px solid var(--bd);border-radius:16px;background:linear-gradient(135deg,rgba(var(--ac-rgb),.11),rgba(var(--ac-rgb),0) 55%),var(--card);box-shadow:var(--shadow)}
 .calc-bar h2{font:700 22px/1.2 'Russo One','Exo 2',sans-serif;margin:0 0 5px;letter-spacing:.01em}
 .calc-bar .calc-note{max-width:680px}
@@ -1040,9 +1047,11 @@ button.danger:hover{box-shadow:0 0 18px rgba(225,29,72,.45)}
 .calc-tab.on{border-color:var(--ac);background:rgba(var(--ac-rgb),.14);box-shadow:inset 0 0 0 1px rgba(var(--ac-rgb),.28)}
 .calc-tab>button{background:none;border:0;color:inherit;cursor:pointer;padding:4px 7px;font:inherit;border-radius:6px}
 .calc-tab.on>button:first-child{font-weight:700;color:var(--ac2)}
-.calc-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:16px;align-items:start}
+.calc-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(360px,.8fr);gap:16px;align-items:start}
 .calc-grid>.card{padding:18px 20px;border-radius:16px}
-.calc-result{position:sticky;top:76px}
+.calc-stack:first-child{grid-column:1;grid-row:1}
+.calc-stack:nth-child(2){grid-column:2;grid-row:1}
+.calc-result{position:sticky;top:76px;grid-column:3;grid-row:1}
 .calc-sec{margin-top:16px}
 .calc-sec-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;padding-bottom:7px;border-bottom:1px solid var(--bd)}
 .calc-sec-head h3{display:flex;align-items:center;gap:8px;margin:0;font:600 14px/1.3 'Exo 2',sans-serif;letter-spacing:.01em}
@@ -1072,7 +1081,7 @@ button.danger:hover{box-shadow:0 0 18px rgba(225,29,72,.45)}
 .calc-pick-group{display:grid;gap:6px}
 .calc-pick-title{margin:8px 0 2px;font:600 12px/1.3 'Exo 2',sans-serif;color:var(--ac2);letter-spacing:.04em}
 .calc-chip-ava{width:18px;height:18px;object-fit:contain;vertical-align:-4px;margin-right:3px;border-radius:4px;background:rgba(128,128,128,.12);padding:1px}
-.calc-picker-box{width:min(1040px,100%);height:min(82vh,760px);display:flex;flex-direction:column;padding:0!important;overflow:hidden;text-align:left;border-radius:18px}
+.calc-picker-box{width:min(1520px,100%);height:min(88vh,860px);display:flex;flex-direction:column;padding:0!important;overflow:hidden;text-align:left;border-radius:18px}
 .calc-picker-head{display:flex;align-items:center;gap:14px;padding:15px 18px;border-bottom:1px solid var(--bd);background:linear-gradient(135deg,rgba(var(--ac-rgb),.1),rgba(var(--ac-rgb),0) 60%)}
 .calc-picker-title{min-width:0}
 .calc-picker-title small{display:block;margin-bottom:2px;font:600 9.5px/1.2 'Exo 2',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
@@ -1080,9 +1089,9 @@ button.danger:hover{box-shadow:0 0 18px rgba(225,29,72,.45)}
 .calc-picker-search{margin-left:auto;width:min(320px,100%);flex:none}
 .calc-picker-search input{width:100%}
 .calc-picker-close{flex:none;width:32px;height:32px;padding:0!important;border-radius:9px!important;font-size:18px;line-height:1}
-.calc-picker-body{flex:1;min-height:0;display:grid;grid-template-columns:216px minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.calc-picker-body{flex:1;min-height:0;display:grid;grid-template-columns:248px minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
 .calc-picker-body.no-nav{grid-template-columns:minmax(0,1fr)}
-.calc-picker-nav{border-right:1px solid var(--bd);padding:12px 10px;overflow:auto;background:var(--in2);scrollbar-width:thin}
+.calc-picker-nav{display:flex;flex-direction:column;border-right:1px solid var(--bd);padding:12px 10px;overflow:auto;background:var(--in2);scrollbar-width:thin}
 .calc-picker-nav h4{margin:2px 8px 8px;font:600 9.5px/1.2 'Exo 2',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
 .calc-picker-cat{display:flex;align-items:center;gap:9px;width:100%;padding:8px 9px;margin-bottom:2px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--mut);font:500 12px/1.2 'Exo 2',sans-serif;text-align:left;cursor:pointer;transition:background .13s,color .13s,border-color .13s}
 .calc-picker-cat:hover{background:rgba(var(--ac-rgb),.07);color:var(--tx)}
@@ -1091,21 +1100,22 @@ button.danger:hover{box-shadow:0 0 18px rgba(225,29,72,.45)}
 .calc-picker-cat .cp-ico svg{width:15px;height:15px}
 .calc-picker-cat b{margin-left:auto;padding:1px 6px;border-radius:999px;background:rgba(128,128,128,.12);font-size:10.5px;font-weight:600;color:var(--mut);font-variant-numeric:tabular-nums}
 .calc-picker-cat.on b{background:rgba(var(--ac-rgb),.2);color:var(--ac2)}
+.calc-picker-hint{margin:auto 8px 4px;padding-top:14px;font-size:10.5px;line-height:1.45;color:var(--mut)}
 .calc-picker-main{min-width:0;min-height:0;display:flex;flex-direction:column}
 .calc-picker-list{flex:1;min-height:0;overflow:auto;padding:6px 14px 14px;scrollbar-width:thin}
 .calc-picker-group{margin-top:6px}
 .calc-picker-group-title{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;margin:0 -14px;padding:9px 14px 7px;background:linear-gradient(180deg,var(--card) 78%,rgba(0,0,0,0));font:600 10px/1.2 'Exo 2',sans-serif;letter-spacing:.11em;text-transform:uppercase;color:var(--mut)}
 .calc-picker-group-title:after{content:'';flex:1;height:1px;background:var(--bd)}
 .calc-picker-group-title span{flex:none;padding:1px 6px;border-radius:999px;background:rgba(128,128,128,.1);font-size:9.5px;letter-spacing:0;color:var(--mut)}
-.calc-pick-row{display:grid;grid-template-columns:40px minmax(0,1.05fr) minmax(0,1fr) 24px;gap:11px;align-items:center;width:100%;padding:8px 9px;border:1px solid transparent;border-bottom-color:var(--bd);border-radius:9px;background:transparent;color:var(--tx);text-align:left;cursor:pointer;transition:background .12s,border-color .12s}
+.calc-pick-row{display:grid;grid-template-columns:44px minmax(0,1.05fr) minmax(0,1fr) 24px;gap:12px;align-items:center;width:100%;padding:9px 10px;border:1px solid transparent;border-bottom-color:var(--bd);border-radius:9px;background:transparent;color:var(--tx);text-align:left;cursor:pointer;transition:background .12s,border-color .12s}
 .calc-pick-row:hover{background:rgba(var(--ac-rgb),.07);border-color:rgba(var(--ac-rgb),.28)}
 .calc-pick-row.sel{background:rgba(52,211,153,.07);border-color:rgba(52,211,153,.32)}
 .calc-pick-ico{display:grid;place-items:center;width:38px;height:38px;border:1px solid var(--bd);border-radius:9px;background:rgba(128,128,128,.1)}
 .calc-pick-ico img{width:32px;height:32px;object-fit:contain}
 .calc-pick-main{min-width:0}
-.calc-pick-main b{display:block;font-size:12.5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.calc-pick-main small{display:block;font-size:10.5px;line-height:1.35;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.calc-pick-fx{min-width:0;display:grid;gap:1px;font-size:10.5px;line-height:1.35;color:var(--mut)}
+.calc-pick-main b{display:block;font-size:13.5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.calc-pick-main small{display:block;font-size:11px;line-height:1.35;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.calc-pick-fx{min-width:0;display:grid;gap:1px;font-size:11px;line-height:1.35;color:var(--mut)}
 .calc-pick-fx span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .calc-pick-fx b{font-weight:600;color:var(--tx)}
 .calc-pick-fx span.pos b{color:var(--ok)}
@@ -1137,8 +1147,9 @@ button.danger:hover{box-shadow:0 0 18px rgba(225,29,72,.45)}
 .calc-picker-head{flex-wrap:wrap;gap:8px;padding:12px 14px}
 .calc-picker-search{order:3;width:100%;margin-left:0}
 .calc-picker-body{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
-.calc-picker-nav{display:flex;gap:5px;padding:8px 10px;overflow:auto;border-right:0;border-bottom:1px solid var(--bd)}
+.calc-picker-nav{display:flex;flex-direction:row;gap:5px;padding:8px 10px;overflow:auto;border-right:0;border-bottom:1px solid var(--bd)}
 .calc-picker-nav h4{display:none}
+.calc-picker-hint{display:none}
 .calc-picker-cat{width:auto;flex:none;margin:0;padding:6px 9px;border-radius:999px}
 .calc-picker-cat .cp-ico{display:none}
 .calc-picker-cat b{padding:0;background:none}
@@ -1160,7 +1171,19 @@ button.danger:hover{box-shadow:0 0 18px rgba(225,29,72,.45)}
 .calc-inf-row.hot .calc-inf-bar i{background:var(--bad)}
 .calc-inf-row.hot b{color:var(--bad)}
 .calc-inf-row b{text-align:right;font-variant-numeric:tabular-nums}
-@media(max-width:900px){.calc-grid{grid-template-columns:1fr}.calc-grid>.card{padding:14px}.calc-bar{padding:12px}.calc-result{position:static}}
+@media(max-width:1500px){
+.calc-grid{grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr)}
+.calc-stack:first-child{grid-column:1;grid-row:1}
+.calc-stack:nth-child(2){grid-column:1;grid-row:2}
+.calc-result{grid-column:2;grid-row:1/span 2}
+}
+@media(max-width:980px){
+.calc-grid{grid-template-columns:1fr}
+.calc-grid>.card{padding:14px}
+.calc-bar{padding:12px}
+.calc-stack:first-child,.calc-stack:nth-child(2),.calc-result{grid-column:1;grid-row:auto}
+.calc-result{position:static}
+}
 @media(prefers-reduced-motion:reduce){.calc-slot,.calc-actions .ghost,.calc-tabs .ghost{transition:none;transform:none!important}}
 /* ===== Интерактивные карты (копия SC Tools) ===== */
 .maps-head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:14px}
@@ -1285,7 +1308,7 @@ body.map-lock{overflow:hidden}
 }
 </style>
 <script>try{const t=localStorage.getItem('cp_theme')||(matchMedia('(prefers-color-scheme:light)').matches?'light':'dark');document.documentElement.dataset.theme=t;const a=localStorage.getItem('cp_accent');const c=localStorage.getItem('cp_custom');if(c&&/^#[0-9a-f]{6}$/i.test(c)){const n=c.replace('#',''),r=parseInt(n.slice(0,2),16),g=parseInt(n.slice(2,4),16),b=parseInt(n.slice(4,6),16),s=document.documentElement.style;s.setProperty('--ac',c);s.setProperty('--ac-rgb',r+','+g+','+b);s.setProperty('--ac2','#'+[r,g,b].map(x=>Math.round(x*.7+255*.3).toString(16).padStart(2,'0')).join(''));s.setProperty('--btn1',c);s.setProperty('--btn2','#'+[r,g,b].map(x=>Math.round(x*.8).toString(16).padStart(2,'0')).join(''));s.setProperty('--ring','rgba('+r+','+g+','+b+',.35)');s.setProperty('--glow','0 0 18px rgba('+r+','+g+','+b+',.35)');s.setProperty('--g1','rgba('+r+','+g+','+b+',.16)');document.documentElement.dataset.accent='custom';}else if(a&&a!=='violet')document.documentElement.dataset.accent=a;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#f4f3fa':'#0f0f23'}catch(e){}</script>
-<script src="newyear.js?v=22.46"></script>
+<script src="newyear.js?v=22.47"></script>
 </head>
 <body>
 <div id="tacTip" hidden></div>
@@ -1709,6 +1732,7 @@ function showLanding(errText, invited) {
     [ICONS.clock, 'PDF/PNG-экспорт', 'Рассадки и рейтинг клана — скачай как картинку или PDF.']
   ];
   const items = [
+    { v: 'v22.47', date: '5 декабря', t: 'Чёрный интерфейс и широкий калькулятор', d: 'Калькулятор стал чёрным в духе STALZONE Wiki, растянулся на весь экран и получил три колонки; каталог усилений — шире и с фильтрами по назначению.', list: ['Чёрная тема: тёмный фон, графитовые карточки, янтарный акцент, Montserrat.', 'Три колонки на широких экранах и две на средних; мобильная раскладка без горизонтальной прокрутки.', 'Каталог усилений до 1440 px, фильтры по классу и назначению с количеством.', 'Назначения объединены в 7 понятных групп, шапка калькулятора упрощена.'] },
     { v: 'v22.46', date: '5 декабря', t: 'Каталог усилений: вики-интерфейс', d: 'Окно выбора усилений переработано: боковые категории, компактный список с иконками, эффектами, временем действия и токсичностью, панель выбранного. В сборке — плитки усилений.', list: ['Слева классы предметов с количеством; справа список по назначению с реальными иконками.', 'В строке — эффекты, время действия и токсичность; выбранное отмечается галочкой.', 'Внизу — выбранные усиления, «Очистить» и «Готово»; окно не закрывается после каждого клика.', 'Блок усилений в сборке — плитки с иконкой, названием и назначением.'] },
     { v: 'v22.45', date: '5 декабря', t: 'Усиления как в STALZONE Wiki', d: 'Каталог бафов в калькуляторе теперь в виде карточек с иконками, классами и назначением — как на STALZONE Wiki.', list: ['Сетка карточек с реальными иконками, цветом редкости, классом и назначением.', 'Фильтры по классам: Медикаменты / Еда / Напитки / Прочее; поиск; выбранные помечаются иконкой.'] },
     { v: 'v22.44', date: '5 декабря', t: 'Заражения, редкости, усиления', d: 'Добавлены пороги заражений в калькуляторе, исправлено добавление бафов, редкости на русском, усиления по категориям и иконка смены аккаунта на главной.', list: ['Блок «Заражения · порог урона» с полосами по 5 типам накопления.', 'Бафы теперь добавляются сразу и влияют на расчёт.', 'Редкости на русском; усиления сгруппированы по категориям как в STALZONE Wiki.', 'Компактная кнопка смены аккаунта рядом с «В кабинет →».'] },
@@ -1788,7 +1812,7 @@ function showLanding(errText, invited) {
       <svg class="dc d3" data-reveal viewBox="0 0 200 60"><path d="M0 30h40l10-20 10 40 10-40 10 40 10-20h110" fill="none" stroke="currentColor"/></svg>
       <div class="dc d4"></div><div class="dc d5"></div>
     </div>
-    <nav class="land-nav"><div class="logo"><i>⚡</i><span>ClanPulse</span><b class="cp-build">v22.46</b></div>
+    <nav class="land-nav"><div class="logo"><i>⚡</i><span>ClanPulse</span><b class="cp-build">v22.47</b></div>
       <div class="land-links nav-links"><a data-reveal href="#land-features">Что внутри</a><a data-reveal href="#land-systems">Системы и показатели</a><a data-reveal href="#land-flow">Как это работает</a><a data-reveal href="#land-hooks">Хуки и психология</a><a data-reveal href="#land-updates">Обновления</a></div>
       <div class="lbtns">${back}<button class="ghost" data-sfx-toggle aria-label="Звуки кнопок">${sfxOn ? ICONS.sound : ICONS.mute}</button><button class="ghost" data-max-toggle aria-label="Режим: нормальный текст">[М]</button>
         <button class="ghost" data-theme-panel aria-label="Настроить цвета" title="Настроить цвета">${ICONS.palette}</button></div></nav>
@@ -1852,7 +1876,7 @@ function showLanding(errText, invited) {
         <ul class="upd-list">${c.list.map(x => `<li>${esc(x)}</li>`).join('')}</ul></article>`).join('')}</div>
       <a class="upd-more" href="/changelog">Смотреть все обновления →</a></section>
     <footer class="land-foot">ClanPulse · Сделано для кланов, которые играют вместе<br>
-      <a href="about.html">О проекте</a> · <a href="privacy.html">Конфиденциальность</a> · <a href="legal.html">Правовая информация</a> · <a href="terms.html">Условия</a> · <a href="changelog.html">Обновления</a> · <a href="https://discord.gg/YJPju8fydm" target="_blank" rel="noopener">Discord</a> · <a href="mailto:angrybambrbs@gmail.com?subject=ClanPulse%20%C2%B7%20%D0%BE%D0%B1%D1%80%D0%B0%D1%82%D0%BD%D0%B0%D1%8F%20%D1%81%D0%B2%D1%8F%D0%B7%D1%8C">Обратная связь</a><br>сборка v22.46</footer>
+      <a href="about.html">О проекте</a> · <a href="privacy.html">Конфиденциальность</a> · <a href="legal.html">Правовая информация</a> · <a href="terms.html">Условия</a> · <a href="changelog.html">Обновления</a> · <a href="https://discord.gg/YJPju8fydm" target="_blank" rel="noopener">Discord</a> · <a href="mailto:angrybambrbs@gmail.com?subject=ClanPulse%20%C2%B7%20%D0%BE%D0%B1%D1%80%D0%B0%D1%82%D0%BD%D0%B0%D1%8F%20%D1%81%D0%B2%D1%8F%D0%B7%D1%8C">Обратная связь</a><br>сборка v22.47</footer>
   </div>`;
   const lerrEl = app.querySelector('#lerr');
   if (lerrEl) lerrEl.style.display = (errText || invited) ? 'block' : 'none';
@@ -7751,26 +7775,13 @@ function mapInit(data) {
 }
 
 let CALC_DATA = null;
-let calcPickClass = 'all';
+let calcPickFilter = 'all';
 const CALC_NEW = () => ({ id: 'b' + Date.now() + Math.floor(Math.random() * 1000), name: '', container: null, artifacts: [null, null, null, null, null, null], armor: null, armorLevel: 15, boosts: [], enabled: true });
 const calcState = { builds: [CALC_NEW()], active: 0, reaction: '', showAll: false };
 const calcName = x => (x && x.name && (x.name.ru || x.name.en)) || '';
 const calcIcon = x => x && x.iconURL ? `<img referrerpolicy="no-referrer" src="${esc(x.iconURL)}" alt="">` : '';
 const calcQLabel = q => ({ ordinary: 'Обычный', unordinary: 'Необычный', special: 'Особый', rare: 'Редкий', exclusive: 'Исключительный', legend: 'Легендарный', unique: 'Уникальный' })[q] || q;
 const calcQColor = q => ({ ordinary: '#9ca3af', unordinary: '#34d399', special: '#60a5fa', rare: '#a78bfa', exclusive: '#f87171', legend: '#fbbf24', unique: '#fb7185' })[q] || '#9ca3af';
-const calcBoostGroup = x => {
-  const t = x && x.typeKey || '';
-  if (t.includes('short_time_medicine')) return 'Быстрые аптечки';
-  if (t.includes('long_time_medicine')) return 'Долговременные аптечки';
-  if (t.includes('healing')) return 'Лечение';
-  if (t.includes('rad_protection')) return 'Радиационная защита';
-  if (t.includes('temperature_protection')) return 'Термозащита';
-  if (t.includes('psi')) return 'Пси-защита';
-  if (t.includes('protection')) return 'Защита';
-  if (t.includes('accumulation')) return 'Накопление';
-  if (t.includes('mobility')) return 'Подвижность';
-  return 'Прочее';
-};
 const calcRankColor = c => ({ RANK_NEWBIE: '#9ca3af', RANK_STALKER: '#34d399', RANK_VETERAN: '#60a5fa', RANK_MASTER: '#a78bfa', RANK_LEGEND: '#fbbf24', DEFAULT: '#9ca3af' })[c] || '#a78bfa';
 const calcStatText = s => (s && s.formattedValue && (s.formattedValue.ru || s.formattedValue.en)) || (s && s.value) || '';
 function calcStatPreview(x, n) {
@@ -7886,16 +7897,27 @@ const calcPurposeLabel = x => {
   if (t.includes('temperature_protection')) return 'Термозащита';
   if (t.includes('psi')) return 'Пси-защита';
   if (t.includes('protection')) return 'Защита';
-  if (t.includes('accumulation')) return 'Накопление';
+  if (t.includes('accumulation')) return 'Вывод';
   if (t.includes('mobility')) return 'Подвижность';
   return 'Прочее';
 };
-const calcPurposeOrder = ['Кратковременное усиление', 'Усиление', 'Лечение', 'Защита', 'Вывод', 'Вывод пси-излучения', 'Защита от радиации', 'Защита от температуры', 'Защита от пси-излучения', 'Подвижность', 'Прочее'];
 const calcBoostPurpose = x => {
   const st = (x.baseStats || []).find(s => (s.key || '').includes('effect_type'));
   const v = st && st.formattedValue && (st.formattedValue.ru || st.formattedValue.en);
   return String(v || calcPurposeLabel(x)).trim();
 };
+const calcBoostGroup = x => {
+  const p = calcBoostPurpose(x);
+  if (p.includes('Кратковременн')) return 'Кратковременное усиление';
+  if (p.includes('Долговременн') || p === 'Усиление') return 'Усиление';
+  if (p.includes('Лечен')) return 'Лечение';
+  if (p.includes('Защит')) return 'Защита';
+  if (p.includes('Вывод')) return 'Вывод';
+  if (p.includes('Подвижн')) return 'Подвижность';
+  return 'Прочее';
+};
+const calcPickPurposeOrder = ['Кратковременное усиление', 'Усиление', 'Лечение', 'Защита', 'Вывод', 'Подвижность', 'Прочее'];
+const calcPickPurposeShort = { 'Кратковременное усиление': 'Кратковременные', 'Усиление': 'Длительные', 'Лечение': 'Лечение', 'Защита': 'Защита', 'Вывод': 'Вывод', 'Подвижность': 'Подвижность', 'Прочее': 'Прочее' };
 const calcBaseInfo = (x, frag) => {
   const s = (x.baseStats || []).find(z => (z.key || '').includes(frag));
   return (s && ((s.formattedValue && (s.formattedValue.ru || s.formattedValue.en)) || s.value)) || '';
@@ -7905,14 +7927,26 @@ const calcPickCatIcon = {
   medicine: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
   food: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7c-3-2-7 0-7 4 0 4 3 8 5 8 1 0 1.5-.5 2-.5s1 .5 2 .5c2 0 5-4 5-8 0-4-4-6-7-4Z"/><path d="M12 7c0-2 1-3 3-3"/></svg>',
   drink: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11Z"/></svg>',
-  other: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg>'
+  other: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg>',
+  'Кратковременное усиление': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></svg>',
+  'Усиление': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>',
+  'Лечение': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  'Защита': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3Z"/></svg>',
+  'Вывод': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m0 0 4-4m-4 4-4-4"/><path d="M4 20h16"/></svg>',
+  'Подвижность': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 8h11a3 3 0 1 0-3-3"/><path d="M3 12h15a3 3 0 1 1-3 3"/><path d="M3 16h7"/></svg>',
+  'Прочее': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg>'
 };
-const calcPickCats = () => {
-  const counts = {};
-  for (const x of CALC_DATA.boosts || []) { const c = calcWikiClass(x); counts[c] = (counts[c] || 0) + 1; }
-  return [['all', 'Все'], ['medicine', 'Медикаменты'], ['food', 'Еда'], ['drink', 'Напитки'], ['other', 'Прочее']]
-    .map(([id, label]) => ({ id, label, n: id === 'all' ? (CALC_DATA.boosts || []).length : (counts[id] || 0) }))
-    .filter(c => c.n > 0 || c.id === 'all');
+const calcPickFilters = () => {
+  const counts = {}, pcounts = {};
+  for (const x of CALC_DATA.boosts || []) {
+    const c = calcWikiClass(x); counts[c] = (counts[c] || 0) + 1;
+    const g = calcBoostGroup(x); pcounts[g] = (pcounts[g] || 0) + 1;
+  }
+  const total = (CALC_DATA.boosts || []).length;
+  const cats = [['all', 'Все предметы', 'all', total]];
+  for (const id of ['medicine', 'food', 'drink', 'other']) if (counts[id]) cats.push(['c:' + id, calcWikiClassLabel(id), id, counts[id]]);
+  const purposes = calcPickPurposeOrder.filter(g => pcounts[g]).map(g => ['p:' + g, calcPickPurposeShort[g] || g, g, pcounts[g]]);
+  return { cats, purposes, total };
 };
 function calcPickMatch(x, q) {
   const words = String(q || '').toLowerCase().split(/\s+/).filter(Boolean);
@@ -7954,9 +7988,9 @@ function calcPickGenericRow(kind, x, index) {
 }
 function calcPickBoostGroups(list) {
   const groups = new Map();
-  for (const x of list) { const g = calcBoostPurpose(x); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(x); }
+  for (const x of list) { const g = calcBoostGroup(x); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(x); }
   const ordered = [...groups.entries()].sort((a, b) => {
-    const ia = calcPurposeOrder.indexOf(a[0]), ib = calcPurposeOrder.indexOf(b[0]);
+    const ia = calcPickPurposeOrder.indexOf(a[0]), ib = calcPickPurposeOrder.indexOf(b[0]);
     if (ia >= 0 || ib >= 0) return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
     return a[0].localeCompare(b[0], 'ru');
   });
@@ -7967,19 +8001,24 @@ function openCalcPicker(kind, index) {
   const isBoost = kind === 'boost';
   const titles = { container: 'Выбрать контейнер', artifact: 'Выбрать артефакт', armor: 'Выбрать броню', boost: 'Усиления' };
   const src = kind === 'container' ? CALC_DATA.containers : kind === 'artifact' ? CALC_DATA.artifacts : kind === 'armor' ? CALC_DATA.armors : CALC_DATA.boosts;
-  const cats = isBoost ? calcPickCats() : [];
-  const nav = isBoost ? `<div class="calc-picker-nav"><h4>Класс предмета</h4>${cats.map(c =>
-    `<button class="calc-picker-cat ${calcPickClass === c.id ? 'on' : ''}" data-wiki-class="${c.id}"><span class="cp-ico">${calcPickCatIcon[c.id] || ''}</span><span>${esc(c.label)}</span><b>${c.n}</b></button>`).join('')}</div>` : '';
+  if (isBoost) calcPickFilter = 'all';
+  const filters = isBoost ? calcPickFilters() : { cats: [], purposes: [] };
+  const navBtn = ([id, label, icon, n]) =>
+    `<button class="calc-picker-cat ${calcPickFilter === id ? 'on' : ''}" data-pick-filter="${esc(id)}"><span class="cp-ico">${calcPickCatIcon[icon] || ''}</span><span>${esc(label)}</span><b>${n}</b></button>`;
+  const nav = isBoost ? `<div class="calc-picker-nav"><h4>Класс</h4>${filters.cats.map(navBtn).join('')}<h4 style="margin-top:14px">Назначение</h4>${filters.purposes.map(navBtn).join('')}<p class="calc-picker-hint">Клик по предмету добавляет или убирает его. Выбранное сохраняется в сборке.</p></div>` : '';
   const content = q => {
     let list = (src || []).filter(x => calcPickMatch(x, q));
-    if (isBoost && calcPickClass !== 'all') list = list.filter(x => calcWikiClass(x) === calcPickClass);
+    if (isBoost) {
+      if (calcPickFilter.startsWith('c:')) { const c = calcPickFilter.slice(2); list = list.filter(x => calcWikiClass(x) === c); }
+      else if (calcPickFilter.startsWith('p:')) { const g = calcPickFilter.slice(2); list = list.filter(x => calcBoostGroup(x) === g); }
+    }
     list = list.slice(0, 400);
-    if (!list.length) return `<div class="calc-pick-empty"><b>Ничего не найдено</b><span>Измените запрос или выберите другой класс предмета.</span></div>`;
+    if (!list.length) return `<div class="calc-pick-empty"><b>Ничего не найдено</b><span>Измените запрос или выберите другой фильтр.</span></div>`;
     return isBoost ? calcPickBoostGroups(list) : list.map(x => calcPickGenericRow(kind, x, index)).join('');
   };
   const ov = modal(`<div class="calc-picker-box">
     <div class="calc-picker-head">
-      <div class="calc-picker-title"><small>STALZONE · каталог предметов</small><h3>${esc(titles[kind] || '')}</h3></div>
+      <div class="calc-picker-title"><small>STALZONE · каталог</small><h3>${esc(titles[kind] || '')}</h3></div>
       <div class="calc-picker-search"><input id="calc_pick_q" type="search" placeholder="Поиск по названию или эффекту" aria-label="Поиск"></div>
       <button class="ghost calc-picker-close" data-close title="Закрыть" aria-label="Закрыть">×</button>
     </div>
@@ -7992,9 +8031,9 @@ function openCalcPicker(kind, index) {
   ov.querySelectorAll('[data-close]').forEach(b => b.onclick = closeModal);
   const input = ov.querySelector('#calc_pick_q'), list = ov.querySelector('#calc_pick_list');
   input.oninput = () => { list.innerHTML = content(input.value); list.scrollTop = 0; };
-  ov.querySelectorAll('[data-wiki-class]').forEach(b => b.onclick = () => {
-    calcPickClass = b.dataset.wikiClass;
-    ov.querySelectorAll('[data-wiki-class]').forEach(x => x.classList.toggle('on', x === b));
+  ov.querySelectorAll('[data-pick-filter]').forEach(b => b.onclick = () => {
+    calcPickFilter = b.dataset.pickFilter;
+    ov.querySelectorAll('[data-pick-filter]').forEach(x => x.classList.toggle('on', x === b));
     list.innerHTML = content(input.value);
     list.scrollTop = 0;
   });
@@ -8205,19 +8244,21 @@ function renderCalc() {
   const statRows = stats.map(s => `<div class="calc-stat ${s.isHighlighted ? 'hi' : s.isPositive ? 'good' : s.isNeutral ? '' : 'bad'}"><span>${esc((s.name && (s.name.ru || s.name.en)) || s.key)}</span><b>${esc((s.formattedValue && (s.formattedValue.ru || s.formattedValue.en)) || s.value)}</b></div>`).join('');
   body.innerHTML = `<div class="calc-wrap">
     <div class="calc-bar">
-      <div><h2 style="margin:0 0 4px">Калькулятор сборок</h2><p class="calc-note">Локальный перенос SC Tools: данные и расчёт сохранены в ClanPulse.</p></div>
-      <div class="calc-actions"><button class="ghost" data-calc-audit>Проверить статы</button><button class="ghost" data-calc-saved>Мои сборки</button><button class="ghost" data-calc-compare>Сравнить</button><button class="ghost" data-calc-share>Ссылка</button><button class="ghost" data-calc-export>Экспорт PNG</button><button class="ghost" data-calc-settings>Настройки</button><a class="ghost" href="https://sctools.tech/calc" target="_blank" rel="noopener">SC Tools →</a></div>
+      <div><h2 style="margin:0 0 4px">Калькулятор сборок</h2><p class="calc-note">Соберите снаряжение и проверьте итоговые характеристики.</p></div>
+      <div class="calc-actions"><button class="ghost" data-calc-audit>Проверить статы</button><button class="ghost" data-calc-saved>Мои сборки</button><button class="ghost" data-calc-compare>Сравнить</button><button class="ghost" data-calc-share>Ссылка</button><button class="ghost" data-calc-export title="Скачать PNG">PNG</button><button class="ghost" data-calc-settings title="Настройки" aria-label="Настройки">⚙</button><a class="ghost" href="https://sctools.tech/calc" target="_blank" rel="noopener" title="Открыть SC Tools">SC Tools ↗</a></div>
     </div>
     ${warn.length ? `<div class="calc-warn">Превышены нормы накопления: ${warn.map(k => esc(warnLabels[k] || k)).join(' · ')}</div>` : ''}
     <div class="calc-tabs">${tabs}<button class="ghost" data-calc-add title="Новая сборка">+ Новая</button><button class="ghost" data-calc-clone title="Дублировать">⧉</button><button class="ghost" data-calc-rename title="Переименовать">✎</button></div>
     <div class="calc-grid">
-      <div class="card" style="margin:0">
+      <div class="card calc-stack" style="margin:0">
         <div class="top" style="margin-bottom:8px"><h2 style="margin:0">Контейнер</h2><span class="chip">${b.container ? esc(calcName(b.container)) : 'не выбран'}</span></div>
         <button class="calc-slot" ${b.container ? `style="color:${esc(calcRankColor(b.container.color))}"` : ''} data-calc-open="container">${b.container ? calcIcon(b.container) : ''}<span style="flex:1;min-width:0"><b>${esc(b.container ? calcName(b.container) : 'Выбрать контейнер')}</b>${b.container ? `<small>${b.container.slots || 0} слотов · защита ${b.container.protection || 0}% · эффективность ${b.container.efficiency || 0}%</small>` : ''}</span></button>
         <div class="calc-sec"><div class="calc-sec-head"><h3>Артефакты</h3><span class="mut" style="font-size:11px">${b.artifacts.slice(0, slots).filter(Boolean).length}/${slots}</span></div>
         <div style="display:grid;gap:6px">${arts}</div>
         ${artPanel}</div>
-        <div class="calc-sec"><div class="calc-sec-head"><h3>Броня</h3><button class="ghost" data-calc-open="armor" style="font-size:12px">${b.armor ? 'Изменить' : '+ Добавить'}</button></div>
+      </div>
+      <div class="card calc-stack" style="margin:0">
+        <div class="calc-sec" style="margin-top:0"><div class="calc-sec-head"><h3>Броня</h3><button class="ghost" data-calc-open="armor" style="font-size:12px">${b.armor ? 'Изменить' : '+ Добавить'}</button></div>
         <button class="calc-slot" ${b.armor ? `style="color:${esc(calcRankColor(b.armor.color))}"` : ''} data-calc-open="armor">${b.armor ? calcIcon(b.armor) : ''}<span style="flex:1;min-width:0"><b>${esc(b.armor ? calcName(b.armor) : 'Броня не выбрана')}</b></span></button>
         ${b.armor ? `<div style="display:flex;align-items:center;gap:8px;margin-top:8px"><span class="mut" style="font-size:12px">Уровень</span><button class="ghost" data-calc-armor-level="0" style="padding:3px 8px;font-size:11px">0</button><input type="range" min="0" max="15" value="${b.armorLevel}" data-calc-level style="flex:1"><button class="ghost" data-calc-armor-level="15" style="padding:3px 8px;font-size:11px">15</button><b>${b.armorLevel}</b></div>` : ''}
         </div>
