@@ -1362,12 +1362,109 @@ function grabInvite() {
 const pendingInvite = () => { try { return sessionStorage.getItem('cp_invite'); } catch (e) { return null; } };
 const clearInvite = () => { try { sessionStorage.removeItem('cp_invite'); } catch (e) {} };
 
+// ===== Смена аккаунта =====
+// Сохраняем отдельные сессии в этом браузере, чтобы переключаться между своими Discord-аккаунтами.
+// Токены хранятся только локально (как и обычная сессия Supabase), не отправляются нам и не публикуются; убрать аккаунт можно вручную.
+const CP_ACCOUNTS_KEY = 'cp_accounts_v1';
+const cpAccountName = u => {
+  const m = (u && u.user_metadata) || {};
+  return m.global_name || m.full_name || m.name || m.user_name || m.preferred_username || (u && u.email) || (u && u.id) || 'Аккаунт';
+};
+const cpAccountAvatar = u => { const m = (u && u.user_metadata) || {}; return m.avatar_url || m.picture || ''; };
+function cpAccounts() {
+  try { const a = JSON.parse(localStorage.getItem(CP_ACCOUNTS_KEY) || '[]'); return Array.isArray(a) ? a.filter(x => x && x.id && x.access_token && x.refresh_token) : []; }
+  catch (e) { return []; }
+}
+function cpSaveAccounts(list) {
+  try { localStorage.setItem(CP_ACCOUNTS_KEY, JSON.stringify(list.slice(0, 8))); } catch (e) {}
+}
+async function cpSaveCurrentAccount() {
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session || !session.user || !session.refresh_token) return;
+    const u = session.user;
+    const entry = { id: u.id, name: cpAccountName(u), avatar: cpAccountAvatar(u), access_token: session.access_token, refresh_token: session.refresh_token, expires_at: session.expires_at || null, saved_at: Date.now() };
+    const list = cpAccounts().filter(a => a.id !== u.id);
+    list.unshift(entry);
+    cpSaveAccounts(list);
+  } catch (e) {}
+}
+function cpRemoveAccount(id) { cpSaveAccounts(cpAccounts().filter(a => a.id !== id)); }
+function cpClearAccountState() {
+  // Сбрасываем состояние конкретного аккаунта/клана, но НЕ трогаем тему, звук, список аккаунтов и Supabase-сессию.
+  try {
+    const keys = Object.keys(localStorage);
+    for (const k of keys) {
+      if (k === TAB_KEY || k === PLAYER_KEY || k === 'cp_dash_mode' || k.startsWith('cp_tac_')) localStorage.removeItem(k);
+    }
+  } catch (e) {}
+  tab = 'dash'; playerId = null; clan = null; myRole = 'viewer'; clanPerms = {}; isAdmin = false; unread = 0; notifCount = 0; dmPartner = null; hubNote = ''; user = null;
+  try { if (typeof stopChan === 'function') stopChan(); if (typeof tacStopRealtime === 'function') tacStopRealtime(); if (typeof stopGlobalChan === 'function') stopGlobalChan(); } catch (e) {}
+  dmListener = null; chan = null; dmChan = null; dmChanUser = null; notifChan = null; notifChanUser = null;
+}
+async function cpSwitchAccount(id) {
+  const target = cpAccounts().find(a => a.id === id);
+  if (!target) return;
+  if (user && user.id === id) { closeModal(); return; }
+  try { await cpSaveCurrentAccount(); } catch (e) {}
+  closeModal();
+  try { if (typeof stopChan === 'function') stopChan(); if (typeof tacStopRealtime === 'function') tacStopRealtime(); if (typeof stopGlobalChan === 'function') stopGlobalChan(); } catch (e) {}
+  // scope:'local' — НЕ отзываем токены этого аккаунта глобально, чтобы можно было вернуться.
+  try { await sb.auth.signOut({ scope: 'local' }); } catch (e) {}
+  cpClearAccountState();
+  const { error } = await sb.auth.setSession({ access_token: target.access_token, refresh_token: target.refresh_token });
+  if (error) {
+    cpRemoveAccount(id);
+    msg('Не удалось восстановить аккаунт. Войдите заново через Discord.');
+    try { await sb.auth.signOut({ scope: 'local' }); } catch (e) {}
+    await init();
+    return;
+  }
+  await cpSaveCurrentAccount();
+  await init();
+}
+async function cpAddAccount() {
+  await cpSaveCurrentAccount();
+  closeModal();
+  try { if (typeof stopChan === 'function') stopChan(); if (typeof tacStopRealtime === 'function') tacStopRealtime(); if (typeof stopGlobalChan === 'function') stopGlobalChan(); } catch (e) {}
+  try { await sb.auth.signOut({ scope: 'local' }); } catch (e) {} // НЕ удаляем список сохранённых аккаунтов
+  cpClearAccountState();
+  const { error } = await sb.auth.signInWithOAuth({ provider: 'discord', options: { redirectTo: location.origin + location.pathname, queryParams: { prompt: 'consent' } } });
+  if (error) { msg('Не удалось начать вход: ' + error.message); await init(); }
+}
+async function openAccountSwitcher() {
+  await cpSaveCurrentAccount();
+  const currentId = user && user.id;
+  const list = cpAccounts();
+  const saved = list.filter(a => a.id !== currentId);
+  const curAva = user && cpAccountAvatar(user) ? '<img class="av sm" referrerpolicy="no-referrer" src="' + esc(cpAccountAvatar(user)) + '" alt="">' : '<span class="av ph sm">' + esc(String(cpAccountName(user)).slice(0, 2).toUpperCase()) + '</span>';
+  const ov = modal(`<div class="tac-dlg-box" style="text-align:left;max-width:460px">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px"><h3 style="margin:0">Сменить аккаунт</h3><button class="ghost" data-close style="padding:4px 9px">×</button></div>
+    <p class="mut" style="font-size:13px;margin:0 0 10px">Сейчас: <b>${esc(cpAccountName(user))}</b></p>
+    <div class="row" style="align-items:center;gap:10px;margin-bottom:12px">${curAva}<div><b>${esc(cpAccountName(user))}</b><div class="mut" style="font-size:12px">текущий аккаунт</div></div></div>
+    ${saved.length ? `<h4 style="margin:6px 0 8px">Сохранённые в этом браузере</h4><div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px">${saved.map(a => `
+      <div class="row" style="align-items:center;gap:10px;justify-content:space-between">
+        <div class="row" style="align-items:center;gap:10px;min-width:0">${a.avatar ? `<img class="av sm" referrerpolicy="no-referrer" src="${esc(a.avatar)}" alt="">` : '<span class="av ph sm">' + esc(String(a.name || 'А').slice(0, 2).toUpperCase()) + '</span>'}<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(a.name || 'Аккаунт')}</span></div>
+        <div class="row" style="gap:6px"><button data-account-switch="${esc(a.id)}">Выбрать</button><button class="ghost" data-account-remove="${esc(a.id)}" title="Убрать из списка" aria-label="Убрать ${esc(a.name || 'аккаунт')} из списка">×</button></div>
+      </div>`).join('')}</div>` : '<p class="mut" style="font-size:13px;margin:0 0 12px">Других сохранённых аккаунтов пока нет.</p>'}
+    <button data-account-add style="width:100%">+ Добавить / войти другим Discord-аккаунтом</button>
+    <p class="mut" style="font-size:11px;margin:10px 0 0">Аккаунты раздельные: у каждого свои кланы, роли и данные. Сохранённые токены хранятся только в этом браузере; «×» удаляет копию из списка (не отзывает вход). Discord может авторизовать текущий вход — чтобы войти другим, выйдите из Discord в этом браузере или используйте другой профиль.</p>
+  </div>`);
+  ov.querySelectorAll('[data-close]').forEach(b => b.onclick = closeModal);
+  ov.querySelectorAll('[data-account-switch]').forEach(b => b.onclick = () => cpSwitchAccount(b.dataset.accountSwitch));
+  ov.querySelectorAll('[data-account-remove]').forEach(b => b.onclick = () => { cpRemoveAccount(b.dataset.accountRemove); openAccountSwitcher(); });
+  ov.querySelectorAll('[data-account-add]').forEach(b => b.onclick = cpAddAccount);
+}
+
 async function init() {
   try { const c = localStorage.getItem(CUSTOM_KEY); if (c && /^#[0-9a-f]{6}$/i.test(c)) applyCustom(c); } catch (e) {}
   grabInvite();
+  // Сбрасываем состояние предыдущего аккаунта перед восстановлением сессии.
+  clan = null; myRole = 'viewer'; clanPerms = {}; isAdmin = false; unread = 0; notifCount = 0; dmPartner = null;
   const { data: { session } } = await sb.auth.getSession();
-  if (!session) return showLanding(oauthError(), !!pendingInvite());
+  if (!session) { user = null; return showLanding(oauthError(), !!pendingInvite()); }
   user = session.user;
+  await cpSaveCurrentAccount();
   // Даже вошедший пользователь видит главную — подтягиваем только данные для бейджа.
   try {
     const cm = await sb.from('clan_members').select('role, clans(id,name,avatar_url,faction)').eq('user_id', user.id).limit(1);
@@ -1843,7 +1940,8 @@ const ICONS = {
   mute: svg(16, '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6m0-6-5 6"/>'),
   palette: svg(17, '<path d="M12 3a9 9 0 1 0 0 18h1.5a2 2 0 0 0 1.4-3.4 2 2 0 0 1 1.4-3.4H18a3 3 0 0 0 3-3A9 9 0 0 0 12 3z"/><circle cx="7.5" cy="10" r="1" fill="currentColor" stroke="none"/><circle cx="10" cy="7" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="8" r="1" fill="currentColor" stroke="none"/>'),
   flag: svg(15, '<path d="M4 3h13v18l-5-4-5 4V3z"/><path d="M3 8h11"/>'),
-  maps: svg(16, '<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>')
+  maps: svg(16, '<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>'),
+  switch: svg(16, '<path d="M16 3l4 4-4 4"/><path d="M20 7H8"/><path d="M8 21l-4-4 4-4"/><path d="M4 17h12"/>')
 };
 const GOALS = { tournaments: 'Рейтинговые турниры', brawls: 'Потасовки', bases: 'Захват баз', chrono: 'Хроноразломы и аирдропы', open: 'Открытый мир и фарм', casual: 'Без напряга' };
 const GEAR = { 1: 'Ветеранская', 2: 'Мастерская', 3: 'Мастерская +10', 4: 'Мастерская +15' };
@@ -1942,6 +2040,7 @@ function shell(title, tabs, views, again, icon, primary) {
     <label class="acsw acsw-custom" title="Свой цвет" aria-label="Свой цвет"><input type="color" data-custom-color value="${esc(hexFromCurrent())}"></label></div>`;
   const foot = `${accRow}<a class="navi" href="https://discord.gg/YJPju8fydm" target="_blank" rel="noopener"><span class="ticon">${ICONS.chat}</span><span class="nlabel">Discord сервер</span></a>
     <button class="navi" data-theme-toggle><span class="ticon">${themeIcon}</span><span class="nlabel">Сменить тему</span></button>
+    <button class="navi" data-switch-account>${ICONS.switch}<span class="nlabel">Сменить аккаунт</span></button>
     <button class="navi" data-out>${ICONS.logout}<span class="nlabel">Выйти</span></button>`;
   app.innerHTML = `<div class="app">
     <aside class="sidebar">
@@ -1985,6 +2084,7 @@ function shell(title, tabs, views, again, icon, primary) {
   scrim.onclick = () => toggle(false);
   drawer.addEventListener('keydown', e => { if (e.key === 'Escape') toggle(false); });
   app.querySelectorAll('[data-out]').forEach(b => b.onclick = async () => { await sb.auth.signOut(); init(); });
+  app.querySelectorAll('[data-switch-account]').forEach(b => b.onclick = () => openAccountSwitcher());
   app.querySelectorAll('[data-theme-toggle]').forEach(b => b.onclick = () => {
     const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
     setTheme(next);
