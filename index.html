@@ -1023,6 +1023,11 @@ button.danger:hover{box-shadow:0 0 18px rgba(225,29,72,.45)}
 .dropside{padding:14px;border:1px solid var(--bd);border-radius:12px;background:rgba(0,0,0,.2);font-size:13px}
 .dropside h3{margin:0 0 8px;font-size:15px}
 .dropside .rowline{border-bottom:1px solid var(--bd);padding:6px 0}
+/* ===== Сборки SC Tools ===== */
+.calc-wrap{display:flex;flex-direction:column;gap:10px}
+.calc-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.calc-frame{width:100%;height:clamp(620px,calc(100vh - 230px),1100px);border:1px solid var(--bd2);border-radius:16px;background:#0b0b0c;box-shadow:var(--shadow)}
+.calc-note{font-size:12px;color:var(--mut);margin:0}
 /* ===== Интерактивные карты (копия SC Tools) ===== */
 .maps-head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:14px}
 .maps-head h2{margin:0 0 4px}
@@ -1941,6 +1946,7 @@ const ICONS = {
   palette: svg(17, '<path d="M12 3a9 9 0 1 0 0 18h1.5a2 2 0 0 0 1.4-3.4 2 2 0 0 1 1.4-3.4H18a3 3 0 0 0 3-3A9 9 0 0 0 12 3z"/><circle cx="7.5" cy="10" r="1" fill="currentColor" stroke="none"/><circle cx="10" cy="7" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="8" r="1" fill="currentColor" stroke="none"/>'),
   flag: svg(15, '<path d="M4 3h13v18l-5-4-5 4V3z"/><path d="M3 8h11"/>'),
   maps: svg(16, '<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>'),
+  calc: svg(16, '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h.01M8 15h2M12 15h2M16 15h.01M8 19h2M12 19h2M16 19h.01"/>'),
   switch: svg(16, '<path d="M16 3l4 4-4 4"/><path d="M20 7H8"/><path d="M8 21l-4-4 4-4"/><path d="M4 17h12"/>')
 };
 const GOALS = { tournaments: 'Рейтинговые турниры', brawls: 'Потасовки', bases: 'Захват баз', chrono: 'Хроноразломы и аирдропы', open: 'Открытый мир и фарм', casual: 'Без напряга' };
@@ -1994,7 +2000,7 @@ const NAV_ICON = {
   global: svg(16, '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>')
 };
 const NAV_GROUP = {
-  dash: 'Разделы', quests: 'Разделы', clan: 'Разделы', rating: 'Разделы', match: 'Разделы', history: 'Разделы', stats: 'Разделы', pulse: 'Разделы', maps: 'Разделы', seasons: 'Разделы', events: 'Разделы', tours: 'Разделы', tactics: 'Разделы', chat: 'Разделы', team: 'Разделы',
+  dash: 'Разделы', quests: 'Разделы', clan: 'Разделы', rating: 'Разделы', match: 'Разделы', history: 'Разделы', stats: 'Разделы', pulse: 'Разделы', maps: 'Разделы', calc: 'Разделы', seasons: 'Разделы', events: 'Разделы', tours: 'Разделы', tactics: 'Разделы', chat: 'Разделы', team: 'Разделы',
   roster: 'Управление', apps: 'Управление', audit: 'Управление', treasury: 'Управление', settings: 'Управление',
   search: 'Клан', myapps: 'Клан', start: 'Клан',
   catalog: 'Аккаунт', dm: 'Аккаунт', notifs: 'Аккаунт', badges: 'Аккаунт', profile: 'Аккаунт', admin: 'Аккаунт', global: 'Аккаунт'
@@ -2355,7 +2361,7 @@ async function viewPulse() {
 function render() {
   const tabs = [['dash', 'Дашборд'], ['quests', 'Квесты недели'], ['clan', 'Клан'], ['rating', 'Рейтинг']];
   if (can('match')) tabs.push(['match', 'Новый бой']);
-  tabs.push(['history', 'История'], ['stats', 'Аналитика'], ['pulse', 'Пульс'], ['maps', 'Карты'], ['seasons', 'Сезоны'], ['polls', 'Опросы'], ['tactics', 'Тактика'], ['events', 'События'], ['tours', 'Турниры'], ['chat', 'Чат клана'], ['team', 'Команда']);
+  tabs.push(['history', 'История'], ['stats', 'Аналитика'], ['pulse', 'Пульс'], ['maps', 'Карты'], ['calc', 'Сборки'], ['seasons', 'Сезоны'], ['polls', 'Опросы'], ['tactics', 'Тактика'], ['events', 'События'], ['tours', 'Турниры'], ['chat', 'Чат клана'], ['team', 'Команда']);
   if (can('roster')) tabs.push(['roster', 'Состав']);
   if (can('apps')) tabs.push(['apps', 'Заявки']);
   if (can('audit')) tabs.push(['audit', 'Журнал']);
@@ -2366,16 +2372,16 @@ function render() {
   if (tab !== 'player' && !tabs.some(t => t[0] === tab)) tab = 'dash';
   saveTab();
   shell(clan.name, tabs, { dash: viewDashboard, quests: viewQuests, clan: () => viewClanCard(clan.id, () => { tab = 'dash'; render(); }), rating: viewRating, match: viewMatch, history: viewHistory, stats: viewStats, seasons: viewSeasons, tactics: viewTactics, roster: viewRoster, team: viewTeam, apps: viewApps, audit: viewAudit,
-    settings: viewSettings, profile: viewProfile, badges: viewBadges, admin: viewAdmin, chat: viewChat, dm: viewDm, notifs: viewNotifs, events: viewEvents, tours: viewTours, polls: viewPolls, player: viewPlayer, catalog: viewCatalog, global: viewGlobalChat, treasury: viewTreasury, pulse: viewPulse, maps: viewMaps }, render, clan.avatar_url, ['dash', 'rating', 'pulse', 'maps', 'match', 'tactics', 'events', 'polls', 'chat']);
+    settings: viewSettings, profile: viewProfile, badges: viewBadges, admin: viewAdmin, chat: viewChat, dm: viewDm, notifs: viewNotifs, events: viewEvents, tours: viewTours, polls: viewPolls, player: viewPlayer, catalog: viewCatalog, global: viewGlobalChat, treasury: viewTreasury, pulse: viewPulse, maps: viewMaps, calc: viewCalc }, render, clan.avatar_url, ['dash', 'rating', 'pulse', 'maps', 'calc', 'match', 'tactics', 'events', 'polls', 'chat']);
 }
 
 function renderHub() {
-  const tabs = [['search', 'Поиск клана'], ['myapps', 'Мои заявки'], ['maps', 'Карты'], ['start', 'Создать клан'], ['catalog', 'Каталог снаряжения'], ['global', 'Глобальный чат'], ['dm', 'Сообщения'], ['notifs', 'Уведомления'], ['profile', 'Профиль']];
+  const tabs = [['search', 'Поиск клана'], ['myapps', 'Мои заявки'], ['maps', 'Карты'], ['calc', 'Сборки'], ['start', 'Создать клан'], ['catalog', 'Каталог снаряжения'], ['global', 'Глобальный чат'], ['dm', 'Сообщения'], ['notifs', 'Уведомления'], ['profile', 'Профиль']];
   if (isAdmin) tabs.push(['admin', 'Модерация']);
   if (!tabs.some(t => t[0] === tab)) tab = 'search';
   saveTab();
-  shell('ClanPulse', tabs, { search: viewSearch, myapps: viewMyApps, maps: viewMaps, start: viewStart, profile: viewProfile, admin: viewAdmin, dm: viewDm, notifs: viewNotifs, catalog: viewCatalog, global: viewGlobalChat },
-    renderHub, null, ['search', 'myapps', 'maps']);
+  shell('ClanPulse', tabs, { search: viewSearch, myapps: viewMyApps, maps: viewMaps, calc: viewCalc, start: viewStart, profile: viewProfile, admin: viewAdmin, dm: viewDm, notifs: viewNotifs, catalog: viewCatalog, global: viewGlobalChat },
+    renderHub, null, ['search', 'myapps', 'maps', 'calc']);
 }
 
 async function viewStart() {
@@ -7598,6 +7604,18 @@ function mapInit(data) {
   mapBindView();
   mapApplyVisibility();
   requestAnimationFrame(() => { if (mapState.needFit) { mapState.needFit = false; mapFit(); } });
+}
+
+function viewCalc() {
+  const body = document.getElementById('body');
+  body.innerHTML = `<div class="calc-wrap">
+    <div class="calc-bar">
+      <div><h2 style="margin:0 0 4px">Калькулятор сборок</h2><p class="calc-note">Встроенный SC Tools <code>/calc</code>: броня, контейнер, артефакты, усиления, итоговые свойства, вкладки, шаринг и сохранение.</p></div>
+      <a class="ghost" href="https://sctools.tech/calc" target="_blank" rel="noopener">Открыть в SC Tools →</a>
+    </div>
+    <iframe class="calc-frame" src="https://sctools.tech/calc" title="Калькулятор сборок SC Tools" allow="fullscreen; clipboard-read; clipboard-write" allowfullscreen referrerpolicy="no-referrer-when-downgrade" loading="lazy"></iframe>
+    <p class="calc-note">Калькулятор работает во встроенном SC Tools; вход/сохранение в SC Tools зависят от настроек браузера и SC Tools. Карты и каталог ClanPulse не затрагиваются.</p>
+  </div>`;
 }
 
 async function viewMaps() {
