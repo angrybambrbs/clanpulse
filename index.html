@@ -908,13 +908,16 @@ button.danger:hover{box-shadow:0 0 18px rgba(225,29,72,.45)}
 .cp-build{display:inline-block;margin-left:7px;padding:2px 5px;border:1px solid var(--bd2);border-radius:5px;font:600 9px 'Exo 2',sans-serif;color:var(--mut);vertical-align:middle;letter-spacing:.06em}
 .land-session .ls-go{margin-left:6px;border:1px solid var(--ok);border-radius:10px;padding:8px 14px;background:rgba(52,211,153,.14);color:var(--ok);font-size:12px;font-weight:700;white-space:nowrap}
 .land-session .ls-go:hover{background:var(--ok);color:#08150f}
+.land-session .ls-switch{width:30px;height:30px;flex:none;display:grid;place-items:center;margin-left:2px;padding:0;border:1px solid rgba(52,211,153,.42);border-radius:9px;background:rgba(52,211,153,.08);color:var(--ok);cursor:pointer;transition:border-color .14s,background .14s,color .14s}
+.land-session .ls-switch:hover{border-color:var(--ac);background:rgba(var(--ac-rgb),.16);color:var(--ac2)}
+.land-session .ls-switch:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 .land-entry{display:flex;justify-content:center;position:relative;z-index:1;margin:22px 0 0}
 .land-entry-btn{display:inline-flex;align-items:center;gap:10px;padding:13px 30px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:linear-gradient(135deg,var(--btn1),var(--btn2));color:#fff;font-size:15px;font-weight:700;box-shadow:0 8px 26px rgba(var(--ac-rgb),.32);transition:transform .15s,box-shadow .15s}
 .land-entry-btn:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(var(--ac-rgb),.45)}
 .land-entry-btn:before{content:"";width:8px;height:8px;border-radius:50%;background:#34d399;box-shadow:0 0 0 4px rgba(52,211,153,.2)}
 .land-hero .land-session + .land-stats-head,.land-hero .land-entry + .land-stats-head{margin-top:20px}
 .land-stats-head + .land-bento{margin-top:22px}
-@media(max-width:560px){.land-session{flex-wrap:wrap;justify-content:center;text-align:center}.land-session .ls-go{margin:4px auto 0}}
+@media(max-width:560px){.land-session{flex-wrap:wrap;justify-content:center;text-align:center}.land-session .ls-go{margin:4px auto 0}.land-session .ls-switch{margin:4px 0 0}}
 .role-badge{display:inline-flex;align-items:center;gap:4px;margin:0 0 3px 8px;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.06em;vertical-align:middle;border:1px solid var(--bd2);color:var(--mut);background:var(--in)}
 .role-badge.owner{color:var(--warn);border-color:rgba(251,191,36,.5);background:rgba(251,191,36,.12)}
 .role-badge.officer{color:var(--ac2);border-color:rgba(var(--ac-rgb),.45);background:var(--g1)}
@@ -1066,8 +1069,18 @@ button.danger:hover{box-shadow:0 0 18px rgba(225,29,72,.45)}
 .calc-stat b{color:var(--tx)}
 .calc-stat.good b{color:var(--ok)}.calc-stat.bad b{color:var(--bad)}.calc-stat.hi{background:rgba(var(--ac-rgb),.09);border-radius:8px;padding-inline:10px}.calc-stat.hi b{color:var(--warn);font-size:15px}
 .calc-pick{max-height:360px;overflow:auto;display:grid;gap:6px;margin-top:10px;padding-right:4px;scrollbar-width:thin}
+.calc-pick-group{display:grid;gap:6px}
+.calc-pick-title{margin:8px 0 2px;font:600 12px/1.3 'Exo 2',sans-serif;color:var(--ac2);letter-spacing:.04em}
 .calc-note{font-size:12px;line-height:1.5;color:var(--mut);margin:0}
 .calc-warn{margin:0 0 10px;padding:9px 12px;border:1px solid rgba(251,191,36,.4);border-radius:10px;background:var(--warn-bg);color:var(--warn);font-size:12px;font-weight:600}
+.calc-inf{margin:0 0 12px;padding:10px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--in2)}
+.calc-inf h4{margin:0 0 8px;font:600 12px/1.3 'Exo 2',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.calc-inf-row{display:grid;grid-template-columns:96px minmax(0,1fr) 48px;gap:8px;align-items:center;font-size:11.5px;padding:3px 0}
+.calc-inf-bar{height:6px;border-radius:999px;background:rgba(128,128,128,.18);overflow:hidden}
+.calc-inf-bar i{display:block;height:100%;border-radius:999px;background:var(--ok);transition:width .18s ease}
+.calc-inf-row.hot .calc-inf-bar i{background:var(--bad)}
+.calc-inf-row.hot b{color:var(--bad)}
+.calc-inf-row b{text-align:right;font-variant-numeric:tabular-nums}
 @media(max-width:900px){.calc-grid{grid-template-columns:1fr}.calc-grid>.card{padding:14px}.calc-bar{padding:12px}.calc-result{position:static}}
 @media(prefers-reduced-motion:reduce){.calc-slot,.calc-actions .ghost,.calc-tabs .ghost{transition:none;transform:none!important}}
 /* ===== Интерактивные карты (копия SC Tools) ===== */
@@ -1193,7 +1206,7 @@ body.map-lock{overflow:hidden}
 }
 </style>
 <script>try{const t=localStorage.getItem('cp_theme')||(matchMedia('(prefers-color-scheme:light)').matches?'light':'dark');document.documentElement.dataset.theme=t;const a=localStorage.getItem('cp_accent');const c=localStorage.getItem('cp_custom');if(c&&/^#[0-9a-f]{6}$/i.test(c)){const n=c.replace('#',''),r=parseInt(n.slice(0,2),16),g=parseInt(n.slice(2,4),16),b=parseInt(n.slice(4,6),16),s=document.documentElement.style;s.setProperty('--ac',c);s.setProperty('--ac-rgb',r+','+g+','+b);s.setProperty('--ac2','#'+[r,g,b].map(x=>Math.round(x*.7+255*.3).toString(16).padStart(2,'0')).join(''));s.setProperty('--btn1',c);s.setProperty('--btn2','#'+[r,g,b].map(x=>Math.round(x*.8).toString(16).padStart(2,'0')).join(''));s.setProperty('--ring','rgba('+r+','+g+','+b+',.35)');s.setProperty('--glow','0 0 18px rgba('+r+','+g+','+b+',.35)');s.setProperty('--g1','rgba('+r+','+g+','+b+',.16)');document.documentElement.dataset.accent='custom';}else if(a&&a!=='violet')document.documentElement.dataset.accent=a;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#f4f3fa':'#0f0f23'}catch(e){}</script>
-<script src="newyear.js?v=22.43"></script>
+<script src="newyear.js?v=22.44"></script>
 </head>
 <body>
 <div id="tacTip" hidden></div>
@@ -1591,7 +1604,7 @@ function showLanding(errText, invited) {
   const sessionBar = user ? `<div class="land-session" data-reveal>
     ${md.avatar_url ? `<img class="av sm" referrerpolicy="no-referrer" src="${esc(md.avatar_url)}" alt="">` : `<div class="av ph sm">${esc(String(nick).slice(0, 2).toUpperCase())}</div>`}
     <div class="ls-txt"><b>Ты в аккаунте${roleText ? ' · ' + roleText : ''}</b><span>${esc(nick)}${clan ? ' · ' + esc(clan.name) : ''}</span></div>
-    <button class="ls-go" data-land-login>В кабинет →</button></div>` : '';
+    <button class="ls-go" data-land-login>В кабинет →</button><button class="ls-switch" data-land-switch title="Сменить аккаунт" aria-label="Сменить аккаунт">${ICONS.switch}</button></div>` : '';
   const entryBar = user ? '' : `<div class="land-entry" data-reveal><button class="land-entry-btn" data-land-login>${loginLabel}</button></div>`;
   const feat = [
     [ICONS.chart, 'Аналитика без таблиц', 'Явка, винрейт, K/D и KDA считаются автоматически из записанных боёв. Фильтры по периоду, режиму и отрядам.'],
@@ -1617,6 +1630,7 @@ function showLanding(errText, invited) {
     [ICONS.clock, 'PDF/PNG-экспорт', 'Рассадки и рейтинг клана — скачай как картинку или PDF.']
   ];
   const items = [
+    { v: 'v22.44', date: '5 декабря', t: 'Заражения, редкости, усиления', d: 'Добавлены пороги заражений в калькуляторе, исправлено добавление бафов, редкости на русском, усиления по категориям и иконка смены аккаунта на главной.', list: ['Блок «Заражения · порог урона» с полосами по 5 типам накопления.', 'Бафы теперь добавляются сразу и влияют на расчёт.', 'Редкости на русском; усиления сгруппированы по категориям как в STALZONE Wiki.', 'Компактная кнопка смены аккаунта рядом с «В кабинет →».'] },
     { v: 'v22.43', date: '5 декабря', t: 'Дизайн калькулятора', d: 'Переработан интерфейс «Сборок»: панель действий, вкладки, секции, цветные параметры качества, читаемые статы и адаптив.', list: ['Единая сетка, карточки и закреплённый блок итоговых свойств.', 'Секции с заголовками и счётчиками, выделенный блок артефакта.', 'Цветные кнопки качества, подсветка состояний и улучшенный фокус.'] },
     { v: 'v22.42', date: '5 декабря', t: 'Проверка статов и удобство', d: 'Добавлена проверка исходной статистики артефактов и контейнеров, цвета редкости и улучшения интерфейса калькулятора.', list: ['Кнопка «Проверить статы» с исходными значениями предметов до расчёта.', 'Цвета редкости артефактов/контейнеров/брони/усилений, статы в списках выбора.', 'Быстрые уровни брони 0/15 и подсказки по усилениям.'] },
     { v: 'v22.41', date: '5 декабря', t: 'Детали калькулятора сборок', d: 'Добавлены вкладки сборок, класс/качество/уровень артефактов, доп. характеристики, предупреждения, сохранение, сравнение, ссылки, экспорт PNG и настройки.', list: ['Несколько сборок во вкладках: создать/закрыть/дублировать/переименовать, сохранение в браузере.', 'Артефакты: качество 85–190, уровень 0–15, класс качества, выбор доп. статов.', 'Предупреждения о накоплениях, «Мои сборки», сравнение, локальные ссылки, экспорт PNG.'] },
@@ -1693,7 +1707,7 @@ function showLanding(errText, invited) {
       <svg class="dc d3" data-reveal viewBox="0 0 200 60"><path d="M0 30h40l10-20 10 40 10-40 10 40 10-20h110" fill="none" stroke="currentColor"/></svg>
       <div class="dc d4"></div><div class="dc d5"></div>
     </div>
-    <nav class="land-nav"><div class="logo"><i>⚡</i><span>ClanPulse</span><b class="cp-build">v22.43</b></div>
+    <nav class="land-nav"><div class="logo"><i>⚡</i><span>ClanPulse</span><b class="cp-build">v22.44</b></div>
       <div class="land-links nav-links"><a data-reveal href="#land-features">Что внутри</a><a data-reveal href="#land-systems">Системы и показатели</a><a data-reveal href="#land-flow">Как это работает</a><a data-reveal href="#land-hooks">Хуки и психология</a><a data-reveal href="#land-updates">Обновления</a></div>
       <div class="lbtns">${back}<button class="ghost" data-sfx-toggle aria-label="Звуки кнопок">${sfxOn ? ICONS.sound : ICONS.mute}</button><button class="ghost" data-max-toggle aria-label="Режим: нормальный текст">[М]</button>
         <button class="ghost" data-theme-panel aria-label="Настроить цвета" title="Настроить цвета">${ICONS.palette}</button></div></nav>
@@ -1757,7 +1771,7 @@ function showLanding(errText, invited) {
         <ul class="upd-list">${c.list.map(x => `<li>${esc(x)}</li>`).join('')}</ul></article>`).join('')}</div>
       <a class="upd-more" href="/changelog">Смотреть все обновления →</a></section>
     <footer class="land-foot">ClanPulse · Сделано для кланов, которые играют вместе<br>
-      <a href="about.html">О проекте</a> · <a href="privacy.html">Конфиденциальность</a> · <a href="legal.html">Правовая информация</a> · <a href="terms.html">Условия</a> · <a href="changelog.html">Обновления</a> · <a href="https://discord.gg/YJPju8fydm" target="_blank" rel="noopener">Discord</a> · <a href="mailto:angrybambrbs@gmail.com?subject=ClanPulse%20%C2%B7%20%D0%BE%D0%B1%D1%80%D0%B0%D1%82%D0%BD%D0%B0%D1%8F%20%D1%81%D0%B2%D1%8F%D0%B7%D1%8C">Обратная связь</a><br>сборка v22.43</footer>
+      <a href="about.html">О проекте</a> · <a href="privacy.html">Конфиденциальность</a> · <a href="legal.html">Правовая информация</a> · <a href="terms.html">Условия</a> · <a href="changelog.html">Обновления</a> · <a href="https://discord.gg/YJPju8fydm" target="_blank" rel="noopener">Discord</a> · <a href="mailto:angrybambrbs@gmail.com?subject=ClanPulse%20%C2%B7%20%D0%BE%D0%B1%D1%80%D0%B0%D1%82%D0%BD%D0%B0%D1%8F%20%D1%81%D0%B2%D1%8F%D0%B7%D1%8C">Обратная связь</a><br>сборка v22.44</footer>
   </div>`;
   const lerrEl = app.querySelector('#lerr');
   if (lerrEl) lerrEl.style.display = (errText || invited) ? 'block' : 'none';
@@ -1822,6 +1836,7 @@ function showLanding(errText, invited) {
       await markRefUsed();
     }
   });
+  app.querySelectorAll('[data-land-switch]').forEach(b => b.onclick = () => openAccountSwitcher());
   const bk = app.querySelector('[data-land-back]');
   if (bk) bk.onclick = () => { openCabinet(); };
   const sc = app.querySelector('[data-land-scroll]');
@@ -7659,7 +7674,21 @@ const CALC_NEW = () => ({ id: 'b' + Date.now() + Math.floor(Math.random() * 1000
 const calcState = { builds: [CALC_NEW()], active: 0, reaction: '', showAll: false };
 const calcName = x => (x && x.name && (x.name.ru || x.name.en)) || '';
 const calcIcon = x => x && x.iconURL ? `<img referrerpolicy="no-referrer" src="${esc(x.iconURL)}" alt="">` : '';
+const calcQLabel = q => ({ ordinary: 'Обычный', unordinary: 'Необычный', special: 'Особый', rare: 'Редкий', exclusive: 'Исключительный', legend: 'Легендарный', unique: 'Уникальный' })[q] || q;
 const calcQColor = q => ({ ordinary: '#9ca3af', unordinary: '#34d399', special: '#60a5fa', rare: '#a78bfa', exclusive: '#f87171', legend: '#fbbf24', unique: '#fb7185' })[q] || '#9ca3af';
+const calcBoostGroup = x => {
+  const t = x && x.typeKey || '';
+  if (t.includes('short_time_medicine')) return 'Быстрые аптечки';
+  if (t.includes('long_time_medicine')) return 'Долговременные аптечки';
+  if (t.includes('healing')) return 'Лечение';
+  if (t.includes('rad_protection')) return 'Радиационная защита';
+  if (t.includes('temperature_protection')) return 'Термозащита';
+  if (t.includes('psi')) return 'Пси-защита';
+  if (t.includes('protection')) return 'Защита';
+  if (t.includes('accumulation')) return 'Накопление';
+  if (t.includes('mobility')) return 'Подвижность';
+  return 'Прочее';
+};
 const calcRankColor = c => ({ RANK_NEWBIE: '#9ca3af', RANK_STALKER: '#34d399', RANK_VETERAN: '#60a5fa', RANK_MASTER: '#a78bfa', RANK_LEGEND: '#fbbf24', DEFAULT: '#9ca3af' })[c] || '#a78bfa';
 const calcStatText = s => (s && s.formattedValue && (s.formattedValue.ru || s.formattedValue.en)) || (s && s.value) || '';
 function calcStatPreview(x, n) {
@@ -7759,17 +7788,23 @@ function calcToggleBoost(id) {
   const b = cb(), i = b.boosts.findIndex(x => x.id === id);
   if (i >= 0) b.boosts.splice(i, 1);
   else { const x = (CALC_DATA.boosts || []).find(y => y.id === id); if (x) b.boosts.push(x); }
-  calcPersist(); openCalcPicker('boost');
+  calcPersist(); renderCalc(); openCalcPicker('boost');
 }
 function calcPickerRows(kind, q, index) {
   const src = kind === 'container' ? CALC_DATA.containers : kind === 'artifact' ? CALC_DATA.artifacts : kind === 'armor' ? CALC_DATA.armors : CALC_DATA.boosts;
   const words = (q || '').toLowerCase().split(/\s+/).filter(Boolean);
-  return (src || []).filter(x => !words.length || words.every(w => calcName(x).toLowerCase().includes(w) || (x.id || '').toLowerCase().includes(w)))
-    .slice(0, 150).map(x => {
-      const extra = kind === 'container' ? `${x.slots || 0} слотов · ${x.protection || 0}% · эфф. ${x.efficiency || 0}%` : calcStatPreview(x, 2);
-      const chosen = kind === 'boost' && cb().boosts.some(y => y.id === x.id);
-      return `<button class="calc-slot" data-calc-id="${esc(x.id)}">${calcIcon(x)}<span style="flex:1;min-width:0"><b style="color:${esc(kind === 'artifact' ? calcQColor(x.qualityClass) : kind === 'container' || kind === 'armor' || kind === 'boost' ? calcRankColor(x.color) : 'inherit')}">${esc(calcName(x))}</b>${extra ? `<small>${esc(extra)}</small>` : ''}</span>${chosen ? '<span class="chip ok" style="margin:0">вкл.</span>' : ''}</button>`;
-    }).join('') || '<p class="mut">Ничего не найдено</p>';
+  const list = (src || []).filter(x => !words.length || words.every(w => calcName(x).toLowerCase().includes(w) || (x.id || '').toLowerCase().includes(w))).slice(0, 150);
+  const row = x => {
+    const extra = kind === 'container' ? `${x.slots || 0} слотов · ${x.protection || 0}% · эфф. ${x.efficiency || 0}%` : calcStatPreview(x, 2);
+    const chosen = kind === 'boost' && cb().boosts.some(y => y.id === x.id);
+    return `<button class="calc-slot" data-calc-id="${esc(x.id)}">${calcIcon(x)}<span style="flex:1;min-width:0"><b style="color:${esc(kind === 'artifact' ? calcQColor(x.qualityClass) : kind === 'container' || kind === 'armor' || kind === 'boost' ? calcRankColor(x.color) : 'inherit')}">${esc(calcName(x))}</b>${extra ? `<small>${esc(extra)}</small>` : ''}</span>${chosen ? '<span class="chip ok" style="margin:0">вкл.</span>' : ''}</button>`;
+  };
+  if (!list.length) return '<p class="mut">Ничего не найдено</p>';
+  if (kind !== 'boost') return list.map(row).join('');
+  const groups = new Map();
+  for (const x of list) { const g = calcBoostGroup(x); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(x); }
+  return [...groups.entries()].sort((a, b) => a[0].localeCompare(b[0], 'ru')).map(([g, arr]) =>
+    `<div class="calc-pick-group"><h4 class="calc-pick-title">${esc(g)} · ${arr.length}</h4>${arr.map(row).join('')}</div>`).join('');
 }
 function openCalcPicker(kind, index) {
   const titles = { container: 'Выбрать контейнер', artifact: 'Выбрать артефакт', armor: 'Выбрать броню', boost: 'Усиления' };
@@ -7904,7 +7939,7 @@ function calcAudit() {
   for (let i = 0; i < calcSlots(b); i++) {
     const a = b.artifacts[i];
     if (!a) continue;
-    artifacts += `<div style="margin-top:8px"><b style="color:${esc(calcQColor(a.qualityClass))};font-size:12px">${i + 1}. ${esc(calcName(a))} · ${a.quality}% · ${esc(a.qualityClass)} · +${a.level || 0}</b>
+    artifacts += `<div style="margin-top:8px"><b style="color:${esc(calcQColor(a.qualityClass))};font-size:12px">${i + 1}. ${esc(calcName(a))} · ${a.quality}% · ${esc(calcQLabel(a.qualityClass))} · +${a.level || 0}</b>
       ${section('Базовые статы', a.stats)}${section('Доп. статы', a.selectedAddStatKeys || [])}</div>`;
   }
   const ov = modal(`<div class="tac-dlg-box" style="text-align:left;max-width:720px">
@@ -7917,18 +7952,40 @@ function calcAudit() {
   </div>`);
   ov.querySelector('[data-close]').onclick = closeModal;
 }
+function calcInfectionPanel(stats) {
+  const E = window.CALC_ENGINE || {};
+  const limits = E.ACC_KEYS || [];
+  if (!limits.length) return '';
+  const labels = {
+    'stalker.artefact_properties.factor.psycho_accumulation': 'Пси',
+    'stalker.artefact_properties.factor.radiation_accumulation': 'Радиация',
+    'stalker.artefact_properties.factor.biological_accumulation': 'Био',
+    'stalker.artefact_properties.factor.thermal_accumulation': 'Термо',
+    'stalker.artefact_properties.factor.frost_accumulation': 'Холод',
+  };
+  const rows = limits.map(([key, limit]) => {
+    const st = stats.find(x => x.key === key);
+    const raw = st ? Number(st.value) || 0 : 0;
+    const v = Math.abs(raw);
+    const pct = Math.max(0, Math.min(100, v / Number(limit) * 100));
+    const hot = v > Number(limit);
+    return `<div class="calc-inf-row ${hot ? 'hot' : ''}"><span>${esc(labels[key] || key)}</span><span class="calc-inf-bar" title="Порог урона: ${limit}"><i style="width:${pct.toFixed(1)}%"></i></span><b>${raw > 0 ? '+' : ''}${esc(calcStatText(st) || String(raw))}</b></div>`;
+  }).join('');
+  return `<div class="calc-inf"><h4>Заражения · порог урона</h4>${rows}<div class="mut" style="font-size:10.5px;margin-top:6px">Полоса показывает, насколько показатель близок к порогу, после которого начинается урон.</div></div>`;
+}
 function renderCalc() {
   const body = document.getElementById('body');
   if (!body || tab !== 'calc' || !CALC_DATA) return;
   const b = cb(), slots = calcSlots(b);
   const E = window.CALC_ENGINE || {};
-  const stats = calcBuildStats(b).filter(s => calcState.showAll || s.isHighlighted || Math.abs(Number(s.value) || 0) > 0.001);
-  const warn = E.warnings ? E.warnings(calcBuildStats(b)) : [];
+  const allStats = calcBuildStats(b);
+  const stats = allStats.filter(s => calcState.showAll || s.isHighlighted || Math.abs(Number(s.value) || 0) > 0.001);
+  const warn = E.warnings ? E.warnings(allStats) : [];
   const warnLabels = { 'stalker.artefact_properties.factor.psycho_accumulation': 'пси-накопление', 'stalker.artefact_properties.factor.radiation_accumulation': 'радиация', 'stalker.artefact_properties.factor.biological_accumulation': 'био', 'stalker.artefact_properties.factor.thermal_accumulation': 'термо', 'stalker.artefact_properties.factor.frost_accumulation': 'холод' };
   const art = b.artifacts[0];
   const artPanel = art ? `<div class="calc-detail">
     <div class="top" style="margin-bottom:8px"><h3 style="margin:0;font-size:14px">${esc(calcName(art))}</h3><button class="ghost x" data-calc-art-clear title="Убрать">×</button></div>
-    <div class="row" style="gap:6px;flex-wrap:wrap">${(E.QUALITY_CLASSES || []).map(k => `<button class="ghost calc-qc qlt-${k} ${art.qualityClass === k ? 'on' : ''}" data-calc-qc="${k}" style="padding:4px 8px;font-size:11px;color:${esc(calcQColor(k))}">${k}</button>`).join('')}</div>
+    <div class="row" style="gap:6px;flex-wrap:wrap">${(E.QUALITY_CLASSES || []).map(k => `<button class="ghost calc-qc qlt-${k} ${art.qualityClass === k ? 'on' : ''}" data-calc-qc="${k}" style="padding:4px 8px;font-size:11px;color:${esc(calcQColor(k))}">${esc(calcQLabel(k))}</button>`).join('')}</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px">
       <label class="mut" style="font-size:12px">Качество ${art.quality}<input type="range" min="85" max="190" value="${art.quality}" data-calc-quality style="width:100%"></label>
       <label class="mut" style="font-size:12px">Уровень +${art.level || 0}<input type="range" min="0" max="15" value="${art.level || 0}" data-calc-artlevel style="width:100%"></label>
@@ -7936,7 +7993,7 @@ function renderCalc() {
     <button class="ghost" data-calc-addstats style="margin-top:8px;font-size:12px">Доп. характеристики: ${(art.selectedAddStatKeys || []).length}</button>
   </div>` : '';
   const arts = b.artifacts.slice(0, slots).map((a, i) => `<div style="display:flex;gap:6px;align-items:center">
-      <button class="calc-slot ${a ? 'qlt-line' : 'empty'}" ${a ? `style="color:${esc(calcQColor(a.qualityClass))}"` : ''} data-calc-open="artifact" data-index="${i}">${a ? calcIcon(a) : ''}<span style="flex:1;min-width:0"><b>${esc(a ? calcName(a) : 'Пустая ячейка')}</b>${a ? `<small>${a.quality}% · ${a.qualityClass} · +${a.level || 0} · ${esc(calcStatPreview(a, 2))}</small>` : ''}</span></button>
+      <button class="calc-slot ${a ? 'qlt-line' : 'empty'}" ${a ? `style="color:${esc(calcQColor(a.qualityClass))}"` : ''} data-calc-open="artifact" data-index="${i}">${a ? calcIcon(a) : ''}<span style="flex:1;min-width:0"><b>${esc(a ? calcName(a) : 'Пустая ячейка')}</b>${a ? `<small style="color:inherit;opacity:.85">${a.quality}% · ${esc(calcQLabel(a.qualityClass))} · +${a.level || 0} · ${esc(calcStatPreview(a, 2))}</small>` : ''}</span></button>
       ${a ? `<button class="ghost x" data-calc-art-clear="${i}" title="Убрать" aria-label="Убрать артефакт">×</button>` : ''}
     </div>`).join('');
   const tabs = calcState.builds.map((x, i) => `<div class="calc-tab ${i === calcState.active ? 'on' : ''}" data-calc-tab="${i}"><button data-calc-select="${i}" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.name || 'Сборка ' + (i + 1))}</button><button class="ghost x" data-calc-close="${i}" title="Закрыть" aria-label="Закрыть сборку">×</button></div>`).join('');
@@ -7963,7 +8020,7 @@ function renderCalc() {
         <div style="display:flex;flex-wrap:wrap;gap:6px">${b.boosts.length ? b.boosts.map(x => `<span class="chip" title="${esc(calcStatPreview(x, 5))}">${esc(calcName(x))}<button class="ghost x" data-calc-unboost="${esc(x.id)}" title="Убрать" aria-label="Убрать усиление">×</button></span>`).join('') : '<span class="mut" style="font-size:12px">Нет усилений</span>'}</div>
         <label class="row" style="margin-top:10px;font-size:12px;align-items:center;gap:8px"><input type="checkbox" data-calc-enabled ${b.enabled ? 'checked' : ''}> Учитывать усиления</label></div>
       </div>
-      <div class="card calc-result" style="margin:0"><div class="top" style="margin-bottom:10px"><h2 style="margin:0">Итоговые свойства</h2><span class="chip">${stats.length}</span></div>${statRows || '<p class="mut">Нет данных для расчёта</p>'}</div>
+      <div class="card calc-result" style="margin:0"><div class="top" style="margin-bottom:10px"><h2 style="margin:0">Итоговые свойства</h2><span class="chip">${stats.length}</span></div>${calcInfectionPanel(allStats)}${statRows || '<p class="mut">Нет данных для расчёта</p>'}</div>
     </div>
   </div>`;
   body.querySelectorAll('[data-calc-open]').forEach(x => x.onclick = e => { e.stopPropagation(); openCalcPicker(x.dataset.calcOpen, Number(x.dataset.index || 0)); });
