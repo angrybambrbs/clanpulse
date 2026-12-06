@@ -23,10 +23,19 @@ h1{margin:0;font:700 clamp(24px,4vw,36px) 'Russo One','Exo 2',sans-serif;letter-
 .release li::marker{color:var(--ok)}
 footer.chf{text-align:center;padding:30px 0 10px;color:var(--mut);font-size:12px;margin-top:20px;border-top:1px solid var(--bd)}
 </style>
-<script src="newyear.js?v=22.58"></script></head><body><div class="layout">
+<script src="newyear.js?v=22.59"></script></head><body><div class="layout">
 <a class="back" href="./">← На главную</a>
 <h1>Обновления</h1>
 <p class="lead">Сводка изменений и новых возможностей ClanPulse.</p>
+
+<div class="release"><div class="meta">v22.59 — 6 декабря 2026</div><h2>«Добавить бота на сервер Discord»</h2>
+<p class="what">Кнопка открывает официальный экран авторизации Discord, где можно выбрать сервер и добавить бота. Ссылка-приглашение собирается из конфигурации, токен бота в клиенте не хранится.</p>
+<ul>
+<li>`client_id` из `window.CP_BOT_APP_ID` / `CP_BOT_APP_ID` / `localStorage cp_bot_app_id`; уже задан `1569626161510617118`.</li>
+<li>`permissions` из `window.CP_BOT_PERMISSIONS` / `CP_BOT_PERMISSIONS` / `window.CP_BOT_INVITE_PERMISSIONS` / `localStorage cp_bot_permissions`, по умолчанию `248832`.</li>
+<li>Готовая `window.CP_BOT_INVITE_URL` / `CP_BOT_INVITE_URL` используется как есть, если задана.</li>
+<li>`scope=bot%20applications.commands`, новая вкладка `window.open(..., '_blank', 'noopener,noreferrer')`; `BOT_TOKEN` не в клиентском коде.</li>
+</ul></div>
 
 <div class="release"><div class="meta">v22.58 — 6 декабря 2026</div><h2>«Подключить бота» одним кликом</h2>
 <p class="what">Задан `window.CP_BOT_APP_ID = 1569626161510617118`. Кнопка сразу открывает готовое приглашение в Discord; окно ввода ID остаётся только как fallback, если ID не задан.</p>
@@ -555,5 +564,5 @@ footer.chf{text-align:center;padding:30px 0 10px;color:var(--mut);font-size:12px
 <p class="what">Блок о сообществе и ссылка на обновления.</p>
 <ul><li>Добавлен раздел «Сообщество».</li><li>Появилась ссылка на страницу обновлений.</li></ul></div>
 
-<footer class="chf">ClanPulse • v22.58</footer>
+<footer class="chf">ClanPulse • v22.59</footer>
 </div></body></html>
