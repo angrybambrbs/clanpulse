@@ -23,10 +23,18 @@ h1{margin:0;font:700 clamp(24px,4vw,36px) 'Russo One','Exo 2',sans-serif;letter-
 .release li::marker{color:var(--ok)}
 footer.chf{text-align:center;padding:30px 0 10px;color:var(--mut);font-size:12px;margin-top:20px;border-top:1px solid var(--bd)}
 </style>
-<script src="newyear.js?v=22.59"></script></head><body><div class="layout">
+<script src="newyear.js?v=22.60"></script></head><body><div class="layout">
 <a class="back" href="./">← На главную</a>
 <h1>Обновления</h1>
 <p class="lead">Сводка изменений и новых возможностей ClanPulse.</p>
+
+<div class="release"><div class="meta">v22.60 — 6 декабря 2026</div><h2>Праздничная кнопка и «Модерация»</h2>
+<p class="what">Поздравительная кнопка скрывается вне главной; «Модерация» возвращается в меню и быстрый доступ администратора.</p>
+<ul>
+<li><code>ny-badge</code> показывается только при <code>body:has(.land)</code>; в кабинете/приложении не мешает.</li>
+<li><b>Модерация</b> перенесена в группу «Управление» и добавлена в быстрый доступ для платформенных администраторов.</li>
+<li>Статус администратора проверяется RPC <code>is_platform_admin</code> с запасной проверкой таблицы <code>platform_admins</code>.</li>
+</ul></div>
 
 <div class="release"><div class="meta">v22.59 — 6 декабря 2026</div><h2>«Добавить бота на сервер Discord»</h2>
 <p class="what">Кнопка открывает официальный экран авторизации Discord, где можно выбрать сервер и добавить бота. Ссылка-приглашение собирается из конфигурации, токен бота в клиенте не хранится.</p>
@@ -564,5 +572,5 @@ footer.chf{text-align:center;padding:30px 0 10px;color:var(--mut);font-size:12px
 <p class="what">Блок о сообществе и ссылка на обновления.</p>
 <ul><li>Добавлен раздел «Сообщество».</li><li>Появилась ссылка на страницу обновлений.</li></ul></div>
 
-<footer class="chf">ClanPulse • v22.59</footer>
+<footer class="chf">ClanPulse • v22.60</footer>
 </div></body></html>
