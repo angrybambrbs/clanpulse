@@ -23,10 +23,18 @@ h1{margin:0;font:700 clamp(24px,4vw,36px) 'Russo One','Exo 2',sans-serif;letter-
 .release li::marker{color:var(--ok)}
 footer.chf{text-align:center;padding:30px 0 10px;color:var(--mut);font-size:12px;margin-top:20px;border-top:1px solid var(--bd)}
 </style>
-<script src="newyear.js?v=22.57"></script></head><body><div class="layout">
+<script src="newyear.js?v=22.58"></script></head><body><div class="layout">
 <a class="back" href="./">← На главную</a>
 <h1>Обновления</h1>
 <p class="lead">Сводка изменений и новых возможностей ClanPulse.</p>
+
+<div class="release"><div class="meta">v22.58 — 6 декабря 2026</div><h2>«Подключить бота» одним кликом</h2>
+<p class="what">Задан `window.CP_BOT_APP_ID = 1569626161510617118`. Кнопка сразу открывает готовое приглашение в Discord; окно ввода ID остаётся только как fallback, если ID не задан.</p>
+<ul>
+<li>`botInviteUrl` строит `https://discord.com/oauth2/authorize?client_id=1569626161510617118&amp;permissions=248832&amp;scope=bot%20applications.commands`.</li>
+<li>Пользователю достаточно нажать одну кнопку `data-bot-invite` → `openBotInvite()`, выбрать сервер и разрешить.</li>
+<li>`CP_BOT_INVITE_URL` / `CP_BOT_APP_ID`, `localStorage`, `window.CP_BOT_APP_ID` по-прежнему переопределяют; `BOT_TOKEN` не на сайте.</li>
+</ul></div>
 
 <div class="release"><div class="meta">v22.57 — 6 декабря 2026</div><h2>Кнопка «Подключить бота»</h2>
 <p class="what">На главной и в меню ClanPulse появилась кнопка подключения Discord-бота.</p>
@@ -547,5 +555,5 @@ footer.chf{text-align:center;padding:30px 0 10px;color:var(--mut);font-size:12px
 <p class="what">Блок о сообществе и ссылка на обновления.</p>
 <ul><li>Добавлен раздел «Сообщество».</li><li>Появилась ссылка на страницу обновлений.</li></ul></div>
 
-<footer class="chf">ClanPulse • v22.57</footer>
+<footer class="chf">ClanPulse • v22.58</footer>
 </div></body></html>
