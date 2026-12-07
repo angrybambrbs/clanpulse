@@ -127,13 +127,26 @@
         return s;
       });
     }
-    var stats = mergeStats(base.concat(arts));
+    // Как в калькуляторе STALZONE Wiki: базовая скорость 100% и общая стойкость.
+    var all = base.concat(arts);
+    var tear = all.find(function (s) { return s.key === 'stalker.artefact_properties.factor.tear_dmg_factor'; });
+    var stop = all.find(function (s) { return s.key === 'stalker.artefact_properties.factor.stopping_protection'; });
+    var tv = 100 + (tear ? Number(tear.value) || 0 : 0);
+    var sv = stop ? Number(stop.value) || 0 : 0;
+    var totalStop = tv <= 0 ? 0 : (1 - 100 / tv * (1 - sv / 100)) * 100;
+    var extra = [
+      { key: 'stalker.artefact_properties.factor.speed_modifier', name: { ru: 'Скорость передвижения', en: 'Movement speed' },
+        value: 100, formattedValue: { ru: '100%', en: '100%' }, isPositive: true, isNeutral: false },
+      { key: 'total_stopping_protection', name: { ru: 'Общая стойкость', en: 'Total stopping protection' },
+        value: totalStop, formattedValue: { ru: wO(totalStop) + '%', en: wO(totalStop) + '%' }, isPositive: true, isNeutral: false }
+    ];
+    var stats = mergeStats(all.concat(extra));
     var map = new Map(stats.map(function (s) { return [s.key, s.value || 0]; }));
     var regen = map.get('stalker.artefact_properties.factor.regeneration_bonus') || 0;
     var heal = (regen + 2.5) / 5 + (map.get('stalker.artefact_properties.factor.artefakt_heal') || 0) * (1 + (map.get('stalker.artefact_properties.factor.heal_efficiency') || 0) / 100);
     stats.push({ key: 'health_per_second', name: { ru: 'Лечение в секунду', en: 'Healing per second' }, value: heal,
       formattedValue: { ru: wO(heal) + '%', en: wO(heal) + '%' }, isPositive: true, isNeutral: false, isHighlighted: true });
-    var order = ['gear_score', 'health_per_second', 'stalker.artefact_properties.factor.bleeding_accumulation',
+    var order = ['gear_score', 'health_per_second', 'total_stopping_protection', 'stalker.artefact_properties.factor.bleeding_accumulation',
       'stalker.artefact_properties.factor.health_bonus', 'stalker.artefact_properties.factor.stamina_bonus',
       'stalker.artefact_properties.factor.speed_modifier', 'stalker.artefact_properties.factor.sprint_speed_modifier',
       'stalker.artefact_properties.factor.max_weight_bonus', 'stalker.artefact_properties.factor.regeneration_bonus',
