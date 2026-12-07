@@ -1845,6 +1845,7 @@ function showLanding(errText, invited) {
     [ICONS.clock, 'PDF/PNG-экспорт', 'Рассадки и рейтинг клана — скачай как картинку или PDF.']
   ];
   const items = [
+    { v: 'v22.73', date: '7 декабря', t: 'Данные из STALZONE Wiki', d: 'Справочник калькулятора собран заново по Wiki: контейнеры, рюкзаки, броня, артефакты и усиления.', list: ['Все ID, названия, цвета и статы — из страниц STALZONE Wiki.', 'Добавлены недостающие предметы: «Рюкзак», «Мобильный лагерь», «Регалий» и другие.', 'Старые сборки по ID автоматически открываются с новыми предметами.'] },
     { v: 'v22.72', date: '7 декабря', t: 'Личные настройки бота', d: 'В профиле: дайджест в Discord и тихие часы; настройки только ваши.', list: ['`dm_digest`/`quiet_hours` в `notif_prefs`.', 'Бот шлёт дайджест в DM и соблюдает тихие часы.', 'Сайт тоже не показывает тосты в тихие часы.'] },
     { v: 'v22.71', date: '6 декабря', t: 'Убранные не в списке', d: 'Таблица «Состав» показывает только активных; архив — по кнопке «Убранные».', list: ['После «Убрать» строка сразу исчезает.', 'Кнопка «Убранные» показывает архив и «Вернуть».'] },
     { v: 'v22.70', date: '6 декабря', t: 'Свою запись может убрать сам', d: 'Участник может удалить автоматически созданную запись со своим Discord-именем.', list: ['RPC разрешает удаление своей записи по user_id.', 'Кнопки «Убрать»/«Удалить» доступны владельцу записи.'] },
@@ -1950,7 +1951,7 @@ function showLanding(errText, invited) {
       <svg class="dc d3" data-reveal viewBox="0 0 200 60"><path d="M0 30h40l10-20 10 40 10-40 10 40 10-20h110" fill="none" stroke="currentColor"/></svg>
       <div class="dc d4"></div><div class="dc d5"></div>
     </div>
-    <nav class="land-nav"><div class="logo"><i>⚡</i><span>ClanPulse</span><b class="cp-build">v22.72</b></div>
+    <nav class="land-nav"><div class="logo"><i>⚡</i><span>ClanPulse</span><b class="cp-build">v22.73</b></div>
       <div class="land-links nav-links"><a data-reveal href="#land-features">Что внутри</a><a data-reveal href="#land-systems">Системы и показатели</a><a data-reveal href="#land-flow">Как это работает</a><a data-reveal href="#land-hooks">Хуки и психология</a><a data-reveal href="#land-updates">Обновления</a></div>
       <div class="lbtns">${back}<button class="ghost" data-sfx-toggle aria-label="Звуки кнопок">${sfxOn ? ICONS.sound : ICONS.mute}</button><button class="ghost" data-max-toggle aria-label="Режим: нормальный текст">[М]</button>
         <button class="ghost" data-theme-panel aria-label="Настроить цвета" title="Настроить цвета">${ICONS.palette}</button></div></nav>
@@ -2014,7 +2015,7 @@ function showLanding(errText, invited) {
         <ul class="upd-list">${c.list.map(x => `<li>${esc(x)}</li>`).join('')}</ul></article>`).join('')}</div>
       <a class="upd-more" href="/changelog">Смотреть все обновления →</a></section>
     <footer class="land-foot">ClanPulse · Сделано для кланов, которые играют вместе<br>
-      <a href="about.html">О проекте</a> · <a href="privacy.html">Конфиденциальность</a> · <a href="legal.html">Правовая информация</a> · <a href="terms.html">Условия</a> · <a href="changelog.html">Обновления</a> · <a href="https://discord.gg/YJPju8fydm" target="_blank" rel="noopener">Discord</a> · <a href="mailto:angrybambrbs@gmail.com?subject=ClanPulse%20%C2%B7%20%D0%BE%D0%B1%D1%80%D0%B0%D1%82%D0%BD%D0%B0%D1%8F%20%D1%81%D0%B2%D1%8F%D0%B7%D1%8C">Обратная связь</a><br>сборка v22.72</footer>
+      <a href="about.html">О проекте</a> · <a href="privacy.html">Конфиденциальность</a> · <a href="legal.html">Правовая информация</a> · <a href="terms.html">Условия</a> · <a href="changelog.html">Обновления</a> · <a href="https://discord.gg/YJPju8fydm" target="_blank" rel="noopener">Discord</a> · <a href="mailto:angrybambrbs@gmail.com?subject=ClanPulse%20%C2%B7%20%D0%BE%D0%B1%D1%80%D0%B0%D1%82%D0%BD%D0%B0%D1%8F%20%D1%81%D0%B2%D1%8F%D0%B7%D1%8C">Обратная связь</a><br>сборка v22.73</footer>
   </div>`;
   const lerrEl = app.querySelector('#lerr');
   if (lerrEl) lerrEl.style.display = (errText || invited) ? 'block' : 'none';
@@ -8084,6 +8085,14 @@ function calcStatPreview(x, n) {
   return arr.slice(0, n || 3).map(s => `${(s.name && (s.name.ru || s.name.en)) || s.key}: ${calcStatText(s)}`).join(' · ');
 }
 const cb = () => calcState.builds[calcState.active] || calcState.builds[0];
+// Старые сборки ссылаются на ID SC Tools. Новый справочник — из STALZONE Wiki.
+function calcFindById(list, id) {
+  if (!Array.isArray(list) || !id) return null;
+  let item = list.find(x => x.id === id);
+  if (item) return item;
+  const wikiId = CALC_DATA && CALC_DATA.aliases && CALC_DATA.aliases[id];
+  return wikiId ? list.find(x => x.id === wikiId) || null : null;
+}
 function calcSlots(b) { return b && b.container ? Math.max(6, (b.container.slots) || 0) : 0; }
 function calcNorm(b) {
   const slots = calcSlots(b);
@@ -8106,10 +8115,10 @@ function calcImportBuild(raw) {
   const b = CALC_NEW();
   if (!raw || typeof raw !== 'object') return b;
   b.id = raw.id || b.id; b.name = typeof raw.name === 'string' ? raw.name : '';
-  b.container = (CALC_DATA && CALC_DATA.containers || []).find(x => x.id === raw.container) || null;
+  b.container = calcFindById(CALC_DATA && CALC_DATA.containers || [], raw.container);
   const arts = Array.isArray(raw.artifacts) ? raw.artifacts : [];
   for (const a of arts) {
-    const src = CALC_DATA && (CALC_DATA.artifacts || []).find(x => x.id === (a && a.id || a));
+    const src = calcFindById(CALC_DATA && CALC_DATA.artifacts || [], a && a.id || a);
     if (!src) continue;
     const copy = Object.assign({}, src);
     copy.level = Number(a.level) || 0;
@@ -8120,10 +8129,10 @@ function calcImportBuild(raw) {
     if (idx >= 0) b.artifacts[idx] = copy;
   }
   if (raw.armor) {
-    const a = (CALC_DATA && CALC_DATA.armors || []).find(x => x.id === raw.armor.id);
+    const a = calcFindById(CALC_DATA && CALC_DATA.armors || [], raw.armor.id);
     if (a) { b.armor = a; b.armorLevel = Math.max(0, Math.min(15, Number(raw.armor.level) || 0)); }
   }
-  b.boosts = (Array.isArray(raw.boosts) ? raw.boosts : []).map(id => (CALC_DATA && CALC_DATA.boosts || []).find(x => x.id === id)).filter(Boolean);
+  b.boosts = (Array.isArray(raw.boosts) ? raw.boosts : []).map(id => calcFindById(CALC_DATA && CALC_DATA.boosts || [], id)).filter(Boolean);
   b.enabled = raw.enabled !== false;
   return calcNorm(b);
 }
