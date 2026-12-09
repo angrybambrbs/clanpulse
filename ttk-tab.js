@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var TTK_VERSION = '22.76';
+  var TTK_VERSION = '22.77';
   var TTK_STORAGE = 'cp_ttk_state_v2';
   var TTK_CDN = 'https://cdn3.stalzone.wiki/exbo_item_parser/';
   var TTK_ZONES = [['head', 'Голова'], ['body', 'Тело'], ['limbs', 'Конечности']];
@@ -87,6 +87,18 @@
   function plateById(id) { return (data().plates || []).find(function (p) { return p.id === id; }) || null; }
   function medicationById(id) { return (data().medicine || []).find(function (m) { return m.id === id; }) || null; }
   function moduleById(id) { return (data().modules || []).find(function (m) { return m.key === id; }) || null; }
+  var MODULE_SPECIAL_TEXT = {
+    thermos: 'Первые {shots} патронов в магазине получают бонус {bonus}% к урону',
+    finisher: 'Последние {shots} патронов в магазине получают бонус {bonus}% к урону',
+    sadist: 'Урон увеличивается на {bonus}% за каждый отсутствующий процент здоровья у цели',
+    sledgehammer: '{factor} повышается на {bonus} выстрелов'
+  };
+  function moduleSpecialText(moduleKey, stat, value) {
+    var tpl = MODULE_SPECIAL_TEXT[moduleKey];
+    var label = (stat.lines && (stat.lines.ru || stat.lines.en)) || stat.key || '';
+    if (!tpl) return label + ': ' + fmt(value, 2);
+    return tpl.replace('{shots}', '5').replace('{bonus}', fmt(value, 2)).replace('{factor}', label);
+  }
   function ammoFor(w0) { return Engine() ? Engine().suitableAmmo(w0, data().bullets || []) : []; }
   function recommendedAmmo(w0) { return Engine() ? Engine().recommendedAmmo(w0, data().bullets || []) : null; }
 
@@ -258,7 +270,7 @@
 
   function weaponObject(card) {
     var w0 = weaponBase(card.exboId); if (!w0) return null;
-    var cfg = moduleById(card.moduleId); var module = cfg ? { id: card.moduleId, config: cfg, quality: clamp(card.moduleQuality === undefined ? 100 : card.moduleQuality, 0, 190) } : null;
+    var cfg = moduleById(card.moduleId); var module = cfg ? { id: card.moduleId, config: cfg, quality: clamp(card.moduleQuality === undefined ? 100 : card.moduleQuality, 0, 200) } : null;
     var clipSize = clamp(card.clipSize === undefined ? w0.clipSize || 1 : card.clipSize, 0, 200);
     var exboId = w0.id;
     var out = Object.assign({}, w0, {
@@ -309,16 +321,34 @@
     var direct = w0 && (w0.stats || []).find(function (s) { return s.name && s.name.key === 'core.tooltip.stat_name.damage_type.direct'; });
     var rate = w0 && (w0.stats || []).find(function (s) { return s.name && s.name.key === 'weapon.tooltip.weapon.info.rate_of_fire'; });
     var noData = w0 && (!w0.damageVariants || !w0.damageVariants.startDamageVariants || !w0.damageVariants.startDamageVariants.length || !w0.damageVariants.endDamageVariants || !w0.damageVariants.endDamageVariants.length);
+    var moduleCfg = moduleById(card.moduleId);
+    var quality = clamp(card.moduleQuality === undefined ? 100 : card.moduleQuality, 0, 200);
+    var moduleStatsHTML = '';
+    if (moduleCfg) {
+      var statRows = (moduleCfg.stats || []).map(function (s) {
+        var min = num(s.value && s.value.min); var max = num(s.value && s.value.max);
+        var value = min + (max - min) * (quality / 190);
+        if (s.type === 'special') return '<div class="ttk-module-stat special"><span>' + E(moduleSpecialText(moduleCfg.key, s, value)) + '</span></div>';
+        var label = (s.lines && (s.lines.ru || s.lines.en)) || s.key;
+        var tone = s.type === 'positive' ? 'pos' : s.type === 'negative' ? 'neg' : '';
+        return '<div class="ttk-module-stat"><span>' + E(label) + '</span><b class="' + tone + '">' + (value > 0 ? '+' : '') + fmt(value, 2) + '%</b></div>';
+      }).join('');
+      if (statRows) moduleStatsHTML = '<div class="ttk-module-stats">' + statRows + '</div>';
+    }
+    var qualityHTML = moduleCfg ? '<div class="ttk-field ttk-quality"><span>Качество, %</span><div class="ttk-stepper">' +
+      '<button type="button" data-ttk-action="weapon-quality-down" data-id="' + id + '" aria-label="Уменьшить"' + (quality <= 0 ? ' disabled' : '') + '>−</button>' +
+      '<input type="number" min="0" max="200" step="1" value="' + quality + '" data-ttk-weapon-number="weapon-quality" data-id="' + id + '" aria-label="Качество модуля, %">' +
+      '<button type="button" data-ttk-action="weapon-quality-up" data-id="' + id + '" aria-label="Увеличить"' + (quality >= 200 ? ' disabled' : '') + '>+</button></div></div>' : '';
     return '<article class="ttk-item ttk-weapon' + (card.hidden ? ' is-hidden' : '') + '" data-ttk-card="' + id + '">' +
       '<header class="ttk-item-head">' + weaponIconHTML(card.exboId) + '<b title="' + E(weaponName(w0)) + '">' + E(weaponName(w0)) + '</b><div class="ttk-icon-actions">' +
       '<button type="button" class="ttk-icon-btn" title="Показать или скрыть" aria-label="Показать или скрыть" data-ttk-action="weapon-toggle" data-id="' + id + '">' + (card.hidden ? TTK_ICON.eyeOff : TTK_ICON.eye) + '</button>' +
       '<button type="button" class="ttk-icon-btn" title="Копировать" aria-label="Копировать" data-ttk-action="weapon-copy" data-id="' + id + '">' + TTK_ICON.copy + '</button>' +
       '<button type="button" class="ttk-icon-btn danger" title="Удалить" aria-label="Удалить" data-ttk-action="weapon-remove" data-id="' + id + '">' + TTK_ICON.trash + '</button>' +
       '</div></header>' +
-      renderStepper('weapon-level', id, card.level, 0, 15, 'Уровень') +
-      renderStepper('weapon-clip', id, card.clipSize, 0, 200, 'Магазин') +
+      '<div class="ttk-two">' + renderStepper('weapon-level', id, card.level, 0, 15, 'Уровень') + renderStepper('weapon-clip', id, card.clipSize, 0, 200, 'Магазин') + '</div>' +
       '<label class="ttk-field"><span>Аккумулятор / патрон</span><select data-ttk-field="bulletId" data-id="' + id + '" data-ttk-weapon-select="bulletId">' + ammoOptions + '</select></label>' +
-      '<label class="ttk-field"><span>Модуль</span><select data-ttk-field="moduleId" data-id="' + id + '" data-ttk-weapon-select="moduleId">' + moduleOptions + '</select></label>' +
+      '<div class="ttk-module-block' + (moduleCfg ? ' has-quality' : '') + '"><label class="ttk-field"><span>Модуль</span><select data-ttk-field="moduleId" data-id="' + id + '" data-ttk-weapon-select="moduleId">' + moduleOptions + '</select></label>' + qualityHTML + '</div>' +
+      moduleStatsHTML +
       fireMode + shotMode +
       '<p class="ttk-note">' + (w0 ? 'Макс. дистанция: ' + maxDistance + ' м · урон: ' + (direct ? num(direct.value) : '—') + ' · темп: ' + (rate ? num(rate.value) : '—') + ' выстр./мин' : 'Оружие больше недоступно в локальном справочнике.') + (noData ? '<br><b>Для этого оружия нет данных ТТК.</b>' : '') + '</p>' +
       '</article>';
@@ -341,8 +371,8 @@
       '<button type="button" class="ttk-icon-btn danger" title="Удалить" aria-label="Удалить" data-ttk-action="target-remove" data-id="' + id + '">' + TTK_ICON.trash + '</button>' +
       '</div></header><p class="ttk-note">' + E(kindLabel) + '</p>' +
       '<div class="ttk-target-stats"><div class="ttk-target-stat"><span>Приведённое здоровье</span><b>' + eh.toFixed(2) + '</b></div><div class="ttk-target-stat"><span>Пулевая защита</span><b>' + fmt(bullet) + '%</b></div></div>' +
-      '<label class="ttk-field"><span>Пластина</span><select data-ttk-field="plateId" data-id="' + id + '" data-ttk-target-select="plateId">' + plateOptions + '</select></label>' +
-      '<label class="ttk-field"><span>Медикамент</span><select data-ttk-field="medicationId" data-id="' + id + '" data-ttk-target-select="medicationId">' + medicationOptions + '</select></label>' +
+      '<div class="ttk-two"><label class="ttk-field"><span>Пластина</span><select data-ttk-field="plateId" data-id="' + id + '" data-ttk-target-select="plateId">' + plateOptions + '</select></label>' +
+      '<label class="ttk-field"><span>Медикамент</span><select data-ttk-field="medicationId" data-id="' + id + '" data-ttk-target-select="medicationId">' + medicationOptions + '</select></label></div>' +
       reactionsHTML +
       (t.kind === 'build' ? '<button type="button" class="ttk-link-btn" data-ttk-action="open-calc">Настроить сборку ↗</button>' : '') +
       '</article>';
@@ -495,7 +525,9 @@
     }
     var distanceSteps = distancesFor(groups, mode, subjectIndex); var distanceMax = distanceSteps.length ? distanceSteps[distanceSteps.length - 1] : 0;
     if (distanceSteps.length) { if (TTK.resultsDistance > distanceMax) TTK.resultsDistance = distanceMax; if (distanceSteps.indexOf(TTK.resultsDistance) < 0) { var nearest = distanceSteps[0]; for (var di = 0; di < distanceSteps.length; di++) if (distanceSteps[di] <= TTK.resultsDistance) nearest = distanceSteps[di]; TTK.resultsDistance = nearest; } }
-    var distanceControl = '<div class="ttk-distance"><span>Дистанция</span><input type="range" min="0" max="' + distanceMax + '" step="10" value="' + TTK.resultsDistance + '" data-ttk-distance-slider aria-label="Дистанция"><b data-ttk-distance-label>' + TTK.resultsDistance + ' м</b></div>';
+    TTK.resultsDistanceMax = distanceMax;
+    var distancePresets = [0, 50, 100, distanceMax].filter(function (v, i, arr) { return v >= 0 && v <= distanceMax && arr.indexOf(v) === i; }).sort(function (a, b) { return a - b; }).map(function (v) { return '<button type="button" class="' + (num(TTK.resultsDistance) === v ? 'on' : '') + '" data-ttk-action="results-distance-set" data-value="' + v + '">' + fmt(v, 0) + '</button>'; }).join('');
+    var distanceControl = '<div class="ttk-distance"><span>Дистанция</span><div class="ttk-distance-stepper"><button type="button" data-ttk-action="results-distance-step" data-value="-10" aria-label="Уменьшить дистанцию"' + (TTK.resultsDistance <= 0 ? ' disabled' : '') + '>−</button><input type="number" min="0" max="' + distanceMax + '" step="10" value="' + TTK.resultsDistance + '" data-ttk-distance-input aria-label="Дистанция, м"><button type="button" data-ttk-action="results-distance-step" data-value="10" aria-label="Увеличить дистанцию"' + (TTK.resultsDistance >= distanceMax ? ' disabled' : '') + '>+</button></div><span>м</span><div class="ttk-distance-presets">' + distancePresets + '</div></div>';
     var zoneTabs = !isSimulation ? '<div class="ttk-zone-tabs" role="tablist">' + TTK_ZONES.map(function (z) { return '<button type="button" role="tab" class="' + (TTK.resultsZone === z[0] ? 'on' : '') + '" data-ttk-action="results-zone" data-value="' + z[0] + '">' + E(z[1]) + '</button>'; }).join('') + '</div>' : '';
     var chartHTML = renderChart(groups, subjectIndex, mode, isSimulation ? 'simulation' : 'ideal');
     var tableHTML = '';
@@ -520,7 +552,7 @@
         var x = num(p.distance); var y; var low; var high;
         if (isSim) { y = p.median; low = p.p05; high = p.p95; } else { y = p.needsReload ? Infinity : p.time; }
         maxX = Math.max(maxX, x); if (!(typeof y === 'number' && Number.isFinite(y)) || p.needsReload) sawInfinite = true; else maxY = Math.max(maxY, Number(y)); if (typeof low === 'number' && Number.isFinite(low)) maxY = Math.max(maxY, low); if (typeof high === 'number' && Number.isFinite(high)) maxY = Math.max(maxY, high);
-        points.push({ x: x, y: y }); if (isSim) { lows.push({ x: x, y: low }); highs.push({ x: x, y: high }); }
+        points.push({ x: x, y: y, infinite: !(typeof y === 'number' && Number.isFinite(y)) || !!p.needsReload }); if (isSim) { lows.push({ x: x, y: low }); highs.push({ x: x, y: high }); }
       });
       series.push({ name: name, color: color, points: points, lows: lows, highs: highs });
     });
@@ -530,9 +562,56 @@
     var grid = ''; for (var g = 0; g <= 4; g++) { var gy = padT + plotH - g / 4 * plotH; var val = maxY * g / 4; grid += '<line x1="' + padL + '" y1="' + gy + '" x2="' + (W - padR) + '" y2="' + gy + '" class="ttk-grid"/><text x="' + (padL - 7) + '" y="' + (gy + 3) + '" text-anchor="end" class="ttk-axis-text">' + fmt(val, 2) + '</text>'; }
     var xLabels = ''; for (var x = 0; x <= 4; x++) { var xv = maxX * x / 4; xLabels += '<text x="' + sx(xv) + '" y="' + (H - 12) + '" text-anchor="middle" class="ttk-axis-text">' + fmt(xv, 0) + 'м.</text>'; }
     var body = series.map(function (s) { var confidence = isSim && s.lows.length ? '<path d="' + path(s.lows) + '" fill="none" stroke="' + s.color + '" stroke-opacity=".25" stroke-dasharray="3 4"/><path d="' + path(s.highs) + '" fill="none" stroke="' + s.color + '" stroke-opacity=".25" stroke-dasharray="3 4"/>' : ''; return confidence + '<path d="' + path(s.points) + '" fill="none" stroke="' + s.color + '" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'; }).join('');
+    var currentX = clamp(num(TTK.resultsDistance), 0, maxX || 0);
+    var markerX = sx(currentX);
+    var marker = '<line x1="' + markerX.toFixed(1) + '" y1="' + padT + '" x2="' + markerX.toFixed(1) + '" y2="' + (padT + plotH) + '" class="ttk-chart-current"/>' +
+      '<text x="' + clamp(markerX, padL + 12, W - padR - 12).toFixed(1) + '" y="' + (padT - 4) + '" text-anchor="middle" class="ttk-chart-current-label">' + fmt(currentX, 0) + ' м</text>';
+    series.forEach(function (s) {
+      var best = null; s.points.forEach(function (p) { if (best === null || Math.abs(p.x - currentX) < Math.abs(best.x - currentX)) best = p; });
+      if (best && typeof best.y === 'number' && Number.isFinite(best.y) && !best.infinite) marker += '<circle cx="' + sx(best.x).toFixed(1) + '" cy="' + sy(best.y).toFixed(1) + '" r="3.8" fill="' + s.color + '" stroke="#0b0d0e" stroke-width="1.5"/>';
+    });
+    window.TTK_CHART_MODEL = { series: series, maxX: maxX, W: W, H: H, padL: padL, padT: padT, plotW: plotW, plotH: plotH, isSim: isSim };
     var legend = series.map(function (s) { return '<span><i style="background:' + s.color + '"></i>' + E(s.name) + '</span>'; }).join('');
     var note = sawInfinite ? '<p class="ttk-note">После этой дистанции оружие перестало убивать цель. Бесконечные значения не показаны на линии.</p>' : '';
-    return '<div class="ttk-chart"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="График времени до убийства">' + grid + '<line x1="' + padL + '" y1="' + padT + '" x2="' + padL + '" y2="' + (padT + plotH) + '" class="ttk-grid"/><line x1="' + padL + '" y1="' + (padT + plotH) + '" x2="' + (W - padR) + '" y2="' + (padT + plotH) + '" class="ttk-grid"/>' + xLabels + body + '</svg><div class="ttk-chart-legend">' + legend + '</div></div>' + note;
+    return '<div class="ttk-chart" data-ttk-chart><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="График времени до убийства">' + grid + '<line x1="' + padL + '" y1="' + padT + '" x2="' + padL + '" y2="' + (padT + plotH) + '" class="ttk-grid"/><line x1="' + padL + '" y1="' + (padT + plotH) + '" x2="' + (W - padR) + '" y2="' + (padT + plotH) + '" class="ttk-grid"/>' + xLabels + body + marker + '</svg><div class="ttk-chart-tip" hidden></div><div class="ttk-chart-legend">' + legend + '</div></div>' + note;
+  }
+
+  function bindChartHover() {
+    var chart = document.querySelector('[data-ttk-chart]'); if (!chart) return;
+    var svg = chart.querySelector('svg'); var tip = chart.querySelector('.ttk-chart-tip'); var model = window.TTK_CHART_MODEL;
+    if (!svg || !tip || !model || !model.series || !model.series.length) return;
+    function finite(v) { return typeof v === 'number' && Number.isFinite(v); }
+    function hide() { tip.hidden = true; }
+    function nearestDistance(x) {
+      var best = null; model.series.forEach(function (s) { s.points.forEach(function (p) { if (best === null || Math.abs(p.x - x) < Math.abs(best - x)) best = p.x; }); });
+      return best;
+    }
+    function valueAt(list, x) { var found = (list || []).find(function (p) { return p.x === x; }); return found ? found.y : null; }
+    svg.addEventListener('mouseleave', hide);
+    svg.addEventListener('mousemove', function (ev) {
+      if (!model.maxX) { hide(); return; }
+      var rect = svg.getBoundingClientRect(); if (!rect.width) { hide(); return; }
+      var vx = (ev.clientX - rect.left) / rect.width * model.W;
+      var dataX = (vx - model.padL) / model.plotW * model.maxX;
+      if (dataX < -model.maxX * .03 || dataX > model.maxX * 1.03) { hide(); return; }
+      var x = nearestDistance(Math.max(0, Math.min(model.maxX, dataX))); if (x === null) { hide(); return; }
+      var rows = model.series.map(function (s) {
+        var p = s.points.find(function (q) { return q.x === x; }); if (!p) return '';
+        var value = p.infinite ? '∞' : fmt(p.y);
+        var range = '';
+        if (model.isSim) {
+          var lo = valueAt(s.lows, x); var hi = valueAt(s.highs, x);
+          range = '<em>P05–P95 ' + (finite(lo) ? fmt(lo) : '—') + '–' + (finite(hi) ? fmt(hi) : '—') + '</em>';
+        }
+        return '<div class="ttk-chart-tip-row"><i style="background:' + s.color + '"></i><span>' + E(s.name) + '</span><b>' + value + ' с</b>' + range + '</div>';
+      }).join('');
+      tip.innerHTML = '<div class="ttk-chart-tip-head">' + fmt(x, 0) + ' м</div>' + (rows || '<div class="ttk-chart-tip-row"><span>Нет данных</span></div>');
+      tip.hidden = false;
+      var chartRect = chart.getBoundingClientRect();
+      var px = (model.padL + (x / (model.maxX || 1)) * model.plotW) / model.W * rect.width;
+      tip.style.left = Math.min(Math.max(8, px + 12), Math.max(8, chartRect.width - 228)) + 'px';
+      tip.style.top = Math.max(8, ev.clientY - chartRect.top + 12) + 'px';
+    });
   }
 
   function renderConditionModal(conditionId, template) {
@@ -623,23 +702,26 @@
     return window.modal(html);
   }
 
-  function renderResultsSection() { var el = document.querySelector('[data-ttk-results]'); if (el) el.innerHTML = renderResults(); }
+  function renderResultsSection() { var el = document.querySelector('[data-ttk-results]'); if (el) { el.innerHTML = renderResults(); bindChartHover(); } }
   function renderTTK() {
     var body = document.getElementById('body'); if (!body || !window.TTK_DATA || !Engine()) return;
     if (!TTK.weapons.length) { var first = weaponBase('3gnl1') || (data().weapons || []).find(function (w) { return w.damageVariants && w.damageVariants.startDamageVariants && w.damageVariants.startDamageVariants.length; }) || (data().weapons || [])[0]; if (first) TTK.weapons.push(makeWeapon(first.id)); }
     if (!TTK.targets.length) TTK.targets.push(makeDummy());
-    TTK.weapons.forEach(function (w) { var base = weaponBase(w.exboId); if (base) { var list = ammoFor(base); if (w.bulletId && !list.some(function (b) { return b.id === w.bulletId; })) w.bulletId = ''; } w.level = clamp(w.level, 0, 15); w.clipSize = clamp(w.clipSize, 0, 200); w.moduleQuality = clamp(w.moduleQuality === undefined ? 100 : w.moduleQuality, 0, 190); if (w.moduleId && !moduleById(w.moduleId)) w.moduleId = ''; });
+    TTK.weapons.forEach(function (w) { var base = weaponBase(w.exboId); if (base) { var list = ammoFor(base); if (w.bulletId && !list.some(function (b) { return b.id === w.bulletId; })) w.bulletId = ''; } w.level = clamp(w.level, 0, 15); w.clipSize = clamp(w.clipSize, 0, 200); w.moduleQuality = clamp(w.moduleQuality === undefined ? 100 : w.moduleQuality, 0, 200); if (w.moduleId && !moduleById(w.moduleId)) w.moduleId = ''; });
     TTK.targets.forEach(function (t) { t.kind = t.kind || (t.isDummy ? 'dummy' : 'build'); if (t.plateId && !plateById(t.plateId)) t.plateId = ''; if (t.medicationId && !medicationById(t.medicationId)) t.medicationId = ''; if (!t.dummyStats) t.dummyStats = { bulletDmgFactor: 500, healthBonus: 0, healEfficiency: 0, regenerationBonus: 0 }; if (!Array.isArray(t.selectedReactionStats)) t.selectedReactionStats = []; });
     var activeCond = conditionsList(); if (TTK.conditions.length && !activeCond.some(function (c) { return c.id === TTK.resultsConditionId; })) TTK.resultsConditionId = activeCond[0] ? activeCond[0].id : ''; else if (!TTK.conditions.length) TTK.resultsConditionId = '';
     persist();
     var conditionsHTML = TTK.conditions.length ? TTK.conditions.map(renderCondition).join('') : '<p class="ttk-note ttk-conditions-empty">Если вы не укажите ни одного условия, все расчёты будут производиться в идеальной среде.</p>';
     body.innerHTML = '<div class="ttk-wrap ttk-full">' +
-      '<div class="ttk-hero"><div><span class="ttk-kicker">SC TOOLS · TTK</span><h2>Калькулятор ТТК</h2><p>Сравнивайте оружие и локальные сборки по всем дистанциям: идеальная среда или полные боевые симуляции STALZONE Wiki.</p></div><div class="ttk-actions"><button type="button" class="ghost" data-ttk-action="open-calc">Настроить сборку ↗</button><button type="button" class="ghost" data-ttk-action="settings-open">' + TTK_ICON.settings + ' Настройки</button></div></div>' +
-      '<section class="ttk-card ttk-section"><div class="ttk-section-head"><h3>' + TTK_ICON.weapon + ' Список оружия</h3><button type="button" class="ttk-primary" data-ttk-action="weapon-picker-open">' + TTK_ICON.plus + ' Добавить оружие</button></div><div class="ttk-items">' + TTK.weapons.map(renderWeapon).join('') + '</div></section>' +
-      '<section class="ttk-card ttk-section"><div class="ttk-section-head"><h3>' + TTK_ICON.target + ' Список целей</h3><div class="ttk-actions"><button type="button" class="ttk-primary" data-ttk-action="target-add-dummy">Добавить манекен</button><button type="button" class="ttk-primary" data-ttk-action="target-add-build-open">Добавить сборку</button></div></div><div class="ttk-items">' + TTK.targets.map(renderTarget).join('') + '</div></section>' +
-      '<section class="ttk-card ttk-section"><div class="ttk-section-head"><h3>' + TTK_ICON.condition + ' Условия боя</h3><button type="button" class="ttk-primary" data-ttk-action="condition-add-open">' + TTK_ICON.plus + ' Добавить условие</button></div><div class="ttk-items">' + conditionsHTML + '</div></section>' +
-      '<section class="ttk-card ttk-section" data-ttk-results>' + renderResults() + '</section></div>';
+      '<div class="ttk-hero ttk-hero-compact"><div><span class="ttk-kicker">SC TOOLS · TTK</span><h2>Калькулятор ТТК</h2><p>Идеальная среда и боевые симуляции STALZONE Wiki.</p></div><div class="ttk-actions"><button type="button" class="ghost" data-ttk-action="open-calc">Настроить сборку ↗</button><button type="button" class="ghost" data-ttk-action="settings-open">' + TTK_ICON.settings + ' Настройки</button></div></div>' +
+      '<div class="ttk-setup">' +
+      '<section class="ttk-card ttk-section ttk-setup-panel ttk-weapons-panel"><div class="ttk-section-head"><h3>' + TTK_ICON.weapon + ' Оружие</h3><button type="button" class="ttk-primary" data-ttk-action="weapon-picker-open">' + TTK_ICON.plus + ' Добавить</button></div><div class="ttk-items">' + TTK.weapons.map(renderWeapon).join('') + '</div></section>' +
+      '<section class="ttk-card ttk-section ttk-setup-panel ttk-targets-panel"><div class="ttk-section-head"><h3>' + TTK_ICON.target + ' Цели</h3><div class="ttk-actions"><button type="button" class="ttk-primary" data-ttk-action="target-add-dummy">Манекен</button><button type="button" class="ttk-primary" data-ttk-action="target-add-build-open">Сборка</button></div></div><div class="ttk-items">' + TTK.targets.map(renderTarget).join('') + '</div></section>' +
+      '<section class="ttk-card ttk-section ttk-setup-panel ttk-conditions-panel"><div class="ttk-section-head"><h3>' + TTK_ICON.condition + ' Условия</h3><button type="button" class="ttk-primary" data-ttk-action="condition-add-open">' + TTK_ICON.plus + ' Добавить</button></div><div class="ttk-items">' + conditionsHTML + '</div></section>' +
+      '</div>' +
+      '<section class="ttk-card ttk-section ttk-results-panel" data-ttk-results>' + renderResults() + '</section></div>';
     persist();
+    bindChartHover();
   }
 
   async function viewTTK() {
@@ -676,6 +758,7 @@
     if (action === 'weapon-remove') { TTK.weapons = TTK.weapons.filter(function (x) { return x.id !== id; }); persist(); renderTTK(); return; }
     if (action === 'weapon-level-down' || action === 'weapon-level-up') { var wl = findWeapon(id); if (wl) { wl.level = clamp(num(wl.level) + (action.endsWith('up') ? 1 : -1), 0, 15); persist(); renderTTK(); } return; }
     if (action === 'weapon-clip-down' || action === 'weapon-clip-up') { var wc = findWeapon(id); if (wc) { wc.clipSize = clamp(num(wc.clipSize) + (action.endsWith('up') ? 1 : -1), 0, 200); persist(); renderTTK(); } return; }
+    if (action === 'weapon-quality-down' || action === 'weapon-quality-up') { var wq = findWeapon(id); if (wq) { wq.moduleQuality = clamp(num(wq.moduleQuality === undefined ? 100 : wq.moduleQuality) + (action.endsWith('up') ? 5 : -5), 0, 200); persist(); renderTTK(); } return; }
     if (action === 'weapon-auto' || action === 'weapon-burst') { var wb = findWeapon(id); if (wb) { wb.isBurstMode = action === 'weapon-burst'; persist(); renderTTK(); } return; }
     if (action === 'weapon-regular' || action === 'weapon-charged') { var wd = findWeapon(id); if (wd) { wd.isChargedMode = action === 'weapon-charged'; persist(); renderTTK(); } return; }
     if (action === 'target-add-dummy') { TTK.targets.push(makeDummy()); persist(); renderTTK(); return; }
@@ -702,6 +785,8 @@
       setConditionInput('ttkConditionMiss', miss); setConditionInput('ttkConditionHead', head); setConditionInput('ttkConditionBody', body); setConditionInput('ttkConditionLimbs', limbs); updateConditionModal(); return;
     }
     if (action === 'results-help') { window.modal('<div class="tac-dlg-box ttk-dlg"><button type="button" class="ttk-close" data-ttk-action="modal-close">×</button><h2>Перцентили</h2><p><b>P05</b> — значение, ниже которого находится 5% симуляций.</p><p><b>P95</b> — значение, выше которого находится 5% симуляций.</p><p>Отрезок между ними охватывает ~90% измерений, исключая редкие случаи.</p><button type="button" class="ttk-primary" data-ttk-action="modal-close">Понятно</button></div>'); return; }
+    if (action === 'results-distance-step') { TTK.resultsDistance = clamp(num(TTK.resultsDistance) + num(id), 0, num(TTK.resultsDistanceMax)); persist(); renderResultsSection(); return; }
+    if (action === 'results-distance-set') { TTK.resultsDistance = clamp(num(id), 0, num(TTK.resultsDistanceMax)); persist(); renderResultsSection(); return; }
     if (action === 'results-mode') { TTK.resultsMode = id === 'perBuild' ? 'perBuild' : 'perWeapon'; TTK.resultsSubject = 0; TTK.resultsDistance = 0; persist(); renderResultsSection(); return; }
     if (action === 'results-subject') { TTK.resultsSubject = clamp(id, 0, 999); TTK.resultsDistance = 0; persist(); renderResultsSection(); return; }
     if (action === 'results-condition') { TTK.resultsConditionId = id; TTK.resultsDistance = 0; persist(); renderResultsSection(); return; }
@@ -718,10 +803,10 @@
     var el = e.target; if (!el || !el.matches) return;
     var id = el.getAttribute('data-id') || '';
     if (el.matches('[data-ttk-weapon-select]')) { var w = findWeapon(id); if (w) { var field = el.getAttribute('data-ttk-weapon-select'); w[field] = el.value; persist(); renderTTK(); } return; }
-    if (el.matches('[data-ttk-weapon-number]')) { var kind = el.getAttribute('data-ttk-weapon-number'); var wn = findWeapon(id); if (wn) { if (kind === 'weapon-level') wn.level = clamp(el.value, 0, 15); else if (kind === 'weapon-clip') wn.clipSize = clamp(el.value, 0, 200); persist(); renderTTK(); } return; }
+    if (el.matches('[data-ttk-weapon-number]')) { var kind = el.getAttribute('data-ttk-weapon-number'); var wn = findWeapon(id); if (wn) { if (kind === 'weapon-level') wn.level = clamp(el.value, 0, 15); else if (kind === 'weapon-clip') wn.clipSize = clamp(el.value, 0, 200); else if (kind === 'weapon-quality') wn.moduleQuality = clamp(el.value, 0, 200); persist(); renderTTK(); } return; }
     if (el.matches('[data-ttk-reactions]')) { var reactionTarget = findTarget(id); if (reactionTarget) { reactionTarget.selectedReactionStats = Array.from(el.selectedOptions).map(function (o) { return o.value; }); persist(); renderTTK(); } return; }
     if (el.matches('[data-ttk-target-select]')) { var t = findTarget(id); if (t) { var tfield = el.getAttribute('data-ttk-target-select'); t[tfield] = el.value; persist(); renderTTK(); } return; }
-    if (el.matches('[data-ttk-distance-slider]')) { TTK.resultsDistance = clamp(el.value, 0, Number(el.max) || 0); persist(); renderResultsSection(); return; }
+    if (el.matches('[data-ttk-distance-input]')) { TTK.resultsDistance = clamp(el.value, 0, Number(el.max) || 0); persist(); renderResultsSection(); return; }
     if (el.matches('#ttkPickerQuery')) { TTK.pickerQuery = el.value; if (TTK.pickerMode === 'build') renderBuildPicker(); else renderWeaponPicker(); return; }
     if (el.matches('#ttkPickerCategory')) { TTK.pickerCategory = el.value; renderWeaponPicker(); return; }
   });
@@ -731,7 +816,6 @@
     if (el.matches && el.matches('#ttkConditionBleeding')) { updateConditionModal(); return; }
     if (el.matches && el.matches('#ttkConditionName')) { return; }
     if (el.matches && el.matches('#ttkPickerQuery')) { var cursor = el.selectionStart; TTK.pickerQuery = el.value; if (TTK.pickerMode === 'build') renderBuildPicker(); else renderWeaponPicker(); var nextQuery = document.getElementById('ttkPickerQuery'); if (nextQuery) { nextQuery.focus(); try { nextQuery.setSelectionRange(cursor, cursor); } catch (e) {} } return; }
-    if (el.matches && el.matches('[data-ttk-distance-slider]')) { TTK.resultsDistance = clamp(el.value, 0, Number(el.max) || 0); var label = document.querySelector('[data-ttk-distance-label]'); if (label) label.textContent = TTK.resultsDistance + ' м'; /* table update happens on change; render now */ renderResultsSection(); persist(); }
   });
   document.addEventListener('change', function (e) { if (e.target && e.target.id === 'ttkConditionBleeding') updateConditionModal(); });
 
