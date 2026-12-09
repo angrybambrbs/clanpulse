@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var TTK_VERSION = '22.82';
+  var TTK_VERSION = '22.83';
   var TTK_STORAGE = 'cp_ttk_state_v2';
   var TTK_CDN = 'https://cdn3.stalzone.wiki/exbo_item_parser/';
   var TTK_ZONES = [['head', 'Голова'], ['body', 'Тело'], ['limbs', 'Конечности']];
@@ -589,7 +589,7 @@
     var hoverSVG = '<g class="ttk-chart-hover" style="display:none"><line class="ttk-chart-hover-line" y1="' + padT + '" y2="' + (padT + plotH) + '"/><g class="ttk-chart-hover-dots"></g></g>';
     var legend = series.map(function (s) { return '<span><i style="background:' + s.color + '"></i>' + E(s.name) + '</span>'; }).join('');
     var note = sawInfinite ? '<p class="ttk-note">После этой дистанции оружие перестало убивать цель. Бесконечные значения не показаны на линии.</p>' : '';
-    var hint = '<div class="ttk-chart-hint">Наведите на график: значения на каждом метре. Между точками 10 м — интерполяция по линии.</div>';
+    var hint = '<div class="ttk-chart-hint">Наведите на график: значения на каждом метре. Между точками 10 м значения интерполируются; ≈ — позиция между расчётными точками.</div>';
     return '<div class="ttk-chart" data-ttk-chart><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="График времени до убийства">' + grid + '<line x1="' + padL + '" y1="' + padT + '" x2="' + padL + '" y2="' + (padT + plotH) + '" class="ttk-grid"/><line x1="' + padL + '" y1="' + (padT + plotH) + '" x2="' + (W - padR) + '" y2="' + (padT + plotH) + '" class="ttk-grid"/>' + xLabels + body + marker + hoverSVG + '</svg><div class="ttk-chart-tip" hidden></div><div class="ttk-chart-legend">' + legend + '</div>' + hint + '</div>' + note;
   }
 
