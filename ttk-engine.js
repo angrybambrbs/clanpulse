@@ -82,8 +82,19 @@
     }
     return 0;
   }
-  // В данных Wiki у оружия нет модулей; значения модулей для ТТК = 0.
-  function moduleValue() { return 0; }
+  // Модуль уже развернут в weapon.module; масштабирование качества 0..190.
+  function moduleValue(weapon, key) {
+    if (!weapon || !weapon.module || !weapon.module.config || !weapon.module.config.stats) return 0;
+    var stats = weapon.module.config.stats;
+    var value = null;
+    for (var i = 0; i < stats.length; i++) {
+      if (stats[i] && stats[i].key === key) { value = stats[i].value; break; }
+    }
+    if (!value || typeof value.min !== 'number' || typeof value.max !== 'number') return 0;
+    var quality = Number(weapon.module.quality);
+    if (!Number.isFinite(quality)) quality = 0;
+    return value.min + (value.max - value.min) * (quality / 190);
+  }
 
   function damageOnDistance(distance, weapon) {
     var variants = weapon && weapon.damageVariants;
@@ -100,7 +111,14 @@
     var maxDistance = (variants.maxDistanceVariants || [])[0] || 0;
     var decreaseStart = (variants.damageDecreaseStartVariants || [])[0] || 0;
     var decreaseEnd = (variants.damageDecreaseEndVariants || [])[0] || 0;
-    // Модификаторы модулей (damage/damage_distant) в текущих данных отсутствуют.
+    // Модули «Урон» (damage) и «Урон вдали» (damage_distant), качество /190.
+    var moduleDamage = moduleValue(weapon, 'damage');
+    var moduleDistant = moduleValue(weapon, 'damage_distant');
+    if (moduleDamage !== 0) {
+      startDamage *= 1 + moduleDamage / 100;
+      if (moduleDistant === 0) endDamage *= 1 + moduleDamage / 100;
+    }
+    if (moduleDistant !== 0) endDamage *= 1 + moduleDistant / 100;
     if (distance > maxDistance) return 0;
     if (distance <= decreaseStart) return startDamage;
     if (distance >= decreaseEnd) return endDamage;
@@ -170,7 +188,7 @@
       combustion: combustion,
       damageModifier: weapon.damageModifiers ? num(weapon.damageModifiers[hitZone]) : 1,
       damageOnDistance: damageOnDistance(distance, weapon),
-      ignorePlates: IGNORE_PLATE_WEAPONS.indexOf(weapon.id) >= 0 || platePenetrating >= 100,
+      ignorePlates: IGNORE_PLATE_WEAPONS.indexOf(weapon && (weapon.exbo_id || weapon.id)) >= 0 || platePenetrating >= 100,
       clipSize: weapon.clipSize,
       healDuration: healDuration,
       damageDistant: moduleValue(weapon, 'damage_distant'),
@@ -347,6 +365,91 @@
     return { distance: distance, shots: state.shots, time: Number(state.intervalsPassed.toFixed(2)), needsReload: false };
   }
 
+  function generateHitPattern(distributedHitChances, clipSize) {
+    var chances = distributedHitChances || {};
+    var head = num(chances.head);
+    var body = num(chances.body);
+    var limbs = num(chances.limbs);
+    var total = head + body + limbs;
+    if (total > 1.01) {
+      head /= total;
+      body /= total;
+      limbs = 1 - head - body;
+    }
+    var shots = Math.max(0, Math.floor(num(clipSize)));
+    var headCount = Math.round(shots * head);
+    var bodyCount = Math.round(shots * body);
+    var limbsCount = shots - headCount - bodyCount;
+    if (headCount < 0 || bodyCount < 0 || limbsCount < 0) throw new Error('Invalid hit pattern counts');
+    var out = [];
+    var i;
+    for (i = 0; i < headCount; i++) out.push('head');
+    for (i = 0; i < bodyCount; i++) out.push('body');
+    for (i = 0; i < limbsCount; i++) out.push('limbs');
+    return out.sort(function () { return Math.random() - 0.5; });
+  }
+
+  function getFixedMisses(clipSize, missChance) {
+    var size = Math.max(0, Math.floor(num(clipSize)));
+    var missCount = Math.round(size * num(missChance) / 100);
+    var out = [];
+    for (var i = 0; i < size; i++) out.push(true);
+    for (var j = 0; j < missCount; j++) out[j] = false;
+    return out.sort(function () { return Math.random() - 0.5; });
+  }
+
+  function getHitPatternWithOffset(hitPattern, offset) {
+    var pattern = hitPattern || [];
+    var index = num(offset);
+    return function () {
+      var value = pattern.length ? pattern[index % pattern.length] : 'body';
+      index++;
+      return value || 'body';
+    };
+  }
+
+  function quantile(values, p) {
+    var finite = [];
+    for (var i = 0; i < values.length; i++) if (Number.isFinite(values[i])) finite.push(values[i]);
+    if (!finite.length) return null;
+    finite.sort(function (a, b) { return a - b; });
+    var at = p / 100 * (finite.length - 1);
+    var low = Math.floor(at);
+    var high = Math.ceil(at);
+    if (low === high) return finite[low];
+    return finite[low] + (at - low) * (finite[high] - finite[low]);
+  }
+
+  function aggregateSimulationsPerDistance(simulations) {
+    var runs = simulations || [];
+    if (!runs.length) return [];
+    var first = runs[0] || [];
+    var distances = [];
+    for (var d = 0; d < first.length; d++) distances.push(first[d] ? first[d].distance : d * 10);
+    var totalRuns = runs.length;
+    return distances.map(function (distance, index) {
+      var times = runs.map(function (run) {
+        var point = run && run[index];
+        return point && typeof point.time === 'number' ? point.time : Infinity;
+      });
+      var finite = [];
+      var infinite = 0;
+      for (var i = 0; i < times.length; i++) {
+        if (Number.isFinite(times[i])) finite.push(times[i]); else infinite++;
+      }
+      var meanFinite = finite.length ? finite.reduce(function (a, b) { return a + b; }, 0) / finite.length : null;
+      return {
+        distance: distance,
+        median: quantile(times, 50),
+        p05: quantile(times, 5),
+        p95: quantile(times, 95),
+        meanFinite: meanFinite,
+        meanAll: infinite ? Infinity : times.reduce(function (a, b) { return a + b; }, 0) / totalRuns,
+        infiniteProportion: totalRuns ? infinite / totalRuns : 0
+      };
+    });
+  }
+
   function calcTTK(weapon, target, hitZone, maxDistance) {
     var max = maxDistance !== undefined ? maxDistance : (weapon && weapon.maxDistance || 0);
     var count = Math.floor(max / 10) + 1;
@@ -355,9 +458,117 @@
     return out;
   }
 
+  function calcTTKForDistanceWithSimulation(weapon, target, distance, fixedMisses, hitPatternWithOffset, condition) {
+    var props = buildProps(weapon, target, 'head', distance);
+    var bulletCoefficient = bulletDamageCoefficient(props.bulletProtection, props.piercing, props.weaponPiercing, props.additionalHp);
+    var shotInterval = props.rateOfFirePerSecond > 0 ? 1 / props.rateOfFirePerSecond : 0;
+    var burstInterval = props.burstRateOfFire > 0 ? 1 / (props.burstRateOfFire / 60) : shotInterval;
+    var combustionPenalty = props.combustion > 0 ? BURNING_PENALTIES.efficiency / 100 : 0;
+    var burningRegenPenalty = props.combustion > 0 ? BURNING_PENALTIES.regeneration : 0;
+    var state = {
+      hp: props.maxHp, shots: 0, intervalsPassed: 0, plateDurability: props.plateDurability,
+      plateProtection: 1 - (props.plateProtection || 0) / 100, plateUsed: false,
+      timeSinceLastHealStart: 0, healTimeAccumulator: 0, wasDamaged: false, polyhedronCooldown: 0,
+      polyhedronTriggeredThisShot: false, polyhedronBlockedDamageThisShot: 0,
+      bleedingAccumulator: 0, bleedingFixedProgress: 0
+    };
+    var misses = fixedMisses || [];
+    var nextHitZone = hitPatternWithOffset || getHitPatternWithOffset([], 0);
+    var combatLog = [];
+    var burstCounter = 0;
+
+    function intervalFor(shotInBurst) {
+      if (props.burstSize > 1) return shotInBurst >= props.burstSize ? burstInterval + props.burstDelay : burstInterval;
+      return shotInterval;
+    }
+    function advance(interval, bleedingLevel) {
+      applyHealing(state, props, interval, bleedingLevel, combustionPenalty, burningRegenPenalty);
+      state.intervalsPassed += interval;
+      state.healTimeAccumulator += interval;
+      state.polyhedronCooldown = Math.max(0, state.polyhedronCooldown - interval);
+      if (state.healTimeAccumulator >= 1) {
+        var seconds = Math.floor(state.healTimeAccumulator);
+        state.timeSinceLastHealStart += seconds;
+        state.healTimeAccumulator -= seconds;
+      }
+    }
+    function reloadWithLog() { var r = reloadResult(distance); r.combatLog = combatLog; return r; }
+    function platePct() { return props.plateDurability > 0 ? state.plateDurability / props.plateDurability * 100 : 0; }
+
+    while (state.hp > 0 && state.shots < props.clipSize) {
+      var shotNumber = state.shots + 1;
+      var timestamp = Number(state.intervalsPassed.toFixed(3));
+      var hpBefore = state.hp;
+      var plateBefore = platePct();
+      var shotInBurst = burstCounter + 1;
+      var interval = intervalFor(shotInBurst);
+      var nextBurstCounter = props.burstSize > 1 && shotInBurst >= props.burstSize ? 0 : shotInBurst;
+
+      if (misses[state.shots] === false) {
+        advance(interval, 0);
+        state.shots++;
+        combatLog.push({ shotNumber: shotNumber, timestamp: timestamp, type: 'miss', hitZone: null,
+          rawDamage: 0, dealtDamage: 0, targetHpBefore: hpBefore, targetHpAfter: state.hp, plateDurabilityPct: plateBefore });
+        burstCounter = nextBurstCounter;
+        if (finished(state, props)) return reloadWithLog();
+        continue;
+      }
+
+      var hitZone = nextHitZone() || 'body';
+      var rawZoneModifier = weapon.damageModifiers ? num(weapon.damageModifiers[hitZone]) : 1;
+      var zoneMultiplier = zoneModifier(rawZoneModifier, hitZone, props);
+      var distanceDamage = props.damageOnDistance;
+      var tear = secondaryDamage(props.tearResistance, props.tearDamage, distanceDamage, zoneMultiplier);
+      var burn = secondaryDamage(props.burnResistance, props.burnDamage, distanceDamage, zoneMultiplier);
+      var electro = secondaryDamage(props.electroResistance, props.electroDamage, distanceDamage, zoneMultiplier);
+      var chemical = secondaryDamage(props.chemicalResistance, props.chemicalDamage, distanceDamage, zoneMultiplier);
+      var frost = secondaryDamage(props.frostResistance, props.frostDamage, distanceDamage, zoneMultiplier);
+      var explosion = secondaryDamage(props.explosionResistance, props.explosionDamage, distanceDamage, zoneMultiplier);
+      var rawDamage = distanceDamage * bulletCoefficient * zoneMultiplier + tear + burn + electro + chemical + frost + explosion;
+      var leftInClip = props.clipSize - state.shots;
+      if (props.last5DamageBonus > 0 && leftInClip <= 5) rawDamage *= 1 + props.last5DamageBonus / 100;
+      if (props.first5DamageBonus > 0 && state.shots < 5) rawDamage *= 1 + props.first5DamageBonus / 100;
+      if (props.perMissingHp > 0) {
+        var missing = Math.max(0, (props.maxHp - state.hp) / props.maxHp * 100);
+        rawDamage *= 1 + props.perMissingHp * missing / 100;
+      }
+
+      state.polyhedronTriggeredThisShot = false;
+      state.polyhedronBlockedDamageThisShot = 0;
+      var dealtDamage = applyPlate(state, props, rawDamage, hitZone);
+      state.hp -= dealtDamage;
+      state.wasDamaged = true;
+      state.shots++;
+      burstCounter = nextBurstCounter;
+      var bleedingLevel = calcBleedingLevel(state, props, dealtDamage, (condition && condition.bleedingMode) || 'off');
+      var regenHps = (props.periodHeal + props.baseRegen / 5) / 100 * props.maxHp;
+      combatLog.push({
+        shotNumber: shotNumber, timestamp: timestamp, type: 'hit', hitZone: hitZone,
+        rawDamage: rawDamage, dealtDamage: dealtDamage, targetHpBefore: hpBefore, targetHpAfter: Math.max(0, state.hp),
+        plateDurabilityPct: plateBefore, bleedingDps: bleedingLevel, regenHps: regenHps,
+        polyhedronTriggered: state.polyhedronTriggeredThisShot, polyhedronBlockedDamage: state.polyhedronBlockedDamageThisShot
+      });
+      if (state.hp <= 0) break;
+      advance(interval, bleedingLevel);
+      if (finished(state, props)) return reloadWithLog();
+    }
+
+    if (state.shots >= props.clipSize) return reloadWithLog();
+    return { distance: distance, shots: state.shots, time: Number(state.intervalsPassed.toFixed(2)), needsReload: false, combatLog: combatLog };
+  }
+
+  function calcTTKWithSimulation(weapon, target, maxDistance, fixedMisses, hitPattern, offset, condition) {
+    var max = maxDistance !== undefined ? maxDistance : (weapon && weapon.maxDistance || 0);
+    var count = Math.floor(max / 10) + 1;
+    var out = [];
+    for (var i = 0; i < count; i++) out.push(calcTTKForDistanceWithSimulation(weapon, target, i * 10, fixedMisses, getHitPatternWithOffset(hitPattern, offset), condition));
+    return out;
+  }
+
   function suitableAmmo(weapon, bullets) {
     var list = bullets || [];
-    var ids = SPECIAL_AMMO[weapon && weapon.id];
+    var itemId = String(weapon && (weapon.exbo_id || weapon.id) || '');
+    var ids = SPECIAL_AMMO[itemId];
     if (ids) return list.filter(function (b) { return ids.indexOf(b.id) >= 0; });
     var prefix = String(weapon && weapon.ammoType && weapon.ammoType.en || '').toLowerCase();
     return list.filter(function (b) { return String(b.name && b.name.en || '').toLowerCase().indexOf(prefix) === 0; });
@@ -365,7 +576,7 @@
   // Точный перенос findSuitableBullet из Wiki: какой патрон выбирается по умолчанию.
   function recommendedAmmo(weapon, bullets) {
     var list = bullets || [];
-    var id = String(weapon && weapon.id || '');
+    var id = String(weapon && (weapon.exbo_id || weapon.id) || '');
     function byId(bid) { return list.find(function (b) { return b.id === bid; }) || null; }
     if (id === '4qnyn' || id === '4q17r') return byId('kr25j');
     if (id === 'knmdv') return byId('0o01');
@@ -383,12 +594,19 @@
   window.TTK_ENGINE = {
     calcTTK: calcTTK,
     calcTTKForDistance: calcTTKForDistance,
+    calcTTKWithSimulation: calcTTKWithSimulation,
+    calcTTKForDistanceWithSimulation: calcTTKForDistanceWithSimulation,
+    generateHitPattern: generateHitPattern,
+    getFixedMisses: getFixedMisses,
+    getHitPatternWithOffset: getHitPatternWithOffset,
+    aggregateSimulationsPerDistance: aggregateSimulationsPerDistance,
     calcWeaponDamageNumber: calcWeaponDamageNumber,
     damageOnDistance: damageOnDistance,
     suitableAmmo: suitableAmmo,
     recommendedAmmo: recommendedAmmo,
     hasChargeMode: hasChargeMode,
     isDirectDamageStat: isDirectDamageStat,
+    moduleValue: moduleValue,
     LEVEL_BONUS: LEVEL_BONUS,
     BLEEDING_PENALTIES: BLEEDING_PENALTIES,
     BURNING_PENALTIES: BURNING_PENALTIES
