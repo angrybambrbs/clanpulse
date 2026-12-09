@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var TTK_VERSION = '22.78';
+  var TTK_VERSION = '22.79';
   var TTK_STORAGE = 'cp_ttk_state_v2';
   var TTK_CDN = 'https://cdn3.stalzone.wiki/exbo_item_parser/';
   var TTK_ZONES = [['head', 'Голова'], ['body', 'Тело'], ['limbs', 'Конечности']];
@@ -552,9 +552,10 @@
         var x = num(p.distance); var y; var low; var high;
         if (isSim) { y = p.median; low = p.p05; high = p.p95; } else { y = p.needsReload ? Infinity : p.time; }
         maxX = Math.max(maxX, x); if (!(typeof y === 'number' && Number.isFinite(y)) || p.needsReload) sawInfinite = true; else maxY = Math.max(maxY, Number(y)); if (typeof low === 'number' && Number.isFinite(low)) maxY = Math.max(maxY, low); if (typeof high === 'number' && Number.isFinite(high)) maxY = Math.max(maxY, high);
-        points.push({ x: x, y: y, infinite: !(typeof y === 'number' && Number.isFinite(y)) || !!p.needsReload }); if (isSim) { lows.push({ x: x, y: low }); highs.push({ x: x, y: high }); }
+        points.push({ x: x, y: y, infinite: !(typeof y === 'number' && Number.isFinite(y)) || !!p.needsReload, meta: p }); if (isSim) { lows.push({ x: x, y: low }); highs.push({ x: x, y: high }); }
       });
-      series.push({ name: name, color: color, points: points, lows: lows, highs: highs });
+      var zones = isSim ? null : TTK_ZONES.reduce(function (acc, z) { acc[z[0]] = row[z[0]] || []; return acc; }, {});
+      series.push({ name: name, color: color, points: points, lows: lows, highs: highs, zones: zones });
     });
     maxY = maxY > 0 ? maxY * 1.08 : 1; var W = 900, H = 300, padL = 48, padR = 18, padT = 16, padB = 36; var plotW = W - padL - padR; var plotH = H - padT - padB;
     function sx(x) { return padL + (maxX ? x / maxX * plotW : 0); } function sy(y) { return padT + plotH - (Math.min(Number(y) || 0, maxY) / maxY * plotH); }
@@ -580,23 +581,31 @@
       var best = null; s.points.forEach(function (p) { if (best === null || Math.abs(p.x - currentX) < Math.abs(best.x - currentX)) best = p; });
       if (best && typeof best.y === 'number' && Number.isFinite(best.y) && !best.infinite) marker += '<circle cx="' + sx(best.x).toFixed(1) + '" cy="' + sy(best.y).toFixed(1) + '" r="3.8" fill="' + s.color + '" stroke="#0b0d0e" stroke-width="1.5"/>';
     });
-    window.TTK_CHART_MODEL = { series: series, maxX: maxX, W: W, H: H, padL: padL, padT: padT, plotW: plotW, plotH: plotH, isSim: isSim };
+    window.TTK_CHART_MODEL = { series: series, maxX: maxX, maxY: maxY, W: W, H: H, padL: padL, padT: padT, plotW: plotW, plotH: plotH, isSim: isSim };
+    var hoverSVG = '<g class="ttk-chart-hover" style="display:none"><line class="ttk-chart-hover-line" y1="' + padT + '" y2="' + (padT + plotH) + '"/><g class="ttk-chart-hover-dots"></g></g>';
     var legend = series.map(function (s) { return '<span><i style="background:' + s.color + '"></i>' + E(s.name) + '</span>'; }).join('');
     var note = sawInfinite ? '<p class="ttk-note">После этой дистанции оружие перестало убивать цель. Бесконечные значения не показаны на линии.</p>' : '';
-    return '<div class="ttk-chart" data-ttk-chart><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="График времени до убийства">' + grid + '<line x1="' + padL + '" y1="' + padT + '" x2="' + padL + '" y2="' + (padT + plotH) + '" class="ttk-grid"/><line x1="' + padL + '" y1="' + (padT + plotH) + '" x2="' + (W - padR) + '" y2="' + (padT + plotH) + '" class="ttk-grid"/>' + xLabels + body + marker + '</svg><div class="ttk-chart-tip" hidden></div><div class="ttk-chart-legend">' + legend + '</div></div>' + note;
+    return '<div class="ttk-chart" data-ttk-chart><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="График времени до убийства">' + grid + '<line x1="' + padL + '" y1="' + padT + '" x2="' + padL + '" y2="' + (padT + plotH) + '" class="ttk-grid"/><line x1="' + padL + '" y1="' + (padT + plotH) + '" x2="' + (W - padR) + '" y2="' + (padT + plotH) + '" class="ttk-grid"/>' + xLabels + body + marker + hoverSVG + '</svg><div class="ttk-chart-tip" hidden></div><div class="ttk-chart-legend">' + legend + '</div></div>' + note;
   }
 
   function bindChartHover() {
     var chart = document.querySelector('[data-ttk-chart]'); if (!chart) return;
     var svg = chart.querySelector('svg'); var tip = chart.querySelector('.ttk-chart-tip'); var model = window.TTK_CHART_MODEL;
+    var hover = chart.querySelector('.ttk-chart-hover'); var hoverLine = chart.querySelector('.ttk-chart-hover-line'); var hoverDots = chart.querySelector('.ttk-chart-hover-dots');
     if (!svg || !tip || !model || !model.series || !model.series.length) return;
     function finite(v) { return typeof v === 'number' && Number.isFinite(v); }
-    function hide() { tip.hidden = true; }
+    function sx(x) { return model.padL + (x / (model.maxX || 1)) * model.plotW; }
+    function sy(y) { return model.padT + model.plotH - (Math.min(Number(y) || 0, model.maxY) / (model.maxY || 1) * model.plotH); }
+    function hide() { tip.hidden = true; if (hover) hover.style.display = 'none'; }
     function nearestDistance(x) {
       var best = null; model.series.forEach(function (s) { s.points.forEach(function (p) { if (best === null || Math.abs(p.x - x) < Math.abs(best - x)) best = p.x; }); });
       return best;
     }
-    function valueAt(list, x) { var found = (list || []).find(function (p) { return p.x === x; }); return found ? found.y : null; }
+    function zoneValue(s, key, x) {
+      var list = s.zones && s.zones[key] || []; var q = list.find(function (p) { return num(p.distance) === x; });
+      if (!q) return null; return q.needsReload ? Infinity : num(q.time);
+    }
+    function timeText(v) { return v === Infinity || !finite(v) ? '∞' : fmt(v) + ' с'; }
     svg.addEventListener('mouseleave', hide);
     svg.addEventListener('mousemove', function (ev) {
       if (!model.maxX) { hide(); return; }
@@ -605,22 +614,39 @@
       var dataX = (vx - model.padL) / model.plotW * model.maxX;
       if (dataX < -model.maxX * .03 || dataX > model.maxX * 1.03) { hide(); return; }
       var x = nearestDistance(Math.max(0, Math.min(model.maxX, dataX))); if (x === null) { hide(); return; }
+      if (hover && hoverLine && hoverDots) {
+        var hx = sx(Math.max(0, Math.min(model.maxX, dataX))).toFixed(1);
+        hoverLine.setAttribute('x1', hx); hoverLine.setAttribute('x2', hx);
+        hoverDots.innerHTML = model.series.map(function (s) {
+          var p = s.points.find(function (q) { return q.x === x; }); if (!p || p.infinite || !finite(p.y)) return '';
+          return '<circle cx="' + sx(p.x).toFixed(1) + '" cy="' + sy(p.y).toFixed(1) + '" r="3.4" fill="' + s.color + '" stroke="#0b0d0e" stroke-width="1.4"/>';
+        }).join('');
+        hover.style.display = '';
+      }
       var rows = model.series.map(function (s) {
         var p = s.points.find(function (q) { return q.x === x; }); if (!p) return '';
-        var value = p.infinite ? '∞' : fmt(p.y);
-        var range = '';
+        var primary = p.infinite ? '∞' : fmt(p.y) + ' с'; var metrics = '';
         if (model.isSim) {
-          var lo = valueAt(s.lows, x); var hi = valueAt(s.highs, x);
-          range = '<em>P05–P95 ' + (finite(lo) ? fmt(lo) : '—') + '–' + (finite(hi) ? fmt(hi) : '—') + '</em>';
+          var meta = p.meta || {};
+          metrics = '<div class="ttk-chart-tip-metrics">' +
+            '<span>P05–P95 <b>' + (finite(meta.p05) ? fmt(meta.p05) : '—') + '–' + (finite(meta.p95) ? fmt(meta.p95) : '—') + ' с</b></span>' +
+            '<span>Среднее <b>' + (finite(meta.meanFinite) ? fmt(meta.meanFinite) + ' с' : '—') + '</b></span>' +
+            '<span>Бесконечные <b>' + (finite(meta.infiniteProportion) ? fmt(meta.infiniteProportion * 100, 1) + '%' : '—') + '</b></span></div>';
+        } else {
+          metrics = '<div class="ttk-chart-tip-metrics">' +
+            '<span>Голова <b>' + timeText(zoneValue(s, 'head', x)) + '</b></span>' +
+            '<span>Тело <b>' + timeText(zoneValue(s, 'body', x)) + '</b></span>' +
+            '<span>Конечности <b>' + timeText(zoneValue(s, 'limbs', x)) + '</b></span></div>';
         }
-        return '<div class="ttk-chart-tip-row"><i style="background:' + s.color + '"></i><span>' + E(s.name) + '</span><b>' + value + ' с</b>' + range + '</div>';
+        return '<div class="ttk-chart-tip-series"><div class="ttk-chart-tip-name"><i style="background:' + s.color + '"></i><span>' + E(s.name) + '</span><b>' + primary + '</b></div>' + metrics + '</div>';
       }).join('');
-      tip.innerHTML = '<div class="ttk-chart-tip-head">' + fmt(x, 0) + ' м</div>' + (rows || '<div class="ttk-chart-tip-row"><span>Нет данных</span></div>');
+      tip.innerHTML = '<div class="ttk-chart-tip-head">' + fmt(x, 0) + ' м<span>' + (model.isSim ? 'симуляция · шаг 10 м' : 'идеальная среда · шаг 10 м') + '</span></div>' + (rows || '<div class="ttk-chart-tip-series"><span>Нет данных</span></div>');
       tip.hidden = false;
       var chartRect = chart.getBoundingClientRect();
-      var px = (model.padL + (x / (model.maxX || 1)) * model.plotW) / model.W * rect.width;
-      tip.style.left = Math.min(Math.max(8, px + 12), Math.max(8, chartRect.width - 228)) + 'px';
-      tip.style.top = Math.max(8, ev.clientY - chartRect.top + 12) + 'px';
+      var px = sx(x) / model.W * rect.width;
+      tip.style.left = Math.min(Math.max(8, px + 12), Math.max(8, chartRect.width - 268)) + 'px';
+      var top = Math.max(8, ev.clientY - chartRect.top + 12);
+      tip.style.top = Math.min(top, Math.max(8, chartRect.height - tip.offsetHeight - 8)) + 'px';
     });
   }
 

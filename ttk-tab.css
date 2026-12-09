@@ -160,3 +160,17 @@ html:not([data-theme="light"]) body:has(.ttk-wrap){--bg:#070807;--card:#101214;-
 .ttk-setup .ttk-items{max-height:min(52vh,460px);overflow:auto;padding-right:2px;scrollbar-width:thin}
 @media(max-width:760px){.ttk-setup .ttk-items{max-height:none;overflow:visible}}
 .ttk-axis-current{fill:var(--ac2);font-weight:700}
+.ttk-chart-hover{pointer-events:none}
+.ttk-chart-hover-line{stroke:rgba(255,255,255,.55);stroke-width:1;stroke-dasharray:2 3}
+.ttk-chart-tip{width:260px;max-height:250px}
+.ttk-chart-tip-head{display:flex;justify-content:space-between;gap:8px}
+.ttk-chart-tip-head span{font-size:8px;font-weight:400;letter-spacing:.04em;color:var(--mut);text-transform:uppercase;white-space:nowrap}
+.ttk-chart-tip-series{padding:4px 0 5px;border-top:1px solid rgba(255,255,255,.06)}
+.ttk-chart-tip-series:first-of-type{border-top:0;padding-top:0}
+.ttk-chart-tip-name{display:grid;grid-template-columns:7px minmax(0,1fr) auto;gap:5px;align-items:center}
+.ttk-chart-tip-name i{width:7px;height:7px;border-radius:50%}
+.ttk-chart-tip-name span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mut)}
+.ttk-chart-tip-name b{color:var(--tx);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ttk-chart-tip-metrics{display:flex;flex-wrap:wrap;gap:1px 8px;padding-left:12px;margin-top:2px}
+.ttk-chart-tip-metrics span{display:flex;gap:3px;font-size:8.8px;color:var(--mut);white-space:nowrap}
+.ttk-chart-tip-metrics b{color:var(--tx);font-weight:400;font-variant-numeric:tabular-nums}
