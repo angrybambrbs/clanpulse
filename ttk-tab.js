@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var TTK_VERSION = '22.77';
+  var TTK_VERSION = '22.78';
   var TTK_STORAGE = 'cp_ttk_state_v2';
   var TTK_CDN = 'https://cdn3.stalzone.wiki/exbo_item_parser/';
   var TTK_ZONES = [['head', 'Голова'], ['body', 'Тело'], ['limbs', 'Конечности']];
@@ -560,9 +560,19 @@
     function sx(x) { return padL + (maxX ? x / maxX * plotW : 0); } function sy(y) { return padT + plotH - (Math.min(Number(y) || 0, maxY) / maxY * plotH); }
     function path(points) { var d = ''; var pen = false; points.forEach(function (p) { if (!(typeof p.y === 'number' && Number.isFinite(p.y))) { pen = false; return; } var cmd = pen ? 'L' : 'M'; d += cmd + sx(p.x).toFixed(1) + ' ' + sy(p.y).toFixed(1) + ' '; pen = true; }); return d; }
     var grid = ''; for (var g = 0; g <= 4; g++) { var gy = padT + plotH - g / 4 * plotH; var val = maxY * g / 4; grid += '<line x1="' + padL + '" y1="' + gy + '" x2="' + (W - padR) + '" y2="' + gy + '" class="ttk-grid"/><text x="' + (padL - 7) + '" y="' + (gy + 3) + '" text-anchor="end" class="ttk-axis-text">' + fmt(val, 2) + '</text>'; }
-    var xLabels = ''; for (var x = 0; x <= 4; x++) { var xv = maxX * x / 4; xLabels += '<text x="' + sx(xv) + '" y="' + (H - 12) + '" text-anchor="middle" class="ttk-axis-text">' + fmt(xv, 0) + 'м.</text>'; }
     var body = series.map(function (s) { var confidence = isSim && s.lows.length ? '<path d="' + path(s.lows) + '" fill="none" stroke="' + s.color + '" stroke-opacity=".25" stroke-dasharray="3 4"/><path d="' + path(s.highs) + '" fill="none" stroke="' + s.color + '" stroke-opacity=".25" stroke-dasharray="3 4"/>' : ''; return confidence + '<path d="' + path(s.points) + '" fill="none" stroke="' + s.color + '" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'; }).join('');
     var currentX = clamp(num(TTK.resultsDistance), 0, maxX || 0);
+    var xTicks = [];
+    for (var x = 0; x <= 4; x++) {
+      var baseX = maxX * x / 4;
+      if (Math.abs(baseX - currentX) < 1e-9 || Math.abs(baseX - currentX) >= maxX * .08) xTicks.push(baseX);
+    }
+    xTicks.push(currentX);
+    xTicks = xTicks.filter(function (v, i, arr) { return arr.findIndex(function (w) { return Math.abs(w - v) < .001; }) === i; }).sort(function (a, b) { return a - b; });
+    var xLabels = xTicks.map(function (xv) {
+      var isCurrent = Math.abs(xv - currentX) < .001;
+      return '<text x="' + sx(xv).toFixed(1) + '" y="' + (H - 12) + '" text-anchor="middle" class="ttk-axis-text' + (isCurrent ? ' ttk-axis-current' : '') + '">' + fmt(xv, 0) + 'м.</text>';
+    }).join('');
     var markerX = sx(currentX);
     var marker = '<line x1="' + markerX.toFixed(1) + '" y1="' + padT + '" x2="' + markerX.toFixed(1) + '" y2="' + (padT + plotH) + '" class="ttk-chart-current"/>' +
       '<text x="' + clamp(markerX, padL + 12, W - padR - 12).toFixed(1) + '" y="' + (padT - 4) + '" text-anchor="middle" class="ttk-chart-current-label">' + fmt(currentX, 0) + ' м</text>';

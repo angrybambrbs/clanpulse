@@ -159,3 +159,4 @@ html:not([data-theme="light"]) body:has(.ttk-wrap){--bg:#070807;--card:#101214;-
 .ttk-hero-compact .ttk-actions svg{width:14px;height:14px;flex:none}
 .ttk-setup .ttk-items{max-height:min(52vh,460px);overflow:auto;padding-right:2px;scrollbar-width:thin}
 @media(max-width:760px){.ttk-setup .ttk-items{max-height:none;overflow:visible}}
+.ttk-axis-current{fill:var(--ac2);font-weight:700}
