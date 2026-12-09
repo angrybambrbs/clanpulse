@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var TTK_VERSION = '22.79';
+  var TTK_VERSION = '22.80';
   var TTK_STORAGE = 'cp_ttk_state_v2';
   var TTK_CDN = 'https://cdn3.stalzone.wiki/exbo_item_parser/';
   var TTK_ZONES = [['head', 'Голова'], ['body', 'Тело'], ['limbs', 'Конечности']];
@@ -606,23 +606,7 @@
       if (!q) return null; return q.needsReload ? Infinity : num(q.time);
     }
     function timeText(v) { return v === Infinity || !finite(v) ? '∞' : fmt(v) + ' с'; }
-    svg.addEventListener('mouseleave', hide);
-    svg.addEventListener('mousemove', function (ev) {
-      if (!model.maxX) { hide(); return; }
-      var rect = svg.getBoundingClientRect(); if (!rect.width) { hide(); return; }
-      var vx = (ev.clientX - rect.left) / rect.width * model.W;
-      var dataX = (vx - model.padL) / model.plotW * model.maxX;
-      if (dataX < -model.maxX * .03 || dataX > model.maxX * 1.03) { hide(); return; }
-      var x = nearestDistance(Math.max(0, Math.min(model.maxX, dataX))); if (x === null) { hide(); return; }
-      if (hover && hoverLine && hoverDots) {
-        var hx = sx(Math.max(0, Math.min(model.maxX, dataX))).toFixed(1);
-        hoverLine.setAttribute('x1', hx); hoverLine.setAttribute('x2', hx);
-        hoverDots.innerHTML = model.series.map(function (s) {
-          var p = s.points.find(function (q) { return q.x === x; }); if (!p || p.infinite || !finite(p.y)) return '';
-          return '<circle cx="' + sx(p.x).toFixed(1) + '" cy="' + sy(p.y).toFixed(1) + '" r="3.4" fill="' + s.color + '" stroke="#0b0d0e" stroke-width="1.4"/>';
-        }).join('');
-        hover.style.display = '';
-      }
+    function tipHTML(x) {
       var rows = model.series.map(function (s) {
         var p = s.points.find(function (q) { return q.x === x; }); if (!p) return '';
         var primary = p.infinite ? '∞' : fmt(p.y) + ' с'; var metrics = '';
@@ -640,14 +624,44 @@
         }
         return '<div class="ttk-chart-tip-series"><div class="ttk-chart-tip-name"><i style="background:' + s.color + '"></i><span>' + E(s.name) + '</span><b>' + primary + '</b></div>' + metrics + '</div>';
       }).join('');
-      tip.innerHTML = '<div class="ttk-chart-tip-head">' + fmt(x, 0) + ' м<span>' + (model.isSim ? 'симуляция · шаг 10 м' : 'идеальная среда · шаг 10 м') + '</span></div>' + (rows || '<div class="ttk-chart-tip-series"><span>Нет данных</span></div>');
-      tip.hidden = false;
+      return '<div class="ttk-chart-tip-head">' + fmt(x, 0) + ' м<span>' + (model.isSim ? 'симуляция · шаг 10 м' : 'идеальная среда · шаг 10 м') + '</span></div>' + (rows || '<div class="ttk-chart-tip-series"><span>Нет данных</span></div>');
+    }
+    var lastX = null, timer = 0, pending = null, lastRun = 0;
+    function now() { return (window.performance && window.performance.now) ? window.performance.now() : Date.now(); }
+    function flush() {
+      if (!pending) return; var ev = pending; pending = null; lastRun = now();
+      if (!model.maxX) { hide(); return; }
+      var rect = svg.getBoundingClientRect(); if (!rect.width) { hide(); return; }
+      var vx = (ev.clientX - rect.left) / rect.width * model.W;
+      var dataX = (vx - model.padL) / model.plotW * model.maxX;
+      if (dataX < -model.maxX * .03 || dataX > model.maxX * 1.03) { hide(); return; }
+      var x = nearestDistance(Math.max(0, Math.min(model.maxX, dataX))); if (x === null) { hide(); return; }
+      if (hover && hoverLine && hoverDots) {
+        var hx = sx(Math.max(0, Math.min(model.maxX, dataX))).toFixed(1);
+        hoverLine.setAttribute('x1', hx); hoverLine.setAttribute('x2', hx);
+        if (x !== lastX) {
+          hoverDots.innerHTML = model.series.map(function (s) {
+            var p = s.points.find(function (q) { return q.x === x; }); if (!p || p.infinite || !finite(p.y)) return '';
+            return '<circle cx="' + sx(p.x).toFixed(1) + '" cy="' + sy(p.y).toFixed(1) + '" r="3.4" fill="' + s.color + '" stroke="#0b0d0e" stroke-width="1.4"/>';
+          }).join('');
+        }
+        hover.style.display = '';
+      }
+      if (x !== lastX) { tip.innerHTML = tipHTML(x); lastX = x; tip.hidden = false; }
       var chartRect = chart.getBoundingClientRect();
       var px = sx(x) / model.W * rect.width;
       tip.style.left = Math.min(Math.max(8, px + 12), Math.max(8, chartRect.width - 268)) + 'px';
       var top = Math.max(8, ev.clientY - chartRect.top + 12);
       tip.style.top = Math.min(top, Math.max(8, chartRect.height - tip.offsetHeight - 8)) + 'px';
-    });
+    }
+    function onMove(ev) {
+      pending = ev;
+      var wait = 16 - (now() - lastRun);
+      if (wait <= 0) { if (timer) { clearTimeout(timer); timer = 0; } flush(); }
+      else if (!timer) timer = setTimeout(function () { timer = 0; flush(); }, wait);
+    }
+    svg.addEventListener('mouseleave', function () { pending = null; lastX = null; if (timer) { clearTimeout(timer); timer = 0; } hide(); });
+    svg.addEventListener('mousemove', onMove);
   }
 
   function renderConditionModal(conditionId, template) {
