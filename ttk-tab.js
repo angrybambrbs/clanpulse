@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var TTK_VERSION = '22.80';
+  var TTK_VERSION = '22.81';
   var TTK_STORAGE = 'cp_ttk_state_v2';
   var TTK_CDN = 'https://cdn3.stalzone.wiki/exbo_item_parser/';
   var TTK_ZONES = [['head', 'Голова'], ['body', 'Тело'], ['limbs', 'Конечности']];
@@ -612,8 +612,9 @@
         var primary = p.infinite ? '∞' : fmt(p.y) + ' с'; var metrics = '';
         if (model.isSim) {
           var meta = p.meta || {};
+          var range = !finite(meta.p05) && !finite(meta.p95) ? '—' : fmt(meta.p05) + '–' + fmt(meta.p95) + ' с';
           metrics = '<div class="ttk-chart-tip-metrics">' +
-            '<span>P05–P95 <b>' + (finite(meta.p05) ? fmt(meta.p05) : '—') + '–' + (finite(meta.p95) ? fmt(meta.p95) : '—') + ' с</b></span>' +
+            '<span>P05–P95 <b>' + range + '</b></span>' +
             '<span>Среднее <b>' + (finite(meta.meanFinite) ? fmt(meta.meanFinite) + ' с' : '—') + '</b></span>' +
             '<span>Бесконечные <b>' + (finite(meta.infiniteProportion) ? fmt(meta.infiniteProportion * 100, 1) + '%' : '—') + '</b></span></div>';
         } else {
