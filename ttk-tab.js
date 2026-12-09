@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var TTK_VERSION = '22.81';
+  var TTK_VERSION = '22.82';
   var TTK_STORAGE = 'cp_ttk_state_v2';
   var TTK_CDN = 'https://cdn3.stalzone.wiki/exbo_item_parser/';
   var TTK_ZONES = [['head', 'Голова'], ['body', 'Тело'], ['limbs', 'Конечности']];
@@ -555,7 +555,11 @@
         points.push({ x: x, y: y, infinite: !(typeof y === 'number' && Number.isFinite(y)) || !!p.needsReload, meta: p }); if (isSim) { lows.push({ x: x, y: low }); highs.push({ x: x, y: high }); }
       });
       var zones = isSim ? null : TTK_ZONES.reduce(function (acc, z) { acc[z[0]] = row[z[0]] || []; return acc; }, {});
-      series.push({ name: name, color: color, points: points, lows: lows, highs: highs, zones: zones });
+      var zonePoints = isSim ? null : TTK_ZONES.reduce(function (acc, z) {
+        acc[z[0]] = (row[z[0]] || []).map(function (p) { return { x: num(p.distance), y: p.needsReload ? Infinity : num(p.time) }; });
+        return acc;
+      }, {});
+      series.push({ name: name, color: color, points: points, lows: lows, highs: highs, zones: zones, zonePoints: zonePoints });
     });
     maxY = maxY > 0 ? maxY * 1.08 : 1; var W = 900, H = 300, padL = 48, padR = 18, padT = 16, padB = 36; var plotW = W - padL - padR; var plotH = H - padT - padB;
     function sx(x) { return padL + (maxX ? x / maxX * plotW : 0); } function sy(y) { return padT + plotH - (Math.min(Number(y) || 0, maxY) / maxY * plotH); }
@@ -585,7 +589,8 @@
     var hoverSVG = '<g class="ttk-chart-hover" style="display:none"><line class="ttk-chart-hover-line" y1="' + padT + '" y2="' + (padT + plotH) + '"/><g class="ttk-chart-hover-dots"></g></g>';
     var legend = series.map(function (s) { return '<span><i style="background:' + s.color + '"></i>' + E(s.name) + '</span>'; }).join('');
     var note = sawInfinite ? '<p class="ttk-note">После этой дистанции оружие перестало убивать цель. Бесконечные значения не показаны на линии.</p>' : '';
-    return '<div class="ttk-chart" data-ttk-chart><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="График времени до убийства">' + grid + '<line x1="' + padL + '" y1="' + padT + '" x2="' + padL + '" y2="' + (padT + plotH) + '" class="ttk-grid"/><line x1="' + padL + '" y1="' + (padT + plotH) + '" x2="' + (W - padR) + '" y2="' + (padT + plotH) + '" class="ttk-grid"/>' + xLabels + body + marker + hoverSVG + '</svg><div class="ttk-chart-tip" hidden></div><div class="ttk-chart-legend">' + legend + '</div></div>' + note;
+    var hint = '<div class="ttk-chart-hint">Наведите на график: значения на каждом метре. Между точками 10 м — интерполяция по линии.</div>';
+    return '<div class="ttk-chart" data-ttk-chart><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="График времени до убийства">' + grid + '<line x1="' + padL + '" y1="' + padT + '" x2="' + padL + '" y2="' + (padT + plotH) + '" class="ttk-grid"/><line x1="' + padL + '" y1="' + (padT + plotH) + '" x2="' + (W - padR) + '" y2="' + (padT + plotH) + '" class="ttk-grid"/>' + xLabels + body + marker + hoverSVG + '</svg><div class="ttk-chart-tip" hidden></div><div class="ttk-chart-legend">' + legend + '</div>' + hint + '</div>' + note;
   }
 
   function bindChartHover() {
@@ -593,66 +598,111 @@
     var svg = chart.querySelector('svg'); var tip = chart.querySelector('.ttk-chart-tip'); var model = window.TTK_CHART_MODEL;
     var hover = chart.querySelector('.ttk-chart-hover'); var hoverLine = chart.querySelector('.ttk-chart-hover-line'); var hoverDots = chart.querySelector('.ttk-chart-hover-dots');
     if (!svg || !tip || !model || !model.series || !model.series.length) return;
+    var useCTM = typeof svg.getScreenCTM === 'function' && typeof svg.createSVGPoint === 'function';
+    var lastX = null, timer = 0, pending = null, lastRun = 0, dotEls = null;
     function finite(v) { return typeof v === 'number' && Number.isFinite(v); }
     function sx(x) { return model.padL + (x / (model.maxX || 1)) * model.plotW; }
     function sy(y) { return model.padT + model.plotH - (Math.min(Number(y) || 0, model.maxY) / (model.maxY || 1) * model.plotH); }
-    function hide() { tip.hidden = true; if (hover) hover.style.display = 'none'; }
-    function nearestDistance(x) {
-      var best = null; model.series.forEach(function (s) { s.points.forEach(function (p) { if (best === null || Math.abs(p.x - x) < Math.abs(best - x)) best = p.x; }); });
-      return best;
+    function hide() { tip.hidden = true; lastX = null; if (hover) hover.style.display = 'none'; }
+    function pointerX(ev) {
+      if (useCTM) {
+        var m = svg.getScreenCTM(); if (m) { var pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY; return pt.matrixTransform(m.inverse()).x; }
+      }
+      var rect = svg.getBoundingClientRect(); if (!rect.width) return null;
+      return (ev.clientX - rect.left) / rect.width * model.W;
     }
-    function zoneValue(s, key, x) {
-      var list = s.zones && s.zones[key] || []; var q = list.find(function (p) { return num(p.distance) === x; });
-      if (!q) return null; return q.needsReload ? Infinity : num(q.time);
+    function toScreen(vx, vy) {
+      var chartRect = chart.getBoundingClientRect();
+      if (useCTM) {
+        var m = svg.getScreenCTM();
+        if (m) { var pt = svg.createSVGPoint(); pt.x = vx; pt.y = vy; var p = pt.matrixTransform(m); return { x: p.x - chartRect.left, y: p.y - chartRect.top }; }
+      }
+      var rect = svg.getBoundingClientRect();
+      return { x: rect.left - chartRect.left + vx / model.W * rect.width, y: rect.top - chartRect.top + vy / model.H * rect.height };
     }
-    function timeText(v) { return v === Infinity || !finite(v) ? '∞' : fmt(v) + ' с'; }
-    function tipHTML(x) {
-      var rows = model.series.map(function (s) {
-        var p = s.points.find(function (q) { return q.x === x; }); if (!p) return '';
-        var primary = p.infinite ? '∞' : fmt(p.y) + ' с'; var metrics = '';
+    function interp(list, x, get) {
+      if (!list || !list.length) return { value: null, exact: false };
+      var prev = null, next = null;
+      for (var i = 0; i < list.length; i++) {
+        var p = list[i];
+        if (p.x === x) return { value: get(p), exact: true };
+        if (p.x < x) prev = p; else if (!next) next = p;
+      }
+      if (prev && next) {
+        var a = get(prev), b = get(next);
+        if (finite(a) && finite(b)) return { value: a + (b - a) * (x - prev.x) / (next.x - prev.x), exact: false };
+        return { value: get((x - prev.x) <= (next.x - x) ? prev : next), exact: false };
+      }
+      var edge = prev || next;
+      return edge ? { value: get(edge), exact: false } : { value: null, exact: false };
+    }
+    function valueText(v, suffix) { return finite(v) ? fmt(v) + (suffix || '') : (v === Infinity ? '∞' : '—'); }
+    function rangeText(a, b) { return (!finite(a) && !finite(b)) ? '—' : valueText(a) + '–' + valueText(b) + ' с'; }
+    function sampleAt(x) {
+      return model.series.map(function (s) {
+        var item = { s: s, selected: interp(s.points, x, function (p) { return p.y; }) };
         if (model.isSim) {
-          var meta = p.meta || {};
-          var range = !finite(meta.p05) && !finite(meta.p95) ? '—' : fmt(meta.p05) + '–' + fmt(meta.p95) + ' с';
+          item.p05 = interp(s.points, x, function (p) { return p.meta ? p.meta.p05 : null; }).value;
+          item.p95 = interp(s.points, x, function (p) { return p.meta ? p.meta.p95 : null; }).value;
+          item.mean = interp(s.points, x, function (p) { return p.meta ? p.meta.meanFinite : null; }).value;
+          item.inf = interp(s.points, x, function (p) { return p.meta ? p.meta.infiniteProportion : null; }).value;
+        } else {
+          var zp = s.zonePoints || {}; item.zones = {};
+          TTK_ZONES.forEach(function (z) { item.zones[z[0]] = interp(zp[z[0]], x, function (p) { return p.y; }).value; });
+        }
+        return item;
+      });
+    }
+    function tipHTML(x, items, approx) {
+      var rows = items.map(function (it) {
+        var s = it.s; var metrics = '';
+        if (model.isSim) {
           metrics = '<div class="ttk-chart-tip-metrics">' +
-            '<span>P05–P95 <b>' + range + '</b></span>' +
-            '<span>Среднее <b>' + (finite(meta.meanFinite) ? fmt(meta.meanFinite) + ' с' : '—') + '</b></span>' +
-            '<span>Бесконечные <b>' + (finite(meta.infiniteProportion) ? fmt(meta.infiniteProportion * 100, 1) + '%' : '—') + '</b></span></div>';
+            '<span>P05–P95 <b>' + rangeText(it.p05, it.p95) + '</b></span>' +
+            '<span>Среднее <b>' + (finite(it.mean) ? fmt(it.mean) + ' с' : '—') + '</b></span>' +
+            '<span>Бесконечные <b>' + (finite(it.inf) ? fmt(it.inf * 100, 1) + '%' : '—') + '</b></span></div>';
         } else {
           metrics = '<div class="ttk-chart-tip-metrics">' +
-            '<span>Голова <b>' + timeText(zoneValue(s, 'head', x)) + '</b></span>' +
-            '<span>Тело <b>' + timeText(zoneValue(s, 'body', x)) + '</b></span>' +
-            '<span>Конечности <b>' + timeText(zoneValue(s, 'limbs', x)) + '</b></span></div>';
+            '<span>Голова <b>' + valueText(it.zones ? it.zones.head : null, ' с') + '</b></span>' +
+            '<span>Тело <b>' + valueText(it.zones ? it.zones.body : null, ' с') + '</b></span>' +
+            '<span>Конечности <b>' + valueText(it.zones ? it.zones.limbs : null, ' с') + '</b></span></div>';
         }
-        return '<div class="ttk-chart-tip-series"><div class="ttk-chart-tip-name"><i style="background:' + s.color + '"></i><span>' + E(s.name) + '</span><b>' + primary + '</b></div>' + metrics + '</div>';
+        return '<div class="ttk-chart-tip-series"><div class="ttk-chart-tip-name"><i style="background:' + s.color + '"></i><span>' + E(s.name) + '</span><b>' + valueText(it.selected.value, ' с') + '</b></div>' + metrics + '</div>';
       }).join('');
-      return '<div class="ttk-chart-tip-head">' + fmt(x, 0) + ' м<span>' + (model.isSim ? 'симуляция · шаг 10 м' : 'идеальная среда · шаг 10 м') + '</span></div>' + (rows || '<div class="ttk-chart-tip-series"><span>Нет данных</span></div>');
+      return '<div class="ttk-chart-tip-head">' + (approx ? '≈ ' : '') + fmt(x, 0) + ' м<span>' + (model.isSim ? 'симуляция' : 'идеальная среда') + '</span></div>' + (rows || '<div class="ttk-chart-tip-series"><span>Нет данных</span></div>');
     }
-    var lastX = null, timer = 0, pending = null, lastRun = 0;
     function now() { return (window.performance && window.performance.now) ? window.performance.now() : Date.now(); }
     function flush() {
       if (!pending) return; var ev = pending; pending = null; lastRun = now();
       if (!model.maxX) { hide(); return; }
-      var rect = svg.getBoundingClientRect(); if (!rect.width) { hide(); return; }
-      var vx = (ev.clientX - rect.left) / rect.width * model.W;
-      var dataX = (vx - model.padL) / model.plotW * model.maxX;
-      if (dataX < -model.maxX * .03 || dataX > model.maxX * 1.03) { hide(); return; }
-      var x = nearestDistance(Math.max(0, Math.min(model.maxX, dataX))); if (x === null) { hide(); return; }
-      if (hover && hoverLine && hoverDots) {
-        var hx = sx(Math.max(0, Math.min(model.maxX, dataX))).toFixed(1);
-        hoverLine.setAttribute('x1', hx); hoverLine.setAttribute('x2', hx);
-        if (x !== lastX) {
-          hoverDots.innerHTML = model.series.map(function (s) {
-            var p = s.points.find(function (q) { return q.x === x; }); if (!p || p.infinite || !finite(p.y)) return '';
-            return '<circle cx="' + sx(p.x).toFixed(1) + '" cy="' + sy(p.y).toFixed(1) + '" r="3.4" fill="' + s.color + '" stroke="#0b0d0e" stroke-width="1.4"/>';
-          }).join('');
-        }
-        hover.style.display = '';
-      }
-      if (x !== lastX) { tip.innerHTML = tipHTML(x); lastX = x; tip.hidden = false; }
+      var vx = pointerX(ev); if (vx === null) { hide(); return; }
+      var raw = (vx - model.padL) / model.plotW * model.maxX;
+      if (raw < -model.maxX * .03 || raw > model.maxX * 1.03) { hide(); return; }
+      var x = Math.round(Math.max(0, Math.min(model.maxX, raw)));
       var chartRect = chart.getBoundingClientRect();
-      var px = sx(x) / model.W * rect.width;
-      tip.style.left = Math.min(Math.max(8, px + 12), Math.max(8, chartRect.width - 268)) + 'px';
-      var top = Math.max(8, ev.clientY - chartRect.top + 12);
+      if (x !== lastX) {
+        var items = sampleAt(x); var approx = !(items[0] && items[0].selected && items[0].selected.exact);
+        if (hoverLine) { hoverLine.setAttribute('x1', sx(x).toFixed(1)); hoverLine.setAttribute('x2', sx(x).toFixed(1)); }
+        if (hoverDots) {
+          if (!dotEls) {
+            hoverDots.innerHTML = model.series.map(function (s) { return '<circle r="3.6" fill="' + s.color + '" stroke="#0b0d0e" stroke-width="1.4"/>'; }).join('');
+            dotEls = Array.prototype.slice.call(hoverDots.querySelectorAll('circle'));
+          }
+          dotEls.forEach(function (el, i) {
+            var v = items[i] && items[i].selected ? items[i].selected.value : null;
+            if (finite(v)) { el.setAttribute('cx', sx(x).toFixed(1)); el.setAttribute('cy', sy(v).toFixed(1)); el.style.display = ''; }
+            else el.style.display = 'none';
+          });
+        }
+        if (hover) hover.style.display = '';
+        tip.innerHTML = tipHTML(x, items, approx);
+        tip.hidden = false;
+        lastX = x;
+      }
+      var scr = toScreen(sx(x), model.padT);
+      var maxLeft = Math.max(8, chartRect.width - tip.offsetWidth - 10);
+      tip.style.left = Math.min(Math.max(8, scr.x + 12), maxLeft) + 'px';
+      var top = Math.max(8, ev.clientY - chartRect.top + 14);
       tip.style.top = Math.min(top, Math.max(8, chartRect.height - tip.offsetHeight - 8)) + 'px';
     }
     function onMove(ev) {
@@ -661,7 +711,7 @@
       if (wait <= 0) { if (timer) { clearTimeout(timer); timer = 0; } flush(); }
       else if (!timer) timer = setTimeout(function () { timer = 0; flush(); }, wait);
     }
-    svg.addEventListener('mouseleave', function () { pending = null; lastX = null; if (timer) { clearTimeout(timer); timer = 0; } hide(); });
+    svg.addEventListener('mouseleave', function () { pending = null; if (timer) { clearTimeout(timer); timer = 0; } hide(); });
     svg.addEventListener('mousemove', onMove);
   }
 
