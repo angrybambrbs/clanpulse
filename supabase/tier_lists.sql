@@ -17,6 +17,10 @@ create index if not exists tier_lists_created_idx on public.tier_lists (created_
 create index if not exists tier_lists_user_idx on public.tier_lists (user_id, created_at desc);
 create index if not exists tier_lists_title_idx on public.tier_lists (title);
 
+
+-- Привилегии таблицы (RLS применяется поверх них)
+grant select, insert, update, delete on public.tier_lists to authenticated;
+
 alter table public.tier_lists enable row level security;
 
 drop policy if exists "authenticated read tier lists" on public.tier_lists;
