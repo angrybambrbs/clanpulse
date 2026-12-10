@@ -5,7 +5,7 @@
   var STORAGE = 'cp_tierlist_state_v1';
   var MAX_TIERS = 15;
   var MAX_ON_BOARD = 100;
-  var VERSION = '22.84';
+  var VERSION = '22.85';
 
   var CATEGORIES = [
     { key: 'weapon', label: 'Оружие' },
@@ -177,6 +177,7 @@
         '<input type="search" id="tlSearch" placeholder="Поиск по названию…" value="' + E(TL.query) + '" aria-label="Поиск">' +
         '<select id="tlRank" aria-label="Фильтр по рангу">' + RANKS.map(function (r) { return '<option value="' + r[0] + '"' + (TL.rank === r[0] ? ' selected' : '') + '>' + E(r[1]) + '</option>'; }).join('') + '</select>' +
       '</div>' +
+      (TL.cat === 'backpacks' ? '<div class="tl-pool-note">В STALZONE Wiki в этой категории всего 3 предмета. Уже размещённые предметы исчезают из доступных.</div>' : '') +
       '<div class="tl-pool-grid">' + (poolHTML || '<div class="tl-empty">' + (poolCount ? 'Нет предметов. Измените поиск или фильтр.' : 'Нет данных.') + '</div>') + '</div>' +
       '</section>';
   }
@@ -250,7 +251,8 @@
         '<div class="tl-addto-wrap"><span class="tl-addto-label">Добавить кликом в:</span><div class="tl-addto-row">' + addButtons + '</div></div>' +
       '</div>' +
       '<div class="tl-main">' +
-        '<section class="tl-board"><div class="tl-tiers">' + board + '</div></section>' +
+        '<section class="tl-board"><div class="tl-tiers">' + board + '</div>' +
+          '<div class="tl-hint">1. Выберите категорию справа. 2. Перетащите предмет в тир <b>или</b> нажмите тир выше, затем предмет. 3. Порядок и перенос между тирами — перетаскиванием; удалить — ×.</div></section>' +
         renderPool() +
       '</div>' +
       '<div data-tl-community="1">' + renderCommunityHTML() + '</div>' +

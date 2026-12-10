@@ -333,3 +333,6 @@ html[data-festive="1"] .land-nav .logo i::before {
   html[data-festive="1"] body::after,
   html[data-festive="1"] body::before { animation: none; }
 }
+
+/* Выключение падающего снега; праздничное оформление остаётся. */
+html[data-festive="1"][data-snow="off"] body::after { display: none !important; }

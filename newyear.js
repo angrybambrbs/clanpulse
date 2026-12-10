@@ -3,6 +3,30 @@
    Поздравление на кнопке меняется по дате, по клику — конфетти и новая надпись. */
 (function () {
   try {
+    var SNOW_KEY = 'cp_snow';
+    function snowOn() { try { return localStorage.getItem(SNOW_KEY) !== '0'; } catch (e) { return true; } }
+    function updateSnowButtons() {
+      var on = snowOn();
+      document.querySelectorAll('[data-snow-toggle]').forEach(function (b) {
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', String(on));
+        b.setAttribute('title', on ? 'Отключить снег' : 'Включить снег');
+        b.setAttribute('aria-label', on ? 'Отключить снег' : 'Включить снег');
+        if (b.classList.contains('tp-theme')) b.textContent = '❄ Снег · ' + (on ? 'вкл' : 'выкл');
+      });
+    }
+    function applySnow() { document.documentElement.setAttribute('data-snow', snowOn() ? 'on' : 'off'); updateSnowButtons(); }
+    window.cpSnowOn = snowOn;
+    window.cpSnowToggle = function () { try { localStorage.setItem(SNOW_KEY, snowOn() ? '0' : '1'); } catch (e) {} applySnow(); };
+    window.cpSnowApply = applySnow;
+    window.cpUpdateSnowButtons = updateSnowButtons;
+    document.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('[data-snow-toggle]') : null;
+      if (!b) return; e.preventDefault(); window.cpSnowToggle();
+    });
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applySnow); else applySnow();
+    applySnow();
+
     var q = new URLSearchParams(location.search).get('newyear');
     var now = new Date();
     var month = now.getMonth() + 1;
@@ -15,7 +39,7 @@
 
     var link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = 'newyear.css?v=22.72';
+    link.href = 'newyear.css?v=22.85';
     document.head.appendChild(link);
 
     // До 31 декабря — «наступающий», 1–13 января — «с Новым», с 14 января — «со старым».
