@@ -23,10 +23,20 @@ h1{margin:0;font:700 clamp(24px,4vw,36px) 'Russo One','Exo 2',sans-serif;letter-
 .release li::marker{color:var(--ok)}
 footer.chf{text-align:center;padding:30px 0 10px;color:var(--mut);font-size:12px;margin-top:20px;border-top:1px solid var(--bd)}
 </style>
-<script src="newyear.js?v=22.86"></script></head><body><div class="layout">
+<script src="newyear.js?v=22.87"></script></head><body><div class="layout">
 <a class="back" href="./">← На главную</a>
 <h1>Обновления</h1>
 <p class="lead">Сводка изменений и новых возможностей ClanPulse.</p>
+
+<div class="release"><div class="meta">v22.87 — 10 декабря 2026</div><h2>Обратная связь + модерация + телефон</h2>
+<p class="what">Добавлена нормальная обратная связь: заметная кнопка «Нашли баг?», форма, уведомления модерации на сайте и внешняя отправка на телефон через Discord.</p>
+<ul>
+<li>Кнопки в меню, на главной и в подвале; типы: баг / предложение / вопрос / другое; сообщение; необязательный контакт; страница; отправка без входа.</li>
+<li>Supabase <code>feedback_reports</code>; миграция <code>supabase/feedback_reports.sql</code>.</li>
+<li>Админка «Обратная связь»: последние сообщения, статус, удаление, мета; доступ через <code>is_platform_admin()</code>.</li>
+<li>Уведомления в приложении для всех <code>platform_admins</code>, type <code>feedback</code>, href <code>admin</code>.</li>
+<li>Phone push: <code>pg_net</code> → Discord webhook → Discord Mobile; секрет Vault <code>discord_feedback_webhook</code>; защита от случайных @-пингов.</li>
+</ul></div>
 
 <div class="release"><div class="meta">v22.86 — 10 декабря 2026</div><h2>Рюкзаки без ячеек + переключение новогодней темы</h2>
 <p class="what">Обычные рюкзаки больше не показывают артефактные ячейки. Новогоднюю тему теперь можно включить и выключить отдельно от снега и светлой/тёмной темы.</p>

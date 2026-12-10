@@ -1459,9 +1459,10 @@ body.map-lock{overflow:hidden}
 }
 </style>
 <script>try{const t=localStorage.getItem('cp_theme')||(matchMedia('(prefers-color-scheme:light)').matches?'light':'dark');document.documentElement.dataset.theme=t;const a=localStorage.getItem('cp_accent');const c=localStorage.getItem('cp_custom');if(c&&/^#[0-9a-f]{6}$/i.test(c)){const n=c.replace('#',''),r=parseInt(n.slice(0,2),16),g=parseInt(n.slice(2,4),16),b=parseInt(n.slice(4,6),16),s=document.documentElement.style;s.setProperty('--ac',c);s.setProperty('--ac-rgb',r+','+g+','+b);s.setProperty('--ac2','#'+[r,g,b].map(x=>Math.round(x*.7+255*.3).toString(16).padStart(2,'0')).join(''));s.setProperty('--btn1',c);s.setProperty('--btn2','#'+[r,g,b].map(x=>Math.round(x*.8).toString(16).padStart(2,'0')).join(''));s.setProperty('--ring','rgba('+r+','+g+','+b+',.35)');s.setProperty('--glow','0 0 18px rgba('+r+','+g+','+b+',.35)');s.setProperty('--g1','rgba('+r+','+g+','+b+',.16)');document.documentElement.dataset.accent='custom';}else if(a&&a!=='violet')document.documentElement.dataset.accent=a;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#f4f3fa':'#0f0f23'}catch(e){}</script>
-<script src="newyear.js?v=22.86"></script>
-<link rel="stylesheet" href="ttk-tab.css?v=22.86">
-<link rel="stylesheet" href="tierlist-tab.css?v=22.86">
+<script src="newyear.js?v=22.87"></script>
+<link rel="stylesheet" href="ttk-tab.css?v=22.87">
+<link rel="stylesheet" href="tierlist-tab.css?v=22.87">
+<link rel="stylesheet" href="feedback.css?v=22.87">
 </head>
 <body>
 <div id="tacTip" hidden></div>
@@ -1473,8 +1474,8 @@ body.map-lock{overflow:hidden}
   <div class="boot-dots"><i></i><i></i><i></i></div>
 </div></main>
 
-<script src="calc_engine.js?v=22.86"></script>
-<script src="ttk-engine.js?v=22.86"></script>
+<script src="calc_engine.js?v=22.87"></script>
+<script src="ttk-engine.js?v=22.87"></script>
 <script>/* CP_BOOT_LOADER */
 (function () {
   var CDNS = [
@@ -1909,6 +1910,13 @@ function showLanding(errText, invited) {
     [ICONS.clock, 'PDF/PNG-экспорт', 'Рассадки и рейтинг клана — скачай как картинку или PDF.']
   ];
   const items = [
+    { v: 'v22.87', date: '10 декабря', t: 'Обратная связь + модерация + телефон', d: 'Заметная кнопка «Нашли баг?», форма, сайтовые уведомления админам и Discord phone-push.', list: [
+      'Кнопки «Нашли баг?» / «Обратная связь» в меню, на главной и в подвале; форма: баг, предложение, вопрос, другое, сообщение, контакт, страница.',
+      'Можно отправлять без входа; Supabase feedback_reports; миграция supabase/feedback_reports.sql.',
+      'Админка: обратная связь, статусы new/in_progress/done/rejected, удаление, контакт, страница, авторизация.',
+      'Уведомления модерации в приложении для platform_admins, type=feedback, href=admin; NOTIF_LABELS/предпочтения.',
+      'Phone push через Discord webhook + Discord Mobile; секрет Vault discord_feedback_webhook; @-mentions отключены.'
+    ] },
     { v: 'v22.86', date: '10 декабря', t: 'Рюкзаки без ячеек + переключение новогодней темы', d: 'Исправил отображение обычных рюкзаков и разделил темы.', list: [
       'Калькулятор: обычные рюкзаки больше не показывают ячейки под артефакты; отдельно показано «Это рюкзак — ячеек для артефактов у него нет.»',
       'Проверены 3 простых рюкзака STALZONE Wiki; рюкзаки-контейнеры с реальными слотами не затронуты.',
@@ -2044,9 +2052,9 @@ function showLanding(errText, invited) {
       <svg class="dc d3" data-reveal viewBox="0 0 200 60"><path d="M0 30h40l10-20 10 40 10-40 10 40 10-20h110" fill="none" stroke="currentColor"/></svg>
       <div class="dc d4"></div><div class="dc d5"></div>
     </div>
-    <nav class="land-nav"><div class="logo"><i>⚡</i><span>ClanPulse</span><b class="cp-build">v22.86</b></div>
+    <nav class="land-nav"><div class="logo"><i>⚡</i><span>ClanPulse</span><b class="cp-build">v22.87</b></div>
       <div class="land-links nav-links"><a data-reveal href="#land-features">Что внутри</a><a data-reveal href="#land-systems">Системы и показатели</a><a data-reveal href="#land-flow">Как это работает</a><a data-reveal href="#land-hooks">Хуки и психология</a><a data-reveal href="#land-updates">Обновления</a></div>
-      <div class="lbtns">${back}<button class="ghost" data-sfx-toggle aria-label="Звуки кнопок">${sfxOn ? ICONS.sound : ICONS.mute}</button><button class="ghost" data-max-toggle aria-label="Режим: нормальный текст">[М]</button>
+      <div class="lbtns">${back}<button class="ghost feedback-btn" data-feedback-open data-feedback-kind="bug" title="Написать о баге или предложении">🐞 Нашли баг?</button><button class="ghost" data-sfx-toggle aria-label="Звуки кнопок">${sfxOn ? ICONS.sound : ICONS.mute}</button><button class="ghost" data-max-toggle aria-label="Режим: нормальный текст">[М]</button>
         <button class="ghost" data-snow-toggle aria-pressed="${(typeof cpSnowOn === 'function' ? cpSnowOn() : true) ? 'true' : 'false'}" title="Отключить снег" aria-label="Отключить снег">❄ Снег</button>
         <button class="ghost" data-newyear-toggle aria-pressed="${(typeof cpFestiveOn === 'function' ? cpFestiveOn() : false) ? 'true' : 'false'}" title="Переключить новогоднюю тему" aria-label="Переключить новогоднюю тему">🎄 Новогодняя</button>
         <button class="ghost" data-theme-toggle aria-label="Сменить тему" title="Сменить тему"><span class="ticon">${document.documentElement.dataset.theme === 'light' ? '☀' : '☾'}</span> Тема</button>
@@ -2113,7 +2121,7 @@ function showLanding(errText, invited) {
         <ul class="upd-list">${c.list.map(x => `<li>${esc(x)}</li>`).join('')}</ul></article>`).join('')}</div>
       <a class="upd-more" href="/changelog">Смотреть все обновления →</a></section>
     <footer class="land-foot">ClanPulse · Сделано для кланов, которые играют вместе<br>
-      <a href="about.html">О проекте</a> · <a href="privacy.html">Конфиденциальность</a> · <a href="legal.html">Правовая информация</a> · <a href="terms.html">Условия</a> · <a href="changelog.html">Обновления</a> · <a href="https://discord.gg/YJPju8fydm" target="_blank" rel="noopener">Discord</a> · <a href="mailto:angrybambrbs@gmail.com?subject=ClanPulse%20%C2%B7%20%D0%BE%D0%B1%D1%80%D0%B0%D1%82%D0%BD%D0%B0%D1%8F%20%D1%81%D0%B2%D1%8F%D0%B7%D1%8C">Обратная связь</a><br>сборка v22.86</footer>
+      <a href="about.html">О проекте</a> · <a href="privacy.html">Конфиденциальность</a> · <a href="legal.html">Правовая информация</a> · <a href="terms.html">Условия</a> · <a href="changelog.html">Обновления</a> · <a href="https://discord.gg/YJPju8fydm" target="_blank" rel="noopener">Discord</a> · <button type="button" class="feedback-link" data-feedback-open data-feedback-kind="bug">Обратная связь</button><br>сборка v22.87</footer>
   </div>`;
   const lerrEl = app.querySelector('#lerr');
   if (lerrEl) lerrEl.style.display = (errText || invited) ? 'block' : 'none';
@@ -2529,6 +2537,7 @@ function shell(title, tabs, views, again, icon, primary) {
         <div class="tb-title"><span class="tb-kicker ${clan ? 'clan-link' : ''}" ${clan ? 'data-clan-card role="button" tabindex="0"' : ''}>ClanPulse${tab === 'player' ? ' · Профиль' : ' · ' + esc(title)}</span>${roleBadge}<h1>${esc(pageTitle)}</h1></div>
         <div class="tb-actions">
           <button class="ghost" data-home aria-label="Главная страница">${ICONS.home}</button>
+          <button class="ghost feedback-btn" data-feedback-open data-feedback-kind="bug" title="Нашли баг?" aria-label="Нашли баг?">🐞 <span class="feedback-label">Нашли баг?</span></button>
           <button class="ghost" data-sfx-toggle aria-label="Звуки кнопок" title="Звуки кнопок">${sfxOn ? ICONS.sound : ICONS.mute}</button>
           <button class="ghost" data-snow-toggle aria-label="Отключить снег" title="Отключить снег">❄</button>
           <button class="ghost" data-newyear-toggle aria-label="Переключить новогоднюю тему" title="Переключить новогоднюю тему">🎄</button>
@@ -3407,6 +3416,7 @@ function stopGlobalChan() { if (globalChan) { try { sb.removeChannel(globalChan)
 const REACT_EMOJIS = ['👍','🔥','😂','❤️','🎯'];
 const chatReply = { clan:null, global:null, dm:null };
 function escAttr(s){ return esc(s).replace(/"/g,'&quot;'); }
+function safeExternalURL(u){ try { const x = new URL(String(u || '')); return (x.protocol === 'http:' || x.protocol === 'https:') ? x.href : ''; } catch (e) { return ''; } }
 async function loadReactions(kind, ids){
   if (!ids.length) return {};
   const { data } = await sb.from('message_reactions').select('message_id,user_id,emoji').eq('kind',kind).in('message_id', ids);
@@ -3676,6 +3686,19 @@ async function viewVerification() {
   };
 }
 
+function bindFeedbackAdminEvents() {
+  const body = document.getElementById('body'); if (!body) return;
+  body.querySelectorAll('[data-feedback-status]').forEach(sel => sel.onchange = async () => {
+    const { error: e } = await sb.from('feedback_reports').update({ status: sel.value }).eq('id', sel.dataset.feedbackStatus);
+    if (e) return alert(e.message); viewAdmin();
+  });
+  body.querySelectorAll('[data-feedback-del]').forEach(b => b.onclick = async () => {
+    if (!confirm('Удалить это сообщение обратной связи?')) return;
+    const { error: e } = await sb.from('feedback_reports').delete().eq('id', b.dataset.feedbackDel);
+    if (e) return alert(e.message); viewAdmin();
+  });
+}
+
 async function viewAdmin() {
   const body = document.getElementById('body');
   const [fv, dr, fr] = await Promise.all([
@@ -3691,6 +3714,23 @@ async function viewAdmin() {
     .select('id,created_at,message,stack,source,line,page,build,user_id,role')
     .order('created_at', { ascending: false }).limit(50);
   if (!er.error) errRows = er.data || [];
+
+  let feedbackRows = []; let feedbackError = null;
+  const fbRes = await sb.from('feedback_reports').select('*').order('created_at', { ascending: false }).limit(50);
+  if (fbRes.error) feedbackError = fbRes.error; else feedbackRows = fbRes.data || [];
+  const FEEDBACK_KINDS = { bug: 'Баг', suggestion: 'Предложение', question: 'Вопрос', other: 'Другое' };
+  const FEEDBACK_STATUSES = { new: 'Новое', in_progress: 'В работе', done: 'Готово', rejected: 'Отклонено' };
+  const feedbackNew = feedbackRows.filter(r => r.status === 'new').length;
+  const feedbackCard = `<div class="card feedback-admin"><div class="top"><h2 style="margin:0">Обратная связь${feedbackNew ? ` <span class="feedback-admin-count">новых: ${feedbackNew}</span>` : ''}</h2><span class="mut" style="font-size:11px">последние 50</span></div>
+    ${feedbackError ? `<p class="mut">Обратная связь ещё не подключена. Выполни <code>supabase/feedback_reports.sql</code> в Supabase → SQL Editor.</p>`
+    : feedbackRows.length ? `<div class="feedback-list">${feedbackRows.map(r => `<article class="feedback-item is-${escAttr(r.status || 'new')}" data-feedback-row="${escAttr(r.id)}">
+        <div class="feedback-item-head"><div><span class="feedback-kind">${esc(FEEDBACK_KINDS[r.kind] || r.kind || 'Другое')}</span> <b>${esc((r.message || '').slice(0, 80))}</b></div><small>${esc(fmtTime(r.created_at))}</small></div>
+        <p class="feedback-message">${esc(r.message || '')}</p>
+        <div class="feedback-meta">${r.contact ? `<span>Контакт: ${esc(r.contact)}</span>` : ''}${r.user_id ? `<span>Вошедший пользователь</span>` : '<span>Без входа</span>'}${(typeof safeExternalURL==='function' ? safeExternalURL(r.page_url) : r.page_url) ? `<a href="${escAttr(typeof safeExternalURL==='function' ? safeExternalURL(r.page_url) : r.page_url)}" target="_blank" rel="noopener noreferrer">${esc(r.page_url)}</a>` : (r.page_url ? `<span>${esc(r.page_url)}</span>` : '')}</div>
+        <div class="feedback-controls"><select data-feedback-status="${escAttr(r.id)}" aria-label="Статус">${Object.entries(FEEDBACK_STATUSES).map(([k, v]) => `<option value="${k}"${(r.status || 'new') === k ? ' selected' : ''}>${v}</option>`).join('')}</select>
+        <button class="ghost" data-feedback-del="${escAttr(r.id)}">Удалить</button></div></article>`).join('')}</div>`
+    : '<p class="mut">Пока нет сообщений. Нажмите «Нашли баг?» или «Обратная связь».</p>'}</div>`;
+
   const errorsCard = `<div class="card" style="margin-top:14px"><div class="top"><h2 style="margin:0">Ошибки сайта (${errRows.length})</h2>${errRows.length ? '<button class="ghost" id="err_clear">Очистить</button>' : ''}</div>
     ${er.error ? `<p class="mut">Мониторинг ещё не включён. Выполни <code>supabase/site_errors.sql</code> в Supabase → SQL Editor.</p>`
     : errRows.length ? `<div class="wrap"><table><tr><th>Когда</th><th>Страница</th><th>Ошибка</th><th>Где</th><th></th></tr>
@@ -3707,15 +3747,23 @@ async function viewAdmin() {
     ${reports.length ? `<div class="wrap"><table><tr><th>Дата</th><th>Отправитель</th><th>Пожаловался</th><th>Причина</th><th></th></tr>
       ${reports.map(r => `<tr data-report="${escAttr(r.id)}"><td>${esc(fmtTime(r.created_at))}</td><td>${esc(String(r.sender_id).slice(0,8))}</td><td>${esc(String(r.reporter_id).slice(0,8))}</td><td>${esc(r.reason || '—')}</td>
         <td><button class="ghost" data-report-del="${escAttr(r.id)}">Удалить</button></td></tr>`).join('')}</table></div>` : '<p class="mut">Жалоб пока нет.</p>'}</div>`;
-  const { data, error } = await sb.from('clan_verifications').select('*').eq('status', 'pending').order('created_at');
-  if (error) return body.innerHTML = failBox(error);
+  let data = [], error = null;
+  try {
+    const verificationRes = await sb.from('clan_verifications').select('*').eq('status', 'pending').order('created_at');
+    if (verificationRes.error) error = verificationRes.error; else data = verificationRes.data || [];
+  } catch (e) { error = e; }
+  if (error) {
+    body.innerHTML = feedbackCard + metricsCard + errorsCard + reportsCard + failBox(error);
+    bindFeedbackAdminEvents(); return;
+  }
   const urls = await Promise.all(data.map(v => sb.storage.from('verification-proofs').createSignedUrl(v.proof_path, 900)));
-  body.innerHTML = metricsCard + errorsCard + reportsCard + (data.length ? data.map((v, i) => { const u = urls[i].data && urls[i].data.signedUrl; return `<div class="card">
+  body.innerHTML = feedbackCard + metricsCard + errorsCard + reportsCard + (data.length ? data.map((v, i) => { const u = urls[i].data && urls[i].data.signedUrl; return `<div class="card">
     <h2>${esc(v.clan_name)} · тир ${v.requested_tier}</h2>
     <p class="mut">Название в игре: ${esc(v.ingame_name || '—')}${v.note ? ' · ' + esc(v.note) : ''}</p>
     ${u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer"><img src="${esc(u)}" alt="" style="max-width:100%;border-radius:8px"></a>` : '<p class="err">Скриншот не загрузился</p>'}
     <div class="row" style="margin-top:8px"><select data-tier="${v.id}">${selOpts(TIERS, v.requested_tier)}</select>
     <button data-ok="${v.id}">Подтвердить</button><button class="ghost" data-no="${v.id}">Отклонить</button></div></div>`; }).join('') : '<div class="card empty"><div class="eico">'+ICONS.shield+'</div><h3>Заявок на проверку нет</h3><p>Здесь появятся кланы, которые запросили верификацию тира.</p></div>');
+  bindFeedbackAdminEvents();
   body.querySelectorAll('[data-report-del]').forEach(b => b.onclick = async () => {
     const { error: e } = await sb.from('dm_reports').delete().eq('id', b.dataset.reportDel);
     if (e) return alert(e.message);
@@ -6817,8 +6865,8 @@ async function refreshNotifCount() {
   notifCount = count || 0;
 }
 
-const NOTIF_DEFAULT_PREFS = { application:true, dm:true, rsvp:true, verification:true, digest:true, like:true, pin:true, mention:true, event_reminder:true, quest:true, dm_digest:false, quiet_hours:'' };
-const NOTIF_LABELS = { application:'Заявка', dm:'Личное сообщение', rsvp:'Ответ на событие', verification:'Верификация', digest:'Дайджест', like:'Лайк', pin:'Закреплено', mention:'Упоминание', event_reminder:'Напоминание о событии', quest:'Квест' };
+const NOTIF_DEFAULT_PREFS = { application:true, dm:true, rsvp:true, verification:true, digest:true, like:true, pin:true, mention:true, event_reminder:true, quest:true, feedback:true, dm_digest:false, quiet_hours:'' };
+const NOTIF_LABELS = { application:'Заявка', dm:'Личное сообщение', rsvp:'Ответ на событие', verification:'Верификация', digest:'Дайджест', like:'Лайк', pin:'Закреплено', mention:'Упоминание', event_reminder:'Напоминание о событии', quest:'Квест', feedback:'Обратная связь' };
 function quietNow(q) {
   if (!/^\d{1,2}-\d{1,2}$/.test(String(q || '').trim())) return false;
   const [a, b] = String(q).split('-').map(Number);
@@ -6859,8 +6907,8 @@ async function viewNotifs() {
     .order('created_at', { ascending: false }).limit(100);
   if (error) return body.innerHTML = failBox(error);
   const prefs = await getNotifPrefs();
-  const ICON = { application: ICONS.list, dm: ICONS.mail, rsvp: ICONS.cal, verification: ICONS.shield, digest: ICONS.chart, like: TAC_HEART, pin: TAC_PIN, mention: ICONS.chat, event_reminder: ICONS.clock, quest: ICONS.shield };
-  const LABEL = { application: 'Заявка', dm: 'Сообщение', rsvp: 'Ответ', verification: 'Верификация', digest: 'Дайджест', like:'Лайк', pin:'Закреп', mention:'Упоминание', event_reminder:'Напоминание', quest:'Квест' };
+  const ICON = { application: ICONS.list, dm: ICONS.mail, rsvp: ICONS.cal, verification: ICONS.shield, digest: ICONS.chart, like: TAC_HEART, pin: TAC_PIN, mention: ICONS.chat, event_reminder: ICONS.clock, quest: ICONS.shield, feedback: ICONS.chat };
+  const LABEL = { application: 'Заявка', dm: 'Сообщение', rsvp: 'Ответ', verification: 'Верификация', digest: 'Дайджест', like:'Лайк', pin:'Закреп', mention:'Упоминание', event_reminder:'Напоминание', quest:'Квест', feedback:'Обратная связь' };
   const types = ['all','unread',...Object.keys(NOTIF_LABELS)];
   const list = (data || []).filter(n => notifFilter === 'all' ? true : notifFilter === 'unread' ? !n.read_at : n.type === notifFilter);
   body.innerHTML = `<div class="card"><div class="top"><h2>Уведомления</h2><div class="row" style="gap:8px;flex-wrap:wrap">
@@ -8794,7 +8842,7 @@ function renderCalc() {
 }
 async function ensureCalcData() {
   if (CALC_DATA) return;
-  const r = await fetch('calc-data.json?v=22.86');
+  const r = await fetch('calc-data.json?v=22.87');
   if (!r.ok) throw new Error('HTTP ' + r.status);
   CALC_DATA = await r.json();
   calcLoadSave();
@@ -8864,7 +8912,7 @@ function ttkLoadState() {
 }
 async function ensureTTKData() {
   if (TTK_DATA) { window.TTK_DATA = TTK_DATA; return; }
-  const r = await fetch('ttk-data.json?v=22.86');
+  const r = await fetch('ttk-data.json?v=22.87');
   if (!r.ok) throw new Error('HTTP ' + r.status);
   TTK_DATA = await r.json();
   window.TTK_DATA = TTK_DATA;
@@ -9490,7 +9538,8 @@ if (window.supabase) bootApp();
 else window.addEventListener('cp-lib-ready', () => { if (!bootApp()) showLanding(window.__cpLibError ? 'Библиотека входа не загрузилась: ' + window.__cpLibError + '. Проверь соединение или обнови страницу.' : 'Библиотека входа не загрузилась. Проверь соединение.'); }, { once: true });
 setTimeout(() => { if (!document.querySelector('.land, .app')) showLanding('Сайт отвечает медленно — попробуй обновить страницу.'); }, 10000);
 </script>
-<script src="ttk-tab.js?v=22.86"></script>
-<script src="tierlist-tab.js?v=22.86"></script>
+<script src="ttk-tab.js?v=22.87"></script>
+<script src="tierlist-tab.js?v=22.87"></script>
+<script src="feedback.js?v=22.87"></script>
 </body>
 </html>
