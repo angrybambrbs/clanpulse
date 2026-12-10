@@ -23,10 +23,20 @@ h1{margin:0;font:700 clamp(24px,4vw,36px) 'Russo One','Exo 2',sans-serif;letter-
 .release li::marker{color:var(--ok)}
 footer.chf{text-align:center;padding:30px 0 10px;color:var(--mut);font-size:12px;margin-top:20px;border-top:1px solid var(--bd)}
 </style>
-<script src="newyear.js?v=22.85"></script></head><body><div class="layout">
+<script src="newyear.js?v=22.86"></script></head><body><div class="layout">
 <a class="back" href="./">← На главную</a>
 <h1>Обновления</h1>
 <p class="lead">Сводка изменений и новых возможностей ClanPulse.</p>
+
+<div class="release"><div class="meta">v22.86 — 10 декабря 2026</div><h2>Рюкзаки без ячеек + переключение новогодней темы</h2>
+<p class="what">Обычные рюкзаки больше не показывают артефактные ячейки. Новогоднюю тему теперь можно включить и выключить отдельно от снега и светлой/тёмной темы.</p>
+<ul>
+<li>Калькулятор: у простых рюкзаков «Артефакты 0/0», нет ячеек; пояснение «Это рюкзак — ячеек для артефактов у него нет.»</li>
+<li>Проверены Рюкзак, Мобильный лагерь, Сумка «Тюк»; рюкзаки-контейнеры с реальными слотами остались рабочими.</li>
+<li>Исправлено сохранение калькулятора <code>calcPersist</code> → <code>calcExportBuild</code>.</li>
+<li>Кнопка «Новогодняя тема»; сохранение <code>cp_newyear</code>; снег <code>cp_snow</code>; светлая/тёмная <code>cp_theme</code>.</li>
+<li>Ручные параметры <code>?newyear=1</code> / <code>?newyear=0</code> остаются приоритетными.</li>
+</ul></div>
 
 <div class="release"><div class="meta">v22.85 — 10 декабря 2026</div><h2>Снег, тема и понятнее тир-листы</h2>
 <p class="what">Оформление можно подстроить: отключить падающий снег и сменить светлую/тёмную тему одной кнопкой. Тир-лист стал понятнее.</p>

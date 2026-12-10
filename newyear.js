@@ -27,20 +27,19 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applySnow); else applySnow();
     applySnow();
 
+    var FESTIVE_KEY = 'cp_newyear';
     var q = new URLSearchParams(location.search).get('newyear');
+    var savedFestive = ''; try { savedFestive = localStorage.getItem(FESTIVE_KEY) || ''; } catch (e) {}
     var now = new Date();
     var month = now.getMonth() + 1;
     var day = now.getDate();
     var inSeason = month === 12 || month === 1;
-    var active = q === '1' || (q !== '0' && inSeason);
-    if (!active) return;
-
-    document.documentElement.setAttribute('data-festive', '1');
-
-    var link = document.createElement('link');
-    link.rel = 'stylesheet';
-    link.href = 'newyear.css?v=22.85';
-    document.head.appendChild(link);
+    var active;
+    if (q === '1') active = true;
+    else if (q === '0') active = false;
+    else if (savedFestive === '1') active = true;
+    else if (savedFestive === '0') active = false;
+    else active = inSeason;
 
     // До 31 декабря — «наступающий», 1–13 января — «с Новым», с 14 января — «со старым».
     var phase = month === 12 ? 'before' : (day <= 13 ? 'new' : 'old');
@@ -51,6 +50,45 @@
     };
     var list = messages[phase];
     var index = 0;
+
+    function festiveOn() { return document.documentElement.getAttribute('data-festive') === '1'; }
+    function updateNewYearButtons() {
+      var on = festiveOn();
+      document.querySelectorAll('[data-newyear-toggle]').forEach(function (b) {
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', String(on));
+        b.setAttribute('title', on ? 'Отключить новогоднюю тему' : 'Включить новогоднюю тему');
+        if (b.classList.contains('tp-theme')) b.textContent = '🎄 Новогодняя тема · ' + (on ? 'вкл' : 'выкл');
+      });
+    }
+    function injectFestiveCSS() {
+      if (document.getElementById('ny-style')) return;
+      var link = document.createElement('link');
+      link.id = 'ny-style'; link.rel = 'stylesheet'; link.href = 'newyear.css?v=22.86'; document.head.appendChild(link);
+    }
+    function makeBadge() {
+      if (!document.body || document.querySelector('.ny-badge')) return;
+      var badge = document.createElement('button');
+      badge.type = 'button'; badge.className = 'ny-badge'; badge.textContent = list[0]; badge.title = 'Нажми — будет фейерверк';
+      badge.setAttribute('aria-label', 'Праздничная кнопка: нажмите для фейерверка');
+      badge.addEventListener('click', function () {
+        index = (index + 1) % list.length; badge.textContent = list[index]; badge.classList.remove('ny-pop'); void badge.offsetWidth; badge.classList.add('ny-pop'); burst();
+      });
+      document.body.appendChild(badge);
+    }
+    function enableFestive() { document.documentElement.setAttribute('data-festive', '1'); injectFestiveCSS(); makeBadge(); updateNewYearButtons(); }
+    function disableFestive() { document.documentElement.removeAttribute('data-festive'); var badge = document.querySelector('.ny-badge'); if (badge) badge.remove(); updateNewYearButtons(); }
+    window.cpFestiveOn = festiveOn;
+    window.cpUpdateNewYearButtons = updateNewYearButtons;
+    window.cpFestiveApply = function (on) { if (on) enableFestive(); else disableFestive(); };
+    window.cpFestiveToggle = function () {
+      var on = festiveOn(); try { localStorage.setItem(FESTIVE_KEY, on ? '0' : '1'); } catch (e) {}
+      if (on) disableFestive(); else enableFestive();
+    };
+    document.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('[data-newyear-toggle]') : null; if (!b) return; e.preventDefault(); window.cpFestiveToggle();
+    });
+    if (active) enableFestive(); else disableFestive();
 
     function burst() {
       if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -117,22 +155,6 @@
       setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); }, 7600);
     }
 
-    document.addEventListener('DOMContentLoaded', function () {
-      var badge = document.createElement('button');
-      badge.type = 'button';
-      badge.className = 'ny-badge';
-      badge.textContent = list[0];
-      badge.title = 'Нажми — будет фейерверк';
-      badge.setAttribute('aria-label', 'Праздничная кнопка: нажмите для фейерверка');
-      badge.addEventListener('click', function () {
-        index = (index + 1) % list.length;
-        badge.textContent = list[index];
-        badge.classList.remove('ny-pop');
-        void badge.offsetWidth;
-        badge.classList.add('ny-pop');
-        burst();
-      });
-      document.body.appendChild(badge);
-    });
+    document.addEventListener('DOMContentLoaded', function () { if (festiveOn()) makeBadge(); updateNewYearButtons(); });
   } catch (e) { /* тема не критична — при ошибке остаётся обычный вид */ }
 })();
