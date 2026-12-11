@@ -64,7 +64,7 @@
     function injectFestiveCSS() {
       if (document.getElementById('ny-style')) return;
       var link = document.createElement('link');
-      link.id = 'ny-style'; link.rel = 'stylesheet'; link.href = 'newyear.css?v=22.95'; document.head.appendChild(link);
+      link.id = 'ny-style'; link.rel = 'stylesheet'; link.href = 'newyear.css?v=22.96'; document.head.appendChild(link);
     }
     function makeBadge() {
       if (!document.body || document.querySelector('.ny-badge')) return;
