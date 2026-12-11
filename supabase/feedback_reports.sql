@@ -12,6 +12,8 @@ create table if not exists public.feedback_reports (
   page_url text check (page_url is null or char_length(page_url) <= 1000),
   user_agent text check (user_agent is null or char_length(user_agent) <= 300),
   status text not null default 'new' check (status in ('new', 'in_progress', 'done', 'rejected')),
+  discord_notified boolean not null default false,
+  discord_delivery text,
   admin_note text check (admin_note is null or char_length(admin_note) <= 1000),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
