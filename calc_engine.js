@@ -84,7 +84,7 @@
         else if (lvl > 0 && max < min) n /= (1 + lvl / 100) * 1.1;
       }
       var factor = (eff || 100) / 100;
-      if (factor !== 1 && ACC_KEYS.indexOf(st.key) < 0 && !st.key.includes('stalker.tooltip.item.lifesaver') && max !== min) n *= factor;
+      if (factor !== 1 && !ACC_KEYS.some(function (pair) { return pair[0] === st.key; }) && !st.key.includes('stalker.tooltip.item.lifesaver') && max !== min) n *= factor;
       return { key: st.key, name: st.name, value: n,
         formattedValue: { ru: wO(n) + suffix(st.formattedValue && st.formattedValue.ru), en: wO(n) + suffix(st.formattedValue && st.formattedValue.en) },
         isPositive: st.isPositive, isNeutral: st.isNeutral, minValue: st.minValue, maxValue: st.maxValue };

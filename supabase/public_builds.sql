@@ -127,3 +127,7 @@ revoke all on function public.toggle_build_like(uuid) from public;
 revoke all on function public.increment_build_view(uuid) from public;
 grant execute on function public.toggle_build_like(uuid) to authenticated;
 grant execute on function public.increment_build_view(uuid) to authenticated;
+
+-- Grant table access for RLS policies to take effect.
+grant select, insert, update, delete on public.public_builds to authenticated;
+grant select on public.public_build_likes to authenticated;

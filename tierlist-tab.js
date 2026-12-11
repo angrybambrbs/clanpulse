@@ -5,7 +5,7 @@
   var STORAGE = 'cp_tierlist_state_v1';
   var MAX_TIERS = 15;
   var MAX_ON_BOARD = 100;
-  var VERSION = '22.89';
+  var VERSION = '22.90';
 
   var CATEGORIES = [
     { key: 'weapon', label: 'Оружие' },
@@ -153,11 +153,13 @@
 
   function availableItems() {
     var placed = placedKeys(); var q = (TL.query || '').trim().toLowerCase();
-    return DATA.items.filter(function (it) {
+    var items = DATA && Array.isArray(DATA.items) ? DATA.items : [];
+    return items.filter(function (it) {
+      if (!it || typeof it !== 'object') return false;
       if (it.g !== TL.cat) return false;
       var k = keyOf(it); if (placed[k]) return false;
       if (TL.rank && it.r !== TL.rank) return false;
-      if (q) { var hay = ((it.n || '') + ' ' + (it.e || '') + ' ' + it.i).toLowerCase(); if (hay.indexOf(q) < 0) return false; }
+      if (q) { var hay = ((it.n || '') + ' ' + (it.e || '') + ' ' + (it.i || '')).toLowerCase(); if (hay.indexOf(q) < 0) return false; }
       return true;
     });
   }
@@ -165,12 +167,13 @@
   function renderPool() {
     var avail = availableItems();
     var poolHTML = avail.map(function (it) { return renderPoolItem(it, keyOf(it)); }).join('');
-    var poolCount = DATA ? DATA.items.filter(function (it) { return it.g === TL.cat; }).length : 0;
+    var dataItems = DATA && Array.isArray(DATA.items) ? DATA.items : [];
+    var poolCount = dataItems.filter(function (it) { return it && it.g === TL.cat; }).length;
     return '<section class="tl-pool" data-drop-pool="1">' +
       '<div class="tl-pool-head"><h3>Доступно</h3>' +
         '<span class="tl-count"><span id="tlAvail">' + avail.length + '</span> · на доске <span id="tlOnBoard">' + onBoardCount() + '</span>/' + MAX_ON_BOARD + '</span></div>' +
       '<div class="tl-categories">' + CATEGORIES.map(function (c) {
-        var n = DATA ? DATA.items.filter(function (it) { return it.g === c.key; }).length : 0;
+        var n = dataItems.filter(function (it) { return it && it.g === c.key; }).length;
         return '<button type="button" class="tl-cat' + (TL.cat === c.key ? ' on' : '') + '" data-tl-action="cat" data-value="' + c.key + '">' + E(c.label) + ' <small>' + n + '</small></button>';
       }).join('') + '</div>' +
       '<div class="tl-filters">' +
@@ -211,20 +214,29 @@
     var body;
     if (TL.communityError) body = '<div class="tl-empty tl-err">' + E(TL.communityError) + '</div>';
     else if (rows === null) body = '<div class="tl-empty">Загружаю опубликованные тир-листы…</div>';
-    else if (!rows.length) body = '<div class="tl-empty">Пока никто ничего не опубликовал. Будьте первым.</div>';
-    else body = rows.map(function (row) {
-      var snap = row.data || {}; var tiers = Array.isArray(snap.tiers) ? snap.tiers : []; var count = 0; tiers.forEach(function (t) { count += (t.items || []).length; });
-      var mine = currentUserId() === row.user_id;
-      var date = ''; try { date = row.created_at ? new Date(row.created_at).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' }) : ''; } catch (e) {}
-      return '<article class="tl-pub">' +
-        '<div class="tl-pub-head"><b>' + E(row.title || 'Без названия') + '</b><small>' + E(row.author_name || 'Игрок') + (date ? ' · ' + E(date) : '') + '</small></div>' +
-        '<div class="tl-pub-tiers">' + tiers.slice(0, 12).map(function (t) { return '<span class="tl-pub-tier" style="background:' + E(sanitizeColor(t.color)) + '" title="' + E(t.label || '') + '">' + E((t.label || '').slice(0, 4)) + '</span>'; }).join('') + '</div>' +
-        '<div class="tl-pub-meta">' + count + ' предметов · ' + tiers.length + ' тиров</div>' +
-        '<div class="tl-pub-actions"><button type="button" class="ghost" data-tl-action="community-open-row" data-id="' + E(row.id) + '">Открыть</button>' +
-          '<button type="button" class="ghost" data-tl-action="share-published" data-id="' + E(row.id) + '">Копировать ссылку</button>' +
-          (mine ? '<button type="button" class="ghost tl-danger" data-tl-action="community-delete" data-id="' + E(row.id) + '">Удалить</button>' : '') +
-        '</div></article>';
-    }).join('');
+    else {
+      var safeRows = (Array.isArray(rows) ? rows : []).filter(function (row) { return row && typeof row === 'object' && !Array.isArray(row); });
+      if (!safeRows.length) body = '<div class="tl-empty">Пока никто ничего не опубликовал. Будьте первым.</div>';
+      else body = safeRows.map(function (row) {
+        var snap = row.data && typeof row.data === 'object' && !Array.isArray(row.data) ? row.data : {};
+        var rawTiers = Array.isArray(snap.tiers) ? snap.tiers : [];
+        var tiers = rawTiers.filter(function (t) { return t && typeof t === 'object'; }).slice(0, 15).map(function (t) {
+          return { label: typeof t.label === 'string' ? t.label : '', color: sanitizeColor(t.color), items: Array.isArray(t.items) ? t.items : [] };
+        });
+        var count = 0; rawTiers.forEach(function (t) { if (t && typeof t === 'object' && Array.isArray(t.items)) count += t.items.length; });
+        var mine = currentUserId() === row.user_id;
+        var date = ''; try { date = row.created_at ? new Date(row.created_at).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' }) : ''; } catch (e) {}
+        var id = row.id || '';
+        return '<article class="tl-pub">' +
+          '<div class="tl-pub-head"><b>' + E(row.title || 'Без названия') + '</b><small>' + E(row.author_name || 'Игрок') + (date ? ' · ' + E(date) : '') + '</small></div>' +
+          '<div class="tl-pub-tiers">' + tiers.slice(0, 12).map(function (t) { return '<span class="tl-pub-tier" style="background:' + E(sanitizeColor(t.color)) + '" title="' + E(t.label || '') + '">' + E((t.label || '').slice(0, 4)) + '</span>'; }).join('') + '</div>' +
+          '<div class="tl-pub-meta">' + count + ' предметов · ' + rawTiers.filter(function (t) { return t && typeof t === 'object'; }).length + ' тиров</div>' +
+          '<div class="tl-pub-actions"><button type="button" class="ghost" data-tl-action="community-open-row" data-id="' + E(id) + '">Открыть</button>' +
+            '<button type="button" class="ghost" data-tl-action="share-published" data-id="' + E(id) + '">Копировать ссылку</button>' +
+            (mine ? '<button type="button" class="ghost tl-danger" data-tl-action="community-delete" data-id="' + E(id) + '">Удалить</button>' : '') +
+          '</div></article>';
+      }).join('');
+    }
     return '<section class="tl-community"><div class="tl-section-head"><h3>Список тир-листов</h3><button type="button" class="ghost" data-tl-action="community-refresh">Обновить</button></div>' + body + '</section>';
   }
 

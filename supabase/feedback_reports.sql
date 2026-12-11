@@ -62,7 +62,8 @@ alter table public.notifications add constraint notifications_type_check
   check (type = any (array[
     'application'::text, 'dm'::text, 'rsvp'::text, 'verification'::text,
     'digest'::text, 'mention'::text, 'like'::text, 'pin'::text,
-    'event_reminder'::text, 'quest'::text, 'feedback'::text
+    'event_reminder'::text, 'quest'::text,
+    'feedback'::text, 'report'::text
   ]));
 
 create or replace function public.notify_feedback_report()

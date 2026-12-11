@@ -3,7 +3,8 @@ ALTER TABLE public.notifications DROP CONSTRAINT IF EXISTS notifications_type_ch
 ALTER TABLE public.notifications ADD CONSTRAINT notifications_type_check
   CHECK (type = ANY (ARRAY[
     'application', 'dm', 'rsvp', 'verification', 'digest',
-    'mention', 'like', 'pin', 'event_reminder', 'quest'
+    'mention', 'like', 'pin', 'event_reminder', 'quest',
+    'feedback', 'report'
   ]::text[]));
 
 -- 2) Enable pin/unpin in the global chat.

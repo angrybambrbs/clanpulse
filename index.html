@@ -1474,8 +1474,7 @@ body.map-lock{overflow:hidden}
 @media(max-width:560px){
   .land-nav{padding:9px 10px}
   .land-nav .logo span{font-size:14px}
-  .land-nav .lbtns [data-sfx-toggle],
-  .land-nav .lbtns [data-max-toggle]{display:none}
+  /* Звук и крупный текст остаются доступны на мобильных экранах. */
   .land-nav .lbtns .feedback-btn{font-size:11px;padding:6px 8px}
   .land-nav .lbtns [data-theme-panel]{min-width:34px;padding:6px 8px}
   .land-nav .land-links{grid-column:1/-1;grid-row:2;margin-top:2px}
@@ -1483,10 +1482,10 @@ body.map-lock{overflow:hidden}
 }
 </style>
 <script>try{const t=localStorage.getItem('cp_theme')||(matchMedia('(prefers-color-scheme:light)').matches?'light':'dark');document.documentElement.dataset.theme=t;const a=localStorage.getItem('cp_accent');const c=localStorage.getItem('cp_custom');if(c&&/^#[0-9a-f]{6}$/i.test(c)){const n=c.replace('#',''),r=parseInt(n.slice(0,2),16),g=parseInt(n.slice(2,4),16),b=parseInt(n.slice(4,6),16),s=document.documentElement.style;s.setProperty('--ac',c);s.setProperty('--ac-rgb',r+','+g+','+b);s.setProperty('--ac2','#'+[r,g,b].map(x=>Math.round(x*.7+255*.3).toString(16).padStart(2,'0')).join(''));s.setProperty('--btn1',c);s.setProperty('--btn2','#'+[r,g,b].map(x=>Math.round(x*.8).toString(16).padStart(2,'0')).join(''));s.setProperty('--ring','rgba('+r+','+g+','+b+',.35)');s.setProperty('--glow','0 0 18px rgba('+r+','+g+','+b+',.35)');s.setProperty('--g1','rgba('+r+','+g+','+b+',.16)');document.documentElement.dataset.accent='custom';}else if(a&&a!=='violet')document.documentElement.dataset.accent=a;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#f4f3fa':'#0f0f23'}catch(e){}</script>
-<script src="newyear.js?v=22.89"></script>
-<link rel="stylesheet" href="ttk-tab.css?v=22.89">
-<link rel="stylesheet" href="tierlist-tab.css?v=22.89">
-<link rel="stylesheet" href="feedback.css?v=22.89">
+<script src="newyear.js?v=22.90"></script>
+<link rel="stylesheet" href="ttk-tab.css?v=22.90">
+<link rel="stylesheet" href="tierlist-tab.css?v=22.90">
+<link rel="stylesheet" href="feedback.css?v=22.90">
 </head>
 <body>
 <div id="tacTip" hidden></div>
@@ -1498,8 +1497,8 @@ body.map-lock{overflow:hidden}
   <div class="boot-dots"><i></i><i></i><i></i></div>
 </div></main>
 
-<script src="calc_engine.js?v=22.89"></script>
-<script src="ttk-engine.js?v=22.89"></script>
+<script src="calc_engine.js?v=22.90"></script>
+<script src="ttk-engine.js?v=22.90"></script>
 <script>/* CP_BOOT_LOADER */
 (function () {
   var CDNS = [
@@ -1522,7 +1521,7 @@ body.map-lock{overflow:hidden}
   setTimeout(function () { if (!fired) { window.__cpLibError = window.__cpLibError || 'CDN не отвечает за 10 секунд'; ready(); } }, 10000);
 })();
 </script>
-<script src="public_builds.js?v=22.72"></script>
+<script src="public_builds.js?v=22.90"></script>
 <script>
 window.CP_BOT_APP_ID = '1569626161510617118'; // Discord Application ID бота (не BOT_TOKEN)
 window.CP_BOT_PERMISSIONS = '248832'; // Discord permissions bitfield (не токен)
@@ -1607,7 +1606,9 @@ sbInit();
 const app = document.getElementById('app');
 // Звуки интерфейса — синтезируются через Web Audio, без внешних файлов.
 const SFX_KEY = 'cp_sfx';
-let sfxOn = localStorage.getItem(SFX_KEY) !== '0';
+function cpStorageGet(key, fallback = '') { try { return localStorage.getItem(key) ?? fallback; } catch (e) { return fallback; } }
+function cpStorageSet(key, value) { try { localStorage.setItem(key, value); } catch (e) {} }
+let sfxOn = cpStorageGet(SFX_KEY) !== '0';
 let audioCtx = null, lastHoverSfx = 0;
 const sfx = (kind = 'click') => {
   if (!sfxOn) return;
@@ -1934,6 +1935,12 @@ function showLanding(errText, invited) {
     [ICONS.clock, 'PDF/PNG-экспорт', 'Рассадки и рейтинг клана — скачай как картинку или PDF.']
   ];
   const items = [
+    { v: 'v22.90', date: '11 декабря', t: 'Исправления и читалка клана', d: 'Исправления сохранения и восстановления калькулятора и ТТК, защита данных тир-листов и галереи тактик, read-only просмотр клана для платформ-админов и разрешение типов обратной связи в уведомлениях.', list: [
+      'Калькулятор: сохранение и загрузка сборок корректно восстанавливают ячейки, активную сборку и пустые позиции.',
+      'ТТК: восстановление настроек из сохранения, отображение урона по дистанции и закрывающая кнопка модального окна.',
+      'Тир-листы и галерея тактик: защита от некорректных данных и устаревших запросов.',
+      'Платформ-админы: вкладка «Просмотреть» открывает только чтение всех данных клана.'
+    ] },
     { v: 'v22.89', date: '11 декабря', t: 'Инструменты в отдельной группе', d: 'Все вкладки по референсам STALZONE Wiki собраны в меню в категории «Инструменты».', list: [
       'В «Инструменты» переехали: Карты, Калькулятор, Калькулятор ТТК, Сборки сообщества, Конструктор тир-листов, Каталог снаряжения.',
       'Группа стоит после «Разделы» перед «Управление»; быстрый доступ не изменился.'
@@ -2085,7 +2092,7 @@ function showLanding(errText, invited) {
       <svg class="dc d3" data-reveal viewBox="0 0 200 60"><path d="M0 30h40l10-20 10 40 10-40 10 40 10-20h110" fill="none" stroke="currentColor"/></svg>
       <div class="dc d4"></div><div class="dc d5"></div>
     </div>
-    <nav class="land-nav"><div class="logo"><i>⚡</i><span>ClanPulse</span><b class="cp-build">v22.89</b></div>
+    <nav class="land-nav"><div class="logo"><i>⚡</i><span>ClanPulse</span><b class="cp-build">v22.90</b></div>
       <div class="land-links nav-links"><a data-reveal href="#land-features">Что внутри</a><a data-reveal href="#land-systems">Системы и показатели</a><a data-reveal href="#land-flow">Как это работает</a><a data-reveal href="#land-hooks">Хуки и психология</a><a data-reveal href="#land-updates">Обновления</a></div>
       <div class="lbtns">${back}<button class="ghost feedback-btn" data-feedback-open data-feedback-kind="bug" title="Написать о баге или предложении">🐞 Нашли баг?</button><button class="ghost" data-sfx-toggle aria-label="Звуки кнопок">${sfxOn ? ICONS.sound : ICONS.mute}</button><button class="ghost" data-max-toggle aria-label="Режим: нормальный текст">[М]</button>
         <button class="ghost" data-snow-toggle aria-pressed="${(typeof cpSnowOn === 'function' ? cpSnowOn() : true) ? 'true' : 'false'}" title="Отключить снег" aria-label="Отключить снег">❄ Снег</button>
@@ -2152,14 +2159,14 @@ function showLanding(errText, invited) {
         <span class="upd-n">${i + 1}</span><span class="upd-ver">${esc(c.v)} · ${esc(c.date)}</span>
         <b>${esc(c.t)}</b><p>${esc(c.d)}</p>
         <ul class="upd-list">${c.list.map(x => `<li>${esc(x)}</li>`).join('')}</ul></article>`).join('')}</div>
-      <a class="upd-more" href="/changelog">Смотреть все обновления →</a></section>
+      <a class="upd-more" href="changelog.html">Смотреть все обновления →</a></section>
     <footer class="land-foot">ClanPulse · Сделано для кланов, которые играют вместе<br>
-      <a href="about.html">О проекте</a> · <a href="privacy.html">Конфиденциальность</a> · <a href="legal.html">Правовая информация</a> · <a href="terms.html">Условия</a> · <a href="changelog.html">Обновления</a> · <a href="https://discord.gg/YJPju8fydm" target="_blank" rel="noopener">Discord</a> · <button type="button" class="feedback-link" data-feedback-open data-feedback-kind="bug">Обратная связь</button><br>сборка v22.89</footer>
+      <a href="about.html">О проекте</a> · <a href="privacy.html">Конфиденциальность</a> · <a href="legal.html">Правовая информация</a> · <a href="terms.html">Условия</a> · <a href="changelog.html">Обновления</a> · <a href="https://discord.gg/YJPju8fydm" target="_blank" rel="noopener">Discord</a> · <button type="button" class="feedback-link" data-feedback-open data-feedback-kind="bug">Обратная связь</button><br>сборка v22.90</footer>
   </div>`;
   const lerrEl = app.querySelector('#lerr');
   if (lerrEl) lerrEl.style.display = (errText || invited) ? 'block' : 'none';
   app.querySelectorAll('[data-sfx-toggle]').forEach(b => b.onclick = () => {
-    sfxOn = !sfxOn; localStorage.setItem(SFX_KEY, sfxOn ? '1' : '0');
+    sfxOn = !sfxOn; cpStorageSet(SFX_KEY, sfxOn ? '1' : '0');
     b.innerHTML = sfxOn ? ICONS.sound : ICONS.mute; sfx('toggle');
   });
   const renderMaxSet = () => app.querySelectorAll('[data-max-toggle]').forEach(b => b.textContent = '[М]' + (document.documentElement.dataset.max === '1' ? ' ✓' : ''));
@@ -2438,7 +2445,7 @@ const markRefUsed = async () => {
     .eq('code', code).is('user_id', null).catch(() => {});
   localStorage.removeItem('cp_ref');
 };
-const val = id => document.getElementById(id).value;
+const val = id => { const el = document.getElementById(id); return el ? String(el.value ?? '') : ''; };
 const txt = id => val(id).trim() || null;
 const numv = id => { const v = val(id); return v === '' ? null : Number(v); };
 const selOpts = (obj, sel, any) => (any ? `<option value="">${any}</option>` : '') +
@@ -2464,7 +2471,7 @@ const NAV_ICON = {
 };
 const NAV_GROUP = {
   dash: 'Разделы', quests: 'Разделы', clan: 'Разделы', rating: 'Разделы', match: 'Разделы', history: 'Разделы', stats: 'Разделы', pulse: 'Разделы', seasons: 'Разделы', events: 'Разделы', tours: 'Разделы', tactics: 'Разделы', chat: 'Разделы', team: 'Разделы',
-  maps: 'Инструменты', calc: 'Инструменты', ttk: 'Инструменты', builds: 'Инструменты', tierlists: 'Инструменты', catalog: 'Инструменты',
+  maps: 'Инструменты', calc: 'Инструменты', ttk: 'Инструменты', builds: 'Инструменты', tierlists: 'Инструменты', catalog: 'Инструменты', polls: 'Разделы',
   roster: 'Управление', apps: 'Управление', audit: 'Управление', treasury: 'Управление', settings: 'Управление', admin: 'Управление',
   search: 'Клан', myapps: 'Клан', start: 'Клан',
   dm: 'Аккаунт', notifs: 'Аккаунт', badges: 'Аккаунт', profile: 'Аккаунт', global: 'Аккаунт'
@@ -2516,6 +2523,7 @@ function openBotInvite() {
     closeModal(); window.open(url, '_blank', 'noopener,noreferrer');
   };
 }
+let viewRenderSeq = 0;
 function shell(title, tabs, views, again, icon, primary) {
   stopChan(); tacStopRealtime(); stopGlobalChan(); dmListener = null;
   if (tab === 'tactics') TAC_REMOTE_INIT = false;
@@ -2631,7 +2639,7 @@ function shell(title, tabs, views, again, icon, primary) {
   app.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { toggle(false); tab = b.dataset.t; again(); });
   app.querySelectorAll('[data-home]').forEach(b => b.onclick = () => { toggle(false); showLanding(); });
   app.querySelectorAll('[data-sfx-toggle]').forEach(b => b.onclick = () => {
-    sfxOn = !sfxOn; localStorage.setItem(SFX_KEY, sfxOn ? '1' : '0');
+    sfxOn = !sfxOn; cpStorageSet(SFX_KEY, sfxOn ? '1' : '0');
     b.innerHTML = sfxOn ? ICONS.sound : ICONS.mute;
     b.setAttribute('aria-label', sfxOn ? 'Выключить звуки' : 'Включить звуки');
     sfx('toggle');
@@ -2641,7 +2649,17 @@ function shell(title, tabs, views, again, icon, primary) {
     b.onclick = go;
     b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
   });
-  views[tab]();
+  if (typeof views[tab] !== 'function') return;
+  const viewSeq = ++viewRenderSeq;
+  const renderedTab = tab;
+  const viewFailed = e => {
+    if (viewSeq !== viewRenderSeq || tab !== renderedTab) return;
+    console.error('ClanPulse view render failed:', e);
+    const body = document.getElementById('body');
+    if (body) body.innerHTML = failBox(e && e.message ? e.message : String(e));
+  };
+  try { Promise.resolve(views[tab]()).catch(viewFailed); }
+  catch (e) { viewFailed(e); }
 }
 
 const jumpTo = async (view, marker) => {
@@ -2877,6 +2895,7 @@ async function viewPulse() {
 }
 
 function render() {
+  if (!clan) return renderHub();
   const tabs = [['dash', 'Дашборд'], ['quests', 'Квесты недели'], ['clan', 'Клан'], ['rating', 'Рейтинг']];
   if (can('match')) tabs.push(['match', 'Новый бой']);
   tabs.push(['history', 'История'], ['stats', 'Аналитика'], ['pulse', 'Пульс'], ['maps', 'Карты'], ['calc', 'Калькулятор'], ['ttk', 'Калькулятор ТТК'], ['builds', 'Сборки сообщества'], ['tierlists', 'Конструктор тир-листов'], ['seasons', 'Сезоны'], ['polls', 'Опросы'], ['tactics', 'Тактика'], ['events', 'События'], ['tours', 'Турниры'], ['chat', 'Чат клана'], ['team', 'Команда']);
@@ -3460,9 +3479,9 @@ async function loadReactions(kind, ids){
 }
 function renderReacts(kind, msgId, reacts){
   const rows = REACT_EMOJIS.map(em => {
-    const list = reacts.filter(r=>r.emoji===em);
+    const list = (reacts || []).filter(r=>r && r.emoji===em);
     const mine = list.some(r=>r.user_id===user.id);
-    return `<button class="react ${mine?'on':''}" data-react="${kind}" data-mid="${msgId}" data-emoji="${escAttr(em)}">${em}${list.length?` ${list.length}`:''}</button>`;
+    return `<button class="react ${mine?'on':''}" data-react="${escAttr(kind)}" data-mid="${escAttr(msgId)}" data-emoji="${escAttr(em)}">${em}${list.length?` ${list.length}`:''}</button>`;
   }).join('');
   return `<div class="reacts">${rows}</div>`;
 }
@@ -3720,8 +3739,209 @@ async function viewVerification() {
   };
 }
 
+var ADMIN_INSPECT_SECTIONS = [
+  ['overview', 'Обзор'], ['chat', 'Чат'], ['maps', 'Карты'], ['tactics', 'Тактики'], ['members', 'Состав'],
+  ['events', 'События'], ['matches', 'Бои'], ['polls', 'Опросы'], ['quests', 'Квесты'], ['seasons', 'Сезоны'],
+  ['tournaments', 'Турниры'], ['treasury', 'Казна'], ['audit', 'Журнал'], ['all', 'Всё']
+];
+
+var ADMIN_INSPECT_TABLES = [
+  'clans', 'clan_members', 'clan_applications', 'clan_invites', 'clan_role_permissions',
+  'clan_messages', 'clan_channels', 'message_reactions',
+  'tactics_plans', 'tactics_gallery', 'tactics_gallery_likes',
+  'clan_events', 'event_rsvps', 'event_signups', 'event_slots',
+  'clan_polls', 'clan_poll_votes', 'clan_quests', 'clan_weekly_quests',
+  'clan_seasons', 'clan_season_results', 'clan_tournaments', 'clan_player_badges', 'player_badges',
+  'clan_treasury', 'clan_audit_log', 'clan_digests', 'clan_verifications', 'clan_bot_settings', 'clan_subscriptions',
+  'matches', 'match_stats', 'players', 'player_totals', 'squads', 'nick_claims', 'activity_events'
+];
+
+function adminInspectText(v) { return v === null || v === undefined || v === '' ? '—' : String(v); }
+function adminInspectDate(v) { try { return v ? fmtTime(v) : '—'; } catch (e) { return adminInspectText(v); } }
+function adminInspectJSON(v) { try { return typeof v === 'string' ? v : JSON.stringify(v, null, 1); } catch (e) { return String(v); } }
+function adminInspectSnippet(v, max) {
+  var s = adminInspectJSON(v); if (s === undefined || s === null) return '—'; s = String(s); return s.length > (max || 800) ? s.slice(0, max || 800) + '…' : s;
+}
+function adminInspectTable(rows, max) {
+  var list = (rows || []).slice(0, max || 300); if (!list.length) return '<p class="mut">Нет записей.</p>';
+  var keys = []; list.forEach(r => Object.keys(r || {}).forEach(k => { if (keys.indexOf(k) < 0) keys.push(k); })); keys.sort();
+  return '<div class="wrap"><table class="admin-inspect-table"><tr>' + keys.map(k => '<th>' + esc(k) + '</th>').join('') + '</tr>' +
+    list.map(r => '<tr>' + keys.map(k => { var val = adminInspectSnippet((r || {})[k], 500); return '<td title="' + escAttr(adminInspectSnippet((r || {})[k], 2000)) + '">' + esc(val) + '</td>'; }).join('') + '</tr>').join('') +
+    '</table></div>' + ((rows || []).length > list.length ? '<p class="mut">Показаны последние / первые ' + list.length + ' записей из ' + (rows || []).length + '.</p>' : '');
+}
+async function adminInspectQuery(clanId, table, build, limit) {
+  try {
+    var q = sb.from(table).select('*').eq('clan_id', clanId); q = build ? build(q) : q; if (limit) q = q.limit(limit); else q = q.limit(500);
+    var r = await q; return { rows: r.data || [], error: r.error || null };
+  } catch (e) { return { rows: [], error: e }; }
+}
+async function adminInspectQueryByIds(table, field, ids, limit) {
+  if (!ids || !ids.length) return { rows: [], error: null };
+  try { var r = await sb.from(table).select('*').in(field, ids).limit(limit || 500); return { rows: r.data || [], error: r.error || null }; }
+  catch (e) { return { rows: [], error: e }; }
+}
+function adminInspectError(label, error) { return error ? '<p class="err">' + esc(label + ': ' + ((error.message) || error)) + '</p>' : ''; }
+
+async function adminInspectContent(clanId, target, section) {
+  target = target || {}; section = section || 'overview';
+  if (section === 'all') {
+    var blocks = await Promise.all(ADMIN_INSPECT_TABLES.map(async function (table) {
+      if (table === 'clans') {
+        try { var one = await sb.from('clans').select('*').eq('id', clanId).limit(1); return { table: table, rows: one.data || [], error: one.error || null }; }
+        catch (e) { return { table: table, rows: [], error: e }; }
+      }
+      if (table === 'match_stats' || table === 'message_reactions' || table === 'event_rsvps' || table === 'event_signups' || table === 'event_slots' || table === 'tactics_gallery_likes' || table === 'clan_poll_votes') {
+        // These tables don't always carry clan_id; load them from clan-linked ids below.
+        if (table === 'match_stats') {
+          var matchIdsRes = await adminInspectQuery(clanId, 'matches', function (q) { return q; }, 500); var matchIds = (matchIdsRes.rows || []).map(x => x.id).filter(Boolean);
+          var extra = await adminInspectQueryByIds('match_stats', 'match_id', matchIds, 500); return { table: table, rows: extra.rows, error: extra.error };
+        }
+        if (table === 'clan_poll_votes') {
+          var pollsRes = await adminInspectQuery(clanId, 'clan_polls', null, 500); var pollIds = (pollsRes.rows || []).map(x => x.id).filter(Boolean);
+          var pv = await adminInspectQueryByIds('clan_poll_votes', 'poll_id', pollIds, 500); return { table: table, rows: pv.rows, error: pv.error };
+        }
+        if (table === 'event_rsvps' || table === 'event_signups' || table === 'event_slots') {
+          var evRes = await adminInspectQuery(clanId, 'clan_events', null, 500); var eventIds = (evRes.rows || []).map(x => x.id).filter(Boolean);
+          var ex = await adminInspectQueryByIds(table, 'event_id', eventIds, 500); return { table: table, rows: ex.rows, error: ex.error };
+        }
+        if (table === 'message_reactions') {
+          var chatRes = await adminInspectQuery(clanId, 'clan_messages', null, 500); var messageIds = (chatRes.rows || []).map(x => x.id).filter(Boolean);
+          var mr = await adminInspectQueryByIds('message_reactions', 'message_id', messageIds, 500); return { table: table, rows: mr.rows, error: mr.error };
+        }
+        if (table === 'tactics_gallery_likes') {
+          var galRes = await adminInspectQuery(clanId, 'tactics_gallery', null, 500); var galleryIds = (galRes.rows || []).map(x => x.id).filter(Boolean);
+          var gl = await adminInspectQueryByIds('tactics_gallery_likes', 'gallery_id', galleryIds, 500); return { table: table, rows: gl.rows, error: gl.error };
+        }
+      }
+      var r = await adminInspectQuery(clanId, table, table === 'clan_messages' || table === 'clan_events' || table === 'matches' ? function (q) { return q.order('created_at', { ascending: false }); } : null, 500);
+      return { table: table, rows: r.rows, error: r.error };
+    }));
+    return blocks.map(function (b) { return '<details class="admin-inspect-details"><summary>' + esc(b.table) + ' · ' + (b.rows || []).length + '</summary>' + adminInspectError(b.table, b.error) + adminInspectTable(b.rows, 200) + '</details>'; }).join('');
+  }
+
+  if (section === 'chat') {
+    var chat = await adminInspectQuery(clanId, 'clan_messages', function (q) { return q.order('created_at', { ascending: true }); }, 500);
+    var chatIds = (chat.rows || []).map(x => x.id).filter(Boolean); var reactions = await adminInspectQueryByIds('message_reactions', 'message_id', chatIds, 500); var channels = await adminInspectQuery(clanId, 'clan_channels', null, 100);
+    // clan_channels rows don't all have clan_id; harmlessly supplement
+    var channelRows = channels.rows || [];
+    if (!channelRows.length) { try { var cr = await sb.from('clan_channels').select('*').eq('clan_id', clanId).limit(100); channelRows = cr.data || []; } catch (e) {} }
+    var reactionMap = {}; (reactions.rows || []).forEach(function (r) { reactionMap[r.message_id] = (reactionMap[r.message_id] || 0) + 1; });
+    var messagesHTML = (chat.rows || []).length ? chat.rows.map(function (m) {
+      return '<article class="admin-chat-msg"><div class="admin-chat-meta"><b>' + esc(m.author_name || m.nick || m.source || 'Игрок') + '</b><span>' + esc(adminInspectDate(m.created_at)) + '</span></div><p>' + esc(m.body || '') + '</p><small>' + esc(m.reply_to ? 'ответ на ' + m.reply_to : '') + esc(m.pinned_at ? ' · закреплено' : '') + ' · реакции ' + (reactionMap[m.id] || 0) + '</small></article>';
+    }).join('') : '<p class="mut">Чат пуст.</p>';
+    return adminInspectError('Чат', chat.error) + messagesHTML + '<h3>Каналы</h3>' + adminInspectTable(channelRows, 100) + adminInspectError('Реакции', reactions.error);
+  }
+
+  if (section === 'maps' || section === 'tactics') {
+    var plansRes = await adminInspectQuery(clanId, 'tactics_plans', null, 200); var plans = plansRes.rows || [];
+    var galleryRes = await adminInspectQuery(clanId, 'tactics_gallery', function (q) { return q.order('created_at', { ascending: false }); }, 200); var gallery = galleryRes.rows || [];
+    var plansHTML = plans.length ? plans.map(function (p) {
+      var map = (typeof TAC_MAPS !== 'undefined' && TAC_MAPS[p.map_key]) || {}; var marks = p.marks || {}; var counts = Object.keys(marks).map(function (k) { var v = marks[k]; return k + ': ' + (Array.isArray(v) ? v.length : (v ? 1 : 0)); }).join(' · ');
+      return '<article class="admin-map-card"><div class="admin-map-head"><b>' + esc(map.name || p.map_key || 'Карта') + '</b><small>версия ' + esc(adminInspectText(p.version)) + ' · ' + esc(adminInspectDate(p.updated_at)) + '</small></div>' +
+        (map.file ? '<img src="' + escAttr(map.file) + '" alt="" loading="lazy">' : '') +
+        '<p>' + esc(counts || 'нет меток') + '</p><details><summary>Сырые метки</summary><pre>' + esc(adminInspectSnippet(p.marks || {}, 12000)) + '</pre></details></article>';
+    }).join('') : '<p class="mut">Нет сохранённых карт.</p>';
+    var galleryHTML = gallery.length ? gallery.map(function (g) {
+      var map = (typeof TAC_MAPS !== 'undefined' && TAC_MAPS[g.map_key]) || {}; var marks = g.marks || {}; var counts = Object.keys(marks).map(function (k) { var v = marks[k]; return k + ': ' + (Array.isArray(v) ? v.length : (v ? 1 : 0)); }).join(' · ');
+      return '<article class="admin-map-card"><div class="admin-map-head"><b>' + esc(g.title || 'Тактика') + '</b><small>' + esc(map.name || g.map_key || '') + ' · ' + esc(adminInspectDate(g.created_at)) + '</small></div>' +
+        (map.file ? '<img src="' + escAttr(map.file) + '" alt="" loading="lazy">' : '') +
+        '<p>' + esc(adminInspectText(g.author_nick)) + ' · ' + esc(counts || 'нет меток') + '</p><p>' + esc(g.notes || '') + '</p><details><summary>Сырые метки</summary><pre>' + esc(adminInspectSnippet(g.marks || {}, 12000)) + '</pre></details></article>';
+    }).join('') : '<p class="mut">В галерее тактик нет записей.</p>';
+    return adminInspectError('Карты', plansRes.error) + '<h3>Сохранённые карты клана</h3>' + plansHTML + adminInspectError('Галерея', galleryRes.error) + '<h3>Опубликованные тактики</h3>' + galleryHTML;
+  }
+
+  if (section === 'members') {
+    var mem = await adminInspectQuery(clanId, 'clan_members', null, 500); var playersRes = await adminInspectQuery(clanId, 'players', null, 500); var squadsRes = await adminInspectQuery(clanId, 'squads', null, 500); var appsRes = await adminInspectQuery(clanId, 'clan_applications', null, 200); var nickRes = await adminInspectQuery(clanId, 'nick_claims', null, 200);
+    return adminInspectError('Участники', mem.error) + '<h3>Clan members</h3>' + adminInspectTable(mem.rows) + adminInspectError('Состав', playersRes.error) + '<h3>Игроки</h3>' + adminInspectTable(playersRes.rows) + adminInspectError('Отряды', squadsRes.error) + '<h3>Отряды</h3>' + adminInspectTable(squadsRes.rows) + adminInspectError('Заявки', appsRes.error) + '<h3>Заявки</h3>' + adminInspectTable(appsRes.rows, 100) + adminInspectError('Ники', nickRes.error) + '<h3>Привязки ников</h3>' + adminInspectTable(nickRes.rows, 100);
+  }
+
+  if (section === 'events') {
+    var eventsRes = await adminInspectQuery(clanId, 'clan_events', function (q) { return q.order('starts_at', { ascending: false }); }, 300); var eventIds = (eventsRes.rows || []).map(x => x.id).filter(Boolean);
+    var rsvpsRes = await adminInspectQueryByIds('event_rsvps', 'event_id', eventIds, 500); var signupsRes = await adminInspectQueryByIds('event_signups', 'event_id', eventIds, 500); var slotsRes = await adminInspectQueryByIds('event_slots', 'event_id', eventIds, 500);
+    return adminInspectError('События', eventsRes.error) + adminInspectTable(eventsRes.rows, 300) + adminInspectError('RSVP', rsvpsRes.error) + '<h3>Ответы</h3>' + adminInspectTable(rsvpsRes.rows, 300) + adminInspectError('Записи', signupsRes.error) + '<h3>Записи</h3>' + adminInspectTable(signupsRes.rows, 300) + adminInspectError('Слоты', slotsRes.error) + '<h3>Слоты</h3>' + adminInspectTable(slotsRes.rows, 300);
+  }
+
+  if (section === 'matches') {
+    var matchRes = await adminInspectQuery(clanId, 'matches', function (q) { return q.order('played_at', { ascending: false }); }, 200); var matchIds = (matchRes.rows || []).map(x => x.id).filter(Boolean); var statsRes = await adminInspectQueryByIds('match_stats', 'match_id', matchIds, 500); var playersMatchRes = await adminInspectQuery(clanId, 'players', null, 500); var squadsMatchRes = await adminInspectQuery(clanId, 'squads', null, 500);
+    return adminInspectError('Бои', matchRes.error) + adminInspectTable(matchRes.rows, 200) + adminInspectError('Статистика', statsRes.error) + '<h3>Статистика боёв</h3>' + adminInspectTable(statsRes.rows, 500) + adminInspectError('Игроки', playersMatchRes.error) + adminInspectTable(playersMatchRes.rows, 300) + adminInspectError('Отряды', squadsMatchRes.error) + adminInspectTable(squadsMatchRes.rows, 300);
+  }
+
+  if (section === 'polls') {
+    var pollsRes = await adminInspectQuery(clanId, 'clan_polls', function (q) { return q.order('created_at', { ascending: false }); }, 200); var pollIds = (pollsRes.rows || []).map(x => x.id).filter(Boolean); var votesRes = await adminInspectQueryByIds('clan_poll_votes', 'poll_id', pollIds, 500);
+    return adminInspectError('Опросы', pollsRes.error) + adminInspectTable(pollsRes.rows, 200) + adminInspectError('Голоса', votesRes.error) + '<h3>Голоса</h3>' + adminInspectTable(votesRes.rows, 500);
+  }
+
+  if (section === 'quests') {
+    var questsRes = await adminInspectQuery(clanId, 'clan_quests', null, 300); var weeklyRes = await adminInspectQuery(clanId, 'clan_weekly_quests', null, 300); var activityRes = await adminInspectQuery(clanId, 'activity_events', function (q) { return q.order('created_at', { ascending: false }); }, 300); var badgesRes = await adminInspectQuery(clanId, 'clan_player_badges', null, 300); var playerBadgesRes = await adminInspectQuery(clanId, 'player_badges', null, 300); var digestRes = await adminInspectQuery(clanId, 'clan_digests', null, 100); var botSettingsRes = await adminInspectQuery(clanId, 'clan_bot_settings', null, 100); var subsRes = await adminInspectQuery(clanId, 'clan_subscriptions', null, 100);
+    return adminInspectError('Квесты', questsRes.error) + adminInspectTable(questsRes.rows, 300) + adminInspectError('Недельные', weeklyRes.error) + '<h3>Недельные квесты</h3>' + adminInspectTable(weeklyRes.rows, 300) + adminInspectError('Активность', activityRes.error) + '<h3>Активность</h3>' + adminInspectTable(activityRes.rows, 300) + adminInspectError('Бейджи', badgesRes.error) + adminInspectTable(badgesRes.rows, 300) + adminInspectError('Бейджи игроков', playerBadgesRes.error) + adminInspectTable(playerBadgesRes.rows, 300) + adminInspectError('Дайджесты', digestRes.error) + adminInspectTable(digestRes.rows, 100) + adminInspectError('Настройки бота', botSettingsRes.error) + adminInspectTable(botSettingsRes.rows, 100) + adminInspectError('Подписка', subsRes.error) + adminInspectTable(subsRes.rows, 100);
+  }
+
+  if (section === 'seasons') {
+    var seasonsRes = await adminInspectQuery(clanId, 'clan_seasons', function (q) { return q.order('starts_at', { ascending: false }); }, 100); var seasonIds = (seasonsRes.rows || []).map(x => x.id).filter(Boolean); var resultsRes = seasonIds.length ? await (async function () { try { var r = await sb.from('clan_season_results').select('*').in('season_id', seasonIds).limit(500); return { rows: r.data || [], error: r.error || null }; } catch (e) { return { rows: [], error: e }; } })() : { rows: [], error: null };
+    return adminInspectError('Сезоны', seasonsRes.error) + adminInspectTable(seasonsRes.rows, 100) + adminInspectError('Итоги', resultsRes.error) + '<h3>Итоги сезонов</h3>' + adminInspectTable(resultsRes.rows, 500);
+  }
+
+  if (section === 'tournaments') {
+    var tournRes = await adminInspectQuery(clanId, 'clan_tournaments', function (q) { return q.order('starts_at', { ascending: false }); }, 200); var tournMatchRes = await adminInspectQuery(clanId, 'matches', null, 100); var playersTournRes = await adminInspectQuery(clanId, 'players', null, 500);
+    return adminInspectError('Турниры', tournRes.error) + adminInspectTable(tournRes.rows, 200) + adminInspectError('Бои', tournMatchRes.error) + adminInspectTable(tournMatchRes.rows, 100) + adminInspectError('Игроки', playersTournRes.error) + adminInspectTable(playersTournRes.rows, 300);
+  }
+
+  if (section === 'treasury') {
+    var treasuryRes = await adminInspectQuery(clanId, 'clan_treasury', function (q) { return q.order('created_at', { ascending: false }); }, 300); var memTreasuryRes = await adminInspectQuery(clanId, 'clan_members', null, 500);
+    return adminInspectError('Казна', treasuryRes.error) + adminInspectTable(treasuryRes.rows, 300) + adminInspectError('Участники', memTreasuryRes.error) + adminInspectTable(memTreasuryRes.rows, 300);
+  }
+
+  if (section === 'audit') {
+    var auditRes = await adminInspectQuery(clanId, 'clan_audit_log', function (q) { return q.order('created_at', { ascending: false }); }, 300); return adminInspectError('Журнал', auditRes.error) + adminInspectTable(auditRes.rows, 300);
+  }
+
+  // overview
+  var counts = await Promise.all([
+    adminInspectQuery(clanId, 'clan_members', null, 500), adminInspectQuery(clanId, 'players', null, 500), adminInspectQuery(clanId, 'clan_messages', null, 500),
+    adminInspectQuery(clanId, 'tactics_plans', null, 500), adminInspectQuery(clanId, 'tactics_gallery', null, 500), adminInspectQuery(clanId, 'clan_events', null, 500), adminInspectQuery(clanId, 'matches', null, 500)
+  ]);
+  var fields = ['id','name','faction','tier','about','contact','open_slots','verified_tier','created_at','updated_at','owner_id','avatar_url','chat_mode','clan_id'];
+  var targetHTML = fields.map(function (k) { return '<tr><td>' + esc(k) + '</td><td>' + esc(adminInspectSnippet(target[k], 1000)) + '</td></tr>'; }).join('');
+  var statCards = ['Участники','Игроки','Чат','Карты','Тактики','События','Бои'].map(function (label, i) { return '<div class="stat"><b>' + (counts[i].rows || []).length + '</b><span>' + esc(label) + '</span></div>'; }).join('');
+  var restHTML = Object.keys(target).filter(function (k) { return fields.indexOf(k) < 0; }).map(function (k) { return '<tr><td>' + esc(k) + '</td><td>' + esc(adminInspectSnippet(target[k], 1000)) + '</td></tr>'; }).join('');
+  return '<div class="topcard">' + statCards + '</div><div class="wrap"><table>' + targetHTML + restHTML + '</table></div>';
+}
+
+async function renderAdminClanInspect(clanId, section) {
+  var body = document.getElementById('body'); if (!body) return;
+  body.innerHTML = '<div class="card"><p class="mut">Загружаю клан…</p></div>';
+  if (!isAdmin) return body.innerHTML = '<div class="card err">Нет прав платформенного админа.</div>';
+  section = section || 'overview';
+  var clansRes = await (async function () { try { var r = await sb.from('clans').select('*').order('name').limit(500); return { rows: r.data || [], error: r.error || null }; } catch (e) { return { rows: [], error: e }; } })();
+  var clans = clansRes.rows || []; var chosen = clans.find(c => c.id === clanId); var id = chosen ? chosen.id : (clans[0] ? clans[0].id : '');
+  var target = chosen || clans[0] || null;
+  var clanOptions = clans.map(function (c) { return '<option value="' + escAttr(c.id) + '"' + (c.id === id ? ' selected' : '') + '>' + esc(c.name || c.id) + '</option>'; }).join('');
+  var sectionTabs = ADMIN_INSPECT_SECTIONS.map(function (s) { return '<button type="button" class="ghost ' + (section === s[0] ? 'on' : '') + '" data-admin-inspect-section="' + escAttr(s[0]) + '">' + esc(s[1]) + '</button>'; }).join('');
+  var header = '<div class="card admin-inspect">' +
+    '<div class="top"><div><h2 style="margin:0">Просмотреть клан · read-only</h2><p class="mut" style="margin:4px 0 0;font-size:12px">Только чтение. Ничего не меняется, уведомления не отправляются.</p></div><button class="ghost" data-admin-inspect-back>← Модерация</button></div>' +
+    adminInspectError('Список кланов', clansRes.error) +
+    '<div class="row" style="margin:10px 0;gap:8px;flex-wrap:wrap"><select id="adminInspectClan" style="min-width:240px"' + (!clans.length ? ' disabled' : '') + '>' + (clanOptions || '<option value="">Нет кланов</option>') + '</select><b>' + esc((target && target.name) || '—') + '</b></div>' +
+    '<div class="tabs admin-inspect-tabs">' + sectionTabs + '</div></div>';
+  if (!id) { body.innerHTML = header + '<div class="card empty"><p class="mut">Кланы не найдены.</p></div>'; bindAdminInspectEvents(); return; }
+  var content = await adminInspectContent(id, target, section);
+  body.innerHTML = header + '<div class="card admin-inspect-content">' + content + '</div>';
+  bindAdminInspectEvents();
+}
+
+function bindAdminInspectEvents() {
+  var body = document.getElementById('body'); if (!body) return;
+  var clanSel = body.querySelector('#adminInspectClan');
+  var currentSectionBtn = body.querySelector('.admin-inspect-tabs [data-admin-inspect-section].on'); var section = currentSectionBtn ? currentSectionBtn.getAttribute('data-admin-inspect-section') : 'overview';
+  var clanId = clanSel ? clanSel.value : '';
+  body.querySelectorAll('[data-admin-inspect-back]').forEach(function (b) { b.onclick = function () { viewAdmin(); }; });
+  if (clanSel) clanSel.onchange = function () { renderAdminClanInspect(clanSel.value, section); };
+  body.querySelectorAll('[data-admin-inspect-section]').forEach(function (b) { b.onclick = function () { renderAdminClanInspect(clanId, b.getAttribute('data-admin-inspect-section')); }; });
+}
+
 function bindFeedbackAdminEvents() {
   const body = document.getElementById('body'); if (!body) return;
+  const adminInspectOpen = body.querySelector('[data-admin-inspect-open]');
+  if (adminInspectOpen) adminInspectOpen.onclick = () => renderAdminClanInspect();
   body.querySelectorAll('[data-feedback-status]').forEach(sel => sel.onchange = async () => {
     const { error: e } = await sb.from('feedback_reports').update({ status: sel.value }).eq('id', sel.dataset.feedbackStatus);
     if (e) return alert(e.message); viewAdmin();
@@ -3770,6 +3990,7 @@ async function viewAdmin() {
     : errRows.length ? `<div class="wrap"><table><tr><th>Когда</th><th>Страница</th><th>Ошибка</th><th>Где</th><th></th></tr>
       ${errRows.map(x => `<tr><td>${esc(fmtTime(x.created_at))}</td><td>${esc(x.page || '—')}</td><td><b>${esc(x.message)}</b>${x.stack ? `<details><summary class="mut">stack</summary><pre style="white-space:pre-wrap;font-size:11px">${esc(x.stack)}</pre></details>` : ''}</td><td class="mut">${esc((x.source || '—') + (x.line ? ':' + x.line : ''))}<br>${esc(x.build || '')}${x.user_id ? ' · ' + esc(String(x.user_id).slice(0, 8)) : ''}</td><td><button class="ghost" data-err-del="${escAttr(x.id)}">Удалить</button></td></tr>`).join('')}</table></div>`
     : '<p class="mut">Ошибок нет — это хороший знак.</p>'}</div>`;
+  const adminInspectCard = `<div class="card admin-inspect-launch"><div class="top"><div><h2 style="margin:0">Просмотреть клан</h2><p class="mut" style="margin:4px 0 0;font-size:12px">Read-only обзор любого клана: чат, карты, тактики и всё остальное. Ничего не меняется, уведомления не отправляются.</p></div><button type="button" class="ghost" data-admin-inspect-open>Просмотреть</button></div></div>`;
   const metricsCard = `<div class="card"><h2>Метрики воронки</h2>
     <div class="topcard" style="margin-top:8px">
       <div class="stat"><b>${count('sign_in')}</b><span>входов</span></div>
@@ -3787,11 +4008,11 @@ async function viewAdmin() {
     if (verificationRes.error) error = verificationRes.error; else data = verificationRes.data || [];
   } catch (e) { error = e; }
   if (error) {
-    body.innerHTML = feedbackCard + metricsCard + errorsCard + reportsCard + failBox(error);
+    body.innerHTML = adminInspectCard + feedbackCard + metricsCard + errorsCard + reportsCard + failBox(error);
     bindFeedbackAdminEvents(); return;
   }
   const urls = await Promise.all(data.map(v => sb.storage.from('verification-proofs').createSignedUrl(v.proof_path, 900)));
-  body.innerHTML = feedbackCard + metricsCard + errorsCard + reportsCard + (data.length ? data.map((v, i) => { const u = urls[i].data && urls[i].data.signedUrl; return `<div class="card">
+  body.innerHTML = adminInspectCard + feedbackCard + metricsCard + errorsCard + reportsCard + (data.length ? data.map((v, i) => { const u = urls[i].data && urls[i].data.signedUrl; return `<div class="card">
     <h2>${esc(v.clan_name)} · тир ${v.requested_tier}</h2>
     <p class="mut">Название в игре: ${esc(v.ingame_name || '—')}${v.note ? ' · ' + esc(v.note) : ''}</p>
     ${u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer"><img src="${esc(u)}" alt="" style="max-width:100%;border-radius:8px"></a>` : '<p class="err">Скриншот не загрузился</p>'}
@@ -5645,7 +5866,7 @@ const CAP_SIDES = { neutral: ['Нейтр', '#9aa3c7'], ally: ['Своя', '#2f9
 const capState = () => {
   const m = TAC_MAPS[TAC.map];
   const d = Array.isArray(m && m.caps) ? m.caps : [];
-  if (!TAC_PLAN.caps) TAC_PLAN.caps = {};
+  TAC_PLAN.caps = tacObjectOrEmpty(TAC_PLAN.caps);
   if (!Array.isArray(TAC_PLAN.caps[TAC.map]))
     TAC_PLAN.caps[TAC.map] = d.map((c, i) => ({ x: c[0], y: c[1], side: 'neutral', letter: String.fromCharCode(65 + i) }));
   return TAC_PLAN.caps[TAC.map];
@@ -5673,15 +5894,23 @@ const parseLinks = text => {
 const linksHtml = links => (Array.isArray(links) ? links : []).filter(l => l && l.url && l.url.startsWith('http')).slice(0, 6)
   .map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" class="lnk">${esc(l.name || l.url)}</a>`).join('');
 const saveLocalPlan = () => {
+  if (!clan) return;
   try { localStorage.setItem('cp_tac_' + clan.id, JSON.stringify({ v: 4, maps: TAC_PLAN.maps, ver: TAC_PLAN.ver || {}, caps: TAC_PLAN.caps || {} })); }
   catch (e) {}
 };
 
+function tacObjectOrEmpty(v) { return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; }
 function tacPlan() {
-  if (TAC_PLAN) return TAC_PLAN;
-  let o = null;
-  try { o = JSON.parse(localStorage.getItem('cp_tac_' + clan.id) || 'null'); } catch (e) {}
-  TAC_PLAN = { maps: (o && o.maps) || {}, ver: (o && o.ver) || {}, caps: (o && o.caps) || {} };
+  if (!TAC_PLAN) {
+    let o = null;
+    try { o = JSON.parse(localStorage.getItem('cp_tac_' + clan.id) || 'null'); } catch (e) {}
+    o = tacObjectOrEmpty(o);
+    TAC_PLAN = { maps: tacObjectOrEmpty(o.maps), ver: tacObjectOrEmpty(o.ver), caps: tacObjectOrEmpty(o.caps) };
+  } else {
+    TAC_PLAN.maps = tacObjectOrEmpty(TAC_PLAN.maps);
+    TAC_PLAN.ver = tacObjectOrEmpty(TAC_PLAN.ver);
+    TAC_PLAN.caps = tacObjectOrEmpty(TAC_PLAN.caps);
+  }
   Object.keys(TAC_MAPS).forEach(k => { if (!Array.isArray(TAC_PLAN.maps[k])) TAC_PLAN.maps[k] = []; });
   return TAC_PLAN;
 }
@@ -5695,11 +5924,25 @@ function tacSave(keepRedo) {
     sb.rpc('save_tactics_plan', { p_clan: clan.id, p_map: map, p_marks: TAC_PLAN.maps[map] || [], p_caps: (TAC_PLAN.caps && TAC_PLAN.caps[map]) || [] })
       .then(({ data, error }) => {
         if (!error) { if (typeof data === 'number') TAC_PLAN.ver[map] = data; }
-        else if (!TAC_SAVE_WARNED) { TAC_SAVE_WARNED = true; toast('Не удалось сохранить план на сервере — работает локально'); }
-      }).catch(() => {});
+        else warnTacSave();
+      }).catch(warnTacSave);
   }, 500);
 }
 let TAC_SAVE_WARNED = false;
+function warnTacSave() { if (!TAC_SAVE_WARNED) { TAC_SAVE_WARNED = true; toast('Не удалось сохранить план на сервере — работает локально'); } }
+async function tacSaveAll() {
+  clearTimeout(TAC_SAVE); saveLocalPlan();
+  if (!sb || !clan || !user) return true;
+  if (!canEdit()) return false;
+  let ok = true;
+  await Promise.all(Object.keys(TAC_MAPS).map(async map => {
+    try {
+      const { data, error } = await sb.rpc('save_tactics_plan', { p_clan: clan.id, p_map: map, p_marks: (TAC_PLAN && TAC_PLAN.maps && TAC_PLAN.maps[map]) || [], p_caps: (TAC_PLAN && TAC_PLAN.caps && TAC_PLAN.caps[map]) || [] });
+      if (error) { ok = false; warnTacSave(); } else if (typeof data === 'number') { TAC_PLAN.ver = TAC_PLAN.ver || {}; TAC_PLAN.ver[map] = data; }
+    } catch (e) { ok = false; warnTacSave(); }
+  }));
+  return ok;
+}
 
 // Загрузить общий план клана из базы. Возвращает true, если данные изменились.
 async function tacLoadRemote() {
@@ -5724,15 +5967,17 @@ async function tacLoadRemote() {
 // Рисует одну метку. Координаты хранятся в долях карты (0..1), поэтому
 // разметка не зависит от размера экрана и resolution-independent при экспорте.
 function tacPaint(ctx, W, H, s, view) {
+  if (!s || typeof s !== 'object') return;
   if (s.t === 'stamp') return tacStamp(ctx, W, H, s, view || 1);
-  const pts = s.pts;
-  if (!pts || !pts.length) return;
+  const pts = (Array.isArray(s.pts) ? s.pts : []).filter(p => Array.isArray(p) && p.length >= 2 &&
+    Number.isFinite(Number(p[0])) && Number.isFinite(Number(p[1]))).map(p => [Number(p[0]), Number(p[1])]);
+  if (!pts.length) return;
   const P = i => [pts[i][0] * W, pts[i][1] * H];
   ctx.save();
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   ctx.globalCompositeOperation = s.t === 'erase' ? 'destination-out' : 'source-over';
-  ctx.strokeStyle = s.c; ctx.fillStyle = s.c;
-  ctx.lineWidth = Math.max(1, (s.w || 0.004) * W);
+  ctx.strokeStyle = typeof s.c === 'string' && s.c ? s.c : '#ff2d55'; ctx.fillStyle = ctx.strokeStyle;
+  ctx.lineWidth = Math.max(1, (Number(s.w) || 0.004) * W);
   if (s.t === 'line' || s.t === 'arrow') {
     const a = P(0), b = P(pts.length - 1);
     ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
@@ -5761,7 +6006,7 @@ function tacPaint(ctx, W, H, s, view) {
 // view — текущий зум, чтобы на экране метка росла медленнее карты и не закрывала её.
 function tacStamp(ctx, W, H, s, view) {
   const p = s.pts && s.pts[0];
-  if (!p) return;
+  if (!Array.isArray(p) || p.length < 2 || !Number.isFinite(Number(p[0])) || !Number.isFinite(Number(p[1]))) return;
   const side = s.side === 'enemy' ? 'enemy' : 'ally';
   const col = TAC_SIDE[side][1];
   ctx.save();
@@ -6089,10 +6334,13 @@ async function sendTacticCard(g, to) {
   toast('Тактика отправлена в чат');
 }
 
+let galleryRenderSeq = 0;
 async function renderGallery(hostOverride) {
   const host = hostOverride || document.getElementById('tac_gallery');
   if (!host) return;
   if (!sb || !clan) { host.innerHTML = '<p class="mut">Галерея доступна после входа в клан.</p>'; return; }
+  const renderSeq = ++galleryRenderSeq;
+  try {
   const lk = user ? await sb.from('tactics_gallery_likes').select('gallery_id').eq('user_id', user.id) : { data: [] };
   const liked = new Set((lk.data || []).map(x => x.gallery_id));
   const lc = await sb.from('tactics_gallery_likes').select('gallery_id');
@@ -6101,15 +6349,17 @@ async function renderGallery(hostOverride) {
   const { data, error } = await sb.from('tactics_gallery')
     .select('id,map_key,title,notes,marks,author_id,author_nick,created_at,pinned')
     .eq('clan_id', clan.id).order('pinned', { ascending: false }).order('created_at', { ascending: false }).limit(30);
+  if (renderSeq !== galleryRenderSeq || !host.isConnected) return;
   if (error || !Array.isArray(data)) {
-    host.innerHTML = '<p class="mut">Галерея недоступна — примени в Supabase SQL-файл <b>tactics_collab.sql</b>.</p>';
+    host.innerHTML = '<p class="mut">Галерея недоступна — примени в Supabase SQL-файл <b>supabase/tactics_collab.sql</b>.</p>';
     return;
   }
   if (!data.length) {
     host.innerHTML = '<p class="mut">Тактик пока нет. Нажми «Поделиться с кланом», чтобы опубликовать текущий план.</p>';
     return;
   }
-  host.innerHTML = data.map(g => {
+  if (renderSeq !== galleryRenderSeq || !host.isConnected) return;
+  host.innerHTML = data.filter(g => g && typeof g === 'object').map(g => {
     const likes = likeCounts[g.id] || 0;
     return `<div class="tac-gitem" data-gid="${esc(g.id)}">
     <canvas class="tac-gthumb" width="200" height="130"></canvas>
@@ -6204,6 +6454,10 @@ async function renderGallery(hostOverride) {
     renderGallery();
     toast('Тактика удалена');
   });
+  } catch (e) {
+    if (renderSeq !== galleryRenderSeq) return;
+    host.innerHTML = '<p class="mut">Галерея недоступна — примени в Supabase SQL-файл <b>supabase/tactics_collab.sql</b>.</p>';
+  }
 }
 
 function viewTactics() {
@@ -6275,8 +6529,7 @@ function viewTactics() {
       <button class="tac-tool" id="tac_png">${TAC_ACT_ICON.png}<span>Скачать PNG</span></button>
       <button class="tac-tool" id="tac_share">${TAC_ACT_ICON.share}<span>Поделиться с кланом</span></button>
       <button class="tac-tool" id="tac_json_exp">${TAC_ACT_ICON.exp}<span>Экспорт JSON</span></button>
-      <button class="tac-tool" id="tac_json_imp">${TAC_ACT_ICON.imp}<span>Импорт JSON</span></button>
-      <input type="file" id="tac_json_file" accept=".json,application/json" hidden>
+      ${editable ? `<button class="tac-tool" id="tac_json_imp">${TAC_ACT_ICON.imp}<span>Импорт JSON</span></button><input type="file" id="tac_json_file" accept=".json,application/json" hidden>` : ''}
       <a class="tac-tool" href="${m.file}" target="_blank" rel="noopener">${TAC_ACT_ICON.ext}<span>Открыть карту</span></a>
     </div>
     <div class="tac-stage" id="tac_stage"><div class="tac-fit" id="tac_fit">
@@ -6322,9 +6575,9 @@ function viewTactics() {
 
   const renderCapBar = () => {
     const bar = document.getElementById('tac_capbar'); if (!bar) return;
-    const caps = capState();
+    const caps = (capState() || []).filter(c => c && typeof c === 'object');
     bar.innerHTML = `<span class="tac-mlab">Точки</span>` +
-      caps.map((c, i) => `<button type="button" class="tac-cap-pill ${c.side}" data-cp="${i}" style="--cs:${(CAP_SIDES[c.side] || CAP_SIDES.neutral)[1]}" title="${CAP_SIDES[c.side][0]} · ${c.letter}"><b>${c.letter}</b></button>`).join('') +
+      caps.map((c, i) => `<button type="button" class="tac-cap-pill ${escAttr(c.side || 'neutral')}" data-cp="${i}" style="--cs:${(CAP_SIDES[c.side] || CAP_SIDES.neutral)[1]}" title="${(CAP_SIDES[c.side] || CAP_SIDES.neutral)[0]} · ${escAttr(c.letter || '')}"><b>${esc(c.letter || '')}</b></button>`).join('') +
       (editable ? `<button type="button" class="tac-cap-add" title="Сбросить все точки">＋</button>` : '');
     bar.querySelectorAll('[data-cp]').forEach(b => b.onclick = () => {
       if (!editable) return;
@@ -6745,8 +6998,10 @@ function viewTactics() {
     toast('План экспортирован');
   };
   const fileEl = document.getElementById('tac_json_file');
-  document.getElementById('tac_json_imp').onclick = () => fileEl.click();
-  fileEl.onchange = async () => {
+  const jsonImp = document.getElementById('tac_json_imp');
+  if (jsonImp && fileEl) jsonImp.onclick = () => { if (canEdit()) fileEl.click(); };
+  if (fileEl) fileEl.onchange = async () => {
+    if (!canEdit()) { fileEl.value = ''; return; }
     const f = fileEl.files && fileEl.files[0];
     if (!f) return;
     let data = null;
@@ -6773,10 +7028,14 @@ function viewTactics() {
     const ok = await tacConfirm('Импортировать план?', 'Текущая разметка на всех картах будет заменена данными из файла. Это действие нельзя отменить.', 'Импортировать');
     fileEl.value = '';
     if (!ok) return;
+    if (!canEdit()) { fileEl.value = ''; return; }
+    const previousMaps = JSON.parse(JSON.stringify(TAC_PLAN.maps || {}));
     TAC_PLAN.maps = maps;
-    tacSave();
+    let saved = false;
+    try { saved = await tacSaveAll(); } catch (e) { saved = false; }
+    if (!saved) { TAC_PLAN.maps = previousMaps; saveLocalPlan(); }
     viewTactics();
-    toast('План импортирован');
+    toast(saved ? 'План импортирован' : 'Локальная разметка не изменена: не удалось сохранить все карты', saved ? '' : 'err');
   };
 
   const onResize = () => {
@@ -6899,8 +7158,8 @@ async function refreshNotifCount() {
   notifCount = count || 0;
 }
 
-const NOTIF_DEFAULT_PREFS = { application:true, dm:true, rsvp:true, verification:true, digest:true, like:true, pin:true, mention:true, event_reminder:true, quest:true, feedback:true, dm_digest:false, quiet_hours:'' };
-const NOTIF_LABELS = { application:'Заявка', dm:'Личное сообщение', rsvp:'Ответ на событие', verification:'Верификация', digest:'Дайджест', like:'Лайк', pin:'Закреплено', mention:'Упоминание', event_reminder:'Напоминание о событии', quest:'Квест', feedback:'Обратная связь' };
+const NOTIF_DEFAULT_PREFS = { application:true, dm:true, rsvp:true, verification:true, digest:true, like:true, pin:true, mention:true, event_reminder:true, quest:true, feedback:true, report:true, dm_digest:false, quiet_hours:'' };
+const NOTIF_LABELS = { application:'Заявка', dm:'Личное сообщение', rsvp:'Ответ на событие', verification:'Верификация', digest:'Дайджест', like:'Лайк', pin:'Закреплено', mention:'Упоминание', event_reminder:'Напоминание о событии', quest:'Квест', feedback:'Обратная связь', report:'Жалоба' };
 function quietNow(q) {
   if (!/^\d{1,2}-\d{1,2}$/.test(String(q || '').trim())) return false;
   const [a, b] = String(q).split('-').map(Number);
@@ -6941,8 +7200,8 @@ async function viewNotifs() {
     .order('created_at', { ascending: false }).limit(100);
   if (error) return body.innerHTML = failBox(error);
   const prefs = await getNotifPrefs();
-  const ICON = { application: ICONS.list, dm: ICONS.mail, rsvp: ICONS.cal, verification: ICONS.shield, digest: ICONS.chart, like: TAC_HEART, pin: TAC_PIN, mention: ICONS.chat, event_reminder: ICONS.clock, quest: ICONS.shield, feedback: ICONS.chat };
-  const LABEL = { application: 'Заявка', dm: 'Сообщение', rsvp: 'Ответ', verification: 'Верификация', digest: 'Дайджест', like:'Лайк', pin:'Закреп', mention:'Упоминание', event_reminder:'Напоминание', quest:'Квест', feedback:'Обратная связь' };
+  const ICON = { application: ICONS.list, dm: ICONS.mail, rsvp: ICONS.cal, verification: ICONS.shield, digest: ICONS.chart, like: TAC_HEART, pin: TAC_PIN, mention: ICONS.chat, event_reminder: ICONS.clock, quest: ICONS.shield, feedback: ICONS.chat, report: ICONS.flag };
+  const LABEL = { application: 'Заявка', dm: 'Сообщение', rsvp: 'Ответ', verification: 'Верификация', digest: 'Дайджест', like:'Лайк', pin:'Закреп', mention:'Упоминание', event_reminder:'Напоминание', quest:'Квест', feedback:'Обратная связь', report:'Жалоба' };
   const types = ['all','unread',...Object.keys(NOTIF_LABELS)];
   const list = (data || []).filter(n => notifFilter === 'all' ? true : notifFilter === 'unread' ? !n.read_at : n.type === notifFilter);
   body.innerHTML = `<div class="card"><div class="top"><h2>Уведомления</h2><div class="row" style="gap:8px;flex-wrap:wrap">
@@ -6951,7 +7210,7 @@ async function viewNotifs() {
     <button class="ghost" id="nprefs">Настройки</button></div></div>
     <div class="row nf-filters" style="gap:6px;flex-wrap:wrap;margin:10px 0">${types.map(t => `<button class="ghost ${notifFilter===t?'on':''}" data-nf="${t}">${esc(t==='all'?'Все':t==='unread'?'Непрочитанные':(NOTIF_LABELS[t]||t))}</button>`).join('')}</div>
     <div id="npanel" hidden class="card" style="margin:10px 0;padding:12px"></div>
-    ${list.length ? list.map(n => `<div class="msg" data-n="${n.id}" ${n.read_at ? '' : 'class="unread"'}>
+    ${list.length ? list.map(n => `<div class="msg ${n.read_at ? '' : 'unread'}" data-n="${escAttr(n.id)}">
       <div class="brand"><b>${ICON[n.type] || ICONS.bell} ${esc(LABEL[n.type] || n.type)}</b>
         <span class="mut">${fmtTime(n.created_at)}</span></div>
       <p><b>${esc(n.title)}</b>${n.body ? '<br>' + esc(n.body) : ''}</p>
@@ -7177,7 +7436,7 @@ async function viewThread(body) {
     <button class="ghost chat-jump" id="djump" hidden>Новые сообщения ↓</button>
     <div id="dreply"></div>
     ${card ? '<div class="chatform"><textarea id="dmsg" rows="1" placeholder="Сообщение (Enter — отправить, @ник — упоминание)"></textarea><button id="dsend">' + ICONS.send + ' Отправить</button></div>' : ''}</div>`;
-  log = document.getElementById('log');
+  const log = document.getElementById('log');
   body.querySelectorAll('[data-user]').forEach(b => b.onclick = () => viewUserCard(pid, () => viewDm(), { name: card ? card.name : '', avatar: card ? card.avatar_url : '' }));
   const jump = document.getElementById('djump');
   let raw = (mr.data || []).slice().reverse();
@@ -8298,23 +8557,28 @@ function calcFindById(list, id) {
 var CALC_PURE_BACKPACK_IDS = { qOGG3q1d: true, pQEt3XNY: true, v667: true }; // STALZONE Wiki · backpacks без слотов под артефакты
 function calcIsPureBackpackId(id) { return !!CALC_PURE_BACKPACK_IDS[id]; }
 function calcIsBackpack(b) { return !!(b && b.container && calcIsPureBackpackId(b.container.id)); }
-function calcSlots(b) { if (!b || !b.container || calcIsBackpack(b)) return 0; return Math.max(6, (b.container.slots) || 0); }
+function calcSlots(b) { if (!b || !b.container || calcIsBackpack(b)) return 0; return Math.max(0, Number(b.container.slots) || 0); }
 function calcNorm(b) {
+  if (!Array.isArray(b.artifacts)) b.artifacts = [];
   const slots = calcSlots(b);
   while (b.artifacts.length < slots) b.artifacts.push(null);
-  b.artifacts.length = Math.max(6, slots);
+  b.artifacts.length = slots;
   if (!b.container) { for (let i = 0; i < b.artifacts.length; i++) b.artifacts[i] = null; return b; }
-  for (let i = slots; i < b.artifacts.length; i++) b.artifacts[i] = null;
   return b;
 }
 function calcPersist() {
   try { localStorage.setItem('cp_calc_builds', JSON.stringify(calcState.builds.map(calcExportBuild))); } catch (e) {}
+  try {
+    const active = Math.max(0, Math.min(calcState.builds.length - 1, Number(calcState.active) || 0));
+    localStorage.setItem('cp_calc_active', String(active));
+  } catch (e) {}
 }
 function calcExportBuild(b) {
+  const slots = calcSlots(b);
   return { id: b.id, name: b.name, container: b.container && b.container.id,
-    artifacts: b.artifacts.filter(Boolean).map(a => ({ id: a.id, level: a.level || 0, quality: a.quality || 100, qualityClass: a.qualityClass || 'ordinary', selectedStats: (a.selectedAddStatKeys || []).map(s => s.key) })),
+    artifacts: (b.artifacts || []).slice(0, slots).map(a => a ? ({ id: a.id, level: a.level || 0, quality: a.quality || 100, qualityClass: a.qualityClass || 'ordinary', selectedStats: (a.selectedAddStatKeys || []).map(s => s.key) }) : null),
     armor: b.armor ? { id: b.armor.id, level: b.armorLevel } : null,
-    boosts: b.boosts.map(x => x.id), enabled: b.enabled !== false };
+    boosts: (b.boosts || []).map(x => x.id), enabled: b.enabled !== false };
 }
 function calcImportBuild(raw) {
   const b = CALC_NEW();
@@ -8322,16 +8586,17 @@ function calcImportBuild(raw) {
   b.id = raw.id || b.id; b.name = typeof raw.name === 'string' ? raw.name : '';
   b.container = calcFindById(CALC_DATA && CALC_DATA.containers || [], raw.container);
   const arts = Array.isArray(raw.artifacts) ? raw.artifacts : [];
-  for (const a of arts) {
+  for (let i = 0; i < arts.length; i++) {
+    const a = arts[i];
     const src = calcFindById(CALC_DATA && CALC_DATA.artifacts || [], a && a.id || a);
     if (!src) continue;
     const copy = Object.assign({}, src);
-    copy.level = Number(a.level) || 0;
-    copy.quality = Number(a.quality) || 100;
-    copy.qualityClass = a.qualityClass || 'ordinary';
-    copy.selectedAddStatKeys = (Array.isArray(a.selectedStats) ? a.selectedStats : []).map(k => (src.addStats || []).find(s => s.key === k)).filter(Boolean);
-    const idx = (b.artifacts.findIndex(x => !x));
-    if (idx >= 0) b.artifacts[idx] = copy;
+    copy.level = Math.max(0, Math.min(15, Number(a && a.level) || 0));
+    copy.quality = Number(a && a.quality) || 100;
+    copy.qualityClass = (a && a.qualityClass) || 'ordinary';
+    const selectedStats = a && Array.isArray(a.selectedStats) ? a.selectedStats : [];
+    copy.selectedAddStatKeys = selectedStats.map(k => (src.addStats || []).find(s => s.key === k)).filter(Boolean);
+    b.artifacts[i] = copy;
   }
   if (raw.armor) {
     const a = calcFindById(CALC_DATA && CALC_DATA.armors || [], raw.armor.id);
@@ -8343,23 +8608,38 @@ function calcImportBuild(raw) {
 }
 function calcLoadSave() {
   if (!CALC_DATA) return;
+  let restored = false;
   try {
     const list = JSON.parse(localStorage.getItem('cp_calc_builds') || 'null');
-    if (Array.isArray(list) && list.length) calcState.builds = list.map(calcImportBuild);
+    if (Array.isArray(list) && list.length) { calcState.builds = list.map(calcImportBuild); restored = true; }
     else {
       const old = JSON.parse(localStorage.getItem('cp_calc_build') || 'null');
-      if (old) calcState.builds[0] = calcImportBuild(old);
+      if (old) { calcState.builds[0] = calcImportBuild(old); restored = true; }
     }
   } catch (e) {}
+  if (!calcState.builds.length) calcState.builds = [CALC_NEW()];
+  if (restored) {
+    let savedActive = 0;
+    try { savedActive = Number(localStorage.getItem('cp_calc_active') || 0) || 0; } catch (e) {}
+    calcState.active = Math.max(0, Math.min(calcState.builds.length - 1, savedActive));
+  } else calcState.active = 0;
+  calcLoadShare();
+}
+function calcLoadShare() {
+  let m = null;
+  try { m = (location.hash || '').match(/(?:^#|&)calc=([^&]+)/); } catch (e) {}
+  if (!m) return false;
   try {
-    const m = location.hash.match(/(?:^#|&)calc=([^&]+)/);
-    if (m) {
-      const bin = atob(m[1].replace(/-/g, '+').replace(/_/g, '/'));
-      const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
-      calcState.builds = [calcImportBuild(JSON.parse(new TextDecoder().decode(bytes)))];
-      history.replaceState(null, '', location.pathname + location.search);
-    }
-  } catch (e) {}
+    let encoded = m[1].replace(/-/g, '+').replace(/_/g, '/');
+    encoded += '='.repeat((4 - encoded.length % 4) % 4);
+    const bin = atob(encoded);
+    const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+    calcState.builds = [calcImportBuild(JSON.parse(new TextDecoder().decode(bytes)))];
+    calcState.active = 0; calcState.artEdit = 0; calcState.copyFrom = null;
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    calcPersist();
+    return true;
+  } catch (e) { return false; }
 }
 function calcEncodeShare(b) {
   const json = JSON.stringify(calcExportBuild(b));
@@ -8604,7 +8884,9 @@ function openCalcPicker(kind, index) {
     foot.querySelectorAll('[data-pick-rm]').forEach(x => x.onclick = () => { calcToggleBoost(x.dataset.pickRm); sync(); });
   };
   list.addEventListener('click', e => {
-    const row = e.target.closest('[data-pick-id]');
+    const target = e.target;
+    if (!target || typeof target.closest !== 'function') return;
+    const row = target.closest('[data-pick-id]');
     if (!row) return;
     const id = row.dataset.pickId;
     if (kind === 'container') calcSetContainer(id);
@@ -8638,8 +8920,16 @@ function calcShare() {
     catch (e) { ov.querySelector('#calc_share_url').select(); toast('Выделите и скопируйте вручную', 'err'); }
   };
 }
+function calcReadSavedList() {
+  let list = [];
+  try {
+    const parsed = JSON.parse(localStorage.getItem('cp_calc_saved') || '[]');
+    list = Array.isArray(parsed) ? parsed.filter(x => x && typeof x === 'object' && !Array.isArray(x)) : [];
+  } catch (e) { list = []; }
+  return list.map(x => Object.assign({}, x, { name: typeof x.name === 'string' ? x.name : '' }));
+}
 function calcSaved() {
-  let list = []; try { list = JSON.parse(localStorage.getItem('cp_calc_saved') || '[]'); } catch (e) {}
+  let list = calcReadSavedList();
   const ov = modal(`<div class="tac-dlg-box" style="text-align:left;max-width:520px">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px"><h3 style="margin:0">Мои сборки</h3><button class="ghost" data-close style="padding:4px 9px">×</button></div>
     <div class="calc-pick">${list.length ? list.map((x, i) => `<div class="calc-slot"><span style="flex:1;min-width:0"><b>${esc(x.name || 'Без названия')}</b></span><button class="ghost" data-load="${i}">Открыть</button><button class="ghost x" data-del="${i}" title="Удалить">×</button></div>`).join('') : '<p class="mut">Сохранённых сборок нет.</p>'}</div>
@@ -8648,7 +8938,10 @@ function calcSaved() {
   ov.querySelector('[data-close]').onclick = closeModal;
   ov.querySelectorAll('[data-load]').forEach(b => b.onclick = () => {
     const x = list[Number(b.dataset.load)];
-    calcState.builds[calcState.active] = calcImportBuild(x.build || x);
+    if (!x) return;
+    const imported = calcImportBuild(x.build || x);
+    imported.name = x.name || imported.name;
+    calcState.builds[calcState.active] = imported;
     calcPersist(); closeModal(); renderCalc();
   });
   ov.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
@@ -8657,8 +8950,10 @@ function calcSaved() {
     calcSaved();
   });
   ov.querySelector('[data-save]').onclick = () => {
-    const name = (ov.querySelector('#calc_saved_name') || {}).value || 'Сборка ' + new Date().toLocaleDateString('ru-RU');
-    list.push({ name, build: calcExportBuild(cb()) });
+    const nameEl = ov.querySelector('#calc_saved_name');
+    const name = String((nameEl && nameEl.value) || 'Сборка ' + new Date().toLocaleDateString('ru-RU')).trim() || 'Без названия';
+    const build = calcExportBuild(cb()); build.name = name.slice(0, 60);
+    list.push({ name: name.slice(0, 60), build });
     try { localStorage.setItem('cp_calc_saved', JSON.stringify(list)); } catch (e) {}
     toast('Сборка сохранена'); calcSaved();
   };
@@ -8710,7 +9005,12 @@ function calcAddBuild() {
 function calcSelectBuild(i) { calcState.active = i; calcPersist(); renderCalc(); }
 function calcCloseBuild(i) {
   if (calcState.builds.length === 1) { calcState.builds[0] = CALC_NEW(); calcState.active = 0; }
-  else { calcState.builds.splice(i, 1); if (calcState.active >= calcState.builds.length) calcState.active = calcState.builds.length - 1; }
+  else {
+    calcState.builds.splice(i, 1);
+    if (i < calcState.active) calcState.active--;
+    if (calcState.active >= calcState.builds.length) calcState.active = calcState.builds.length - 1;
+    calcState.active = Math.max(0, calcState.active);
+  }
   calcPersist(); closeModal(); renderCalc();
 }
 function calcCloneBuild() {
@@ -8809,7 +9109,7 @@ function renderCalc() {
     <div class="calc-grid">
       <div class="card calc-stack" style="margin:0">
         <div class="top" style="margin-bottom:8px"><h2 style="margin:0">Контейнер</h2><span class="chip">${b.container ? esc(calcName(b.container)) : 'не выбран'}</span></div>
-        <button class="calc-slot" ${b.container ? `style="color:${esc(calcRankColor(b.container.color))}"` : ''} data-calc-open="container">${b.container ? calcIcon(b.container) : ''}<span style="flex:1;min-width:0"><b>${esc(b.container ? calcName(b.container) : 'Выбрать контейнер')}</b>${b.container ? `<small>${b.container.slots || 0} слотов · защита ${b.container.protection || 0}% · эффективность ${b.container.efficiency || 0}%</small>` : ''}</span></button>
+        <button class="calc-slot" ${b.container ? `style="color:${esc(calcRankColor(b.container.color))}"` : ''} data-calc-open="container">${b.container ? calcIcon(b.container) : ''}<span style="flex:1;min-width:0"><b>${esc(b.container ? calcName(b.container) : 'Выбрать контейнер')}</b>${b.container ? `<small>${slots} слотов · защита ${b.container.protection || 0}% · эффективность ${b.container.efficiency || 0}%</small>` : ''}</span></button>
         <div class="calc-sec"><div class="calc-sec-head"><h3>Артефакты</h3><span class="mut" style="font-size:11px">${b.artifacts.slice(0, slots).filter(Boolean).length}/${slots}</span></div>
         ${!b.container ? '<p class="mut" style="font-size:12px;margin:0 0 8px">Сначала выберите <b>рюкзак / контейнер</b> — без него артефакты добавлять нельзя.</p>' : calcIsBackpack(b) ? '<p class="mut" style="font-size:12px;margin:0 0 8px">Это рюкзак — ячеек для артефактов у него нет.</p>' : ''}
         <div style="display:grid;gap:6px">${arts}</div>
@@ -8876,7 +9176,7 @@ function renderCalc() {
 }
 async function ensureCalcData() {
   if (CALC_DATA) return;
-  const r = await fetch('calc-data.json?v=22.89');
+  const r = await fetch('calc-data.json?v=22.90');
   if (!r.ok) throw new Error('HTTP ' + r.status);
   CALC_DATA = await r.json();
   calcLoadSave();
@@ -8892,6 +9192,7 @@ async function viewCalc() {
       return;
     }
   }
+  calcLoadShare();
   if (typeof pendingCalcBuild !== 'undefined' && pendingCalcBuild) {
     calcState.builds.push(calcImportBuild(pendingCalcBuild));
     calcState.active = calcState.builds.length - 1;
@@ -8946,7 +9247,7 @@ function ttkLoadState() {
 }
 async function ensureTTKData() {
   if (TTK_DATA) { window.TTK_DATA = TTK_DATA; return; }
-  const r = await fetch('ttk-data.json?v=22.89');
+  const r = await fetch('ttk-data.json?v=22.90');
   if (!r.ok) throw new Error('HTTP ' + r.status);
   TTK_DATA = await r.json();
   window.TTK_DATA = TTK_DATA;
@@ -9354,15 +9655,15 @@ async function viewEvents() {
     ${fld('Рекап', '<textarea id="t_recap" rows="2" placeholder="Короткий итог"></textarea>')}
     <details style="margin:8px 0"><summary>Чек-ин / ростер</summary><div class="grid" style="margin-top:8px">${(players||[]).map(p=>`<label class="check"><input type="checkbox" data-tp="${p.id}" data-nick="${esc(p.nick)}"> ${esc(p.nick)}</label>`).join('')}</div></details>
     <button class="ghost" id="t_add">Сохранить турнир</button></div>`:''}
-    ${tours.length ? tours.map(t=>`<div class="card" style="margin-top:10px"><div class="top"><b>${esc(t.title)}</b><span class="chip">${esc(t.status||'planned')}</span></div>
+    ${tours.length ? tours.map(t=>{ const recapLink=t.recap ? safeExternalURL(t.recap.link || '') : ''; return `<div class="card" style="margin-top:10px"><div class="top"><b>${esc(t.title)}</b><span class="chip">${esc(t.status||'planned')}</span></div>
       <div class="mut">${t.starts_at?fmtTime(t.starts_at):'время по факту'} ${t.format?'· '+esc(t.format):''}</div>
       <div class="mut" style="margin-top:6px">Ростер: ${(t.roster||[]).map(r=>esc(r.nick||r)).join(', ')||'—'}</div>
       ${(t.rounds||[]).length?`<div style="margin-top:6px">${(t.rounds||[]).map(r=>`<div class="mut">• ${esc(r.text||r)}</div>`).join('')}</div>`:''}
       <div class="rowline" style="margin-top:6px"><span>${t.placement?('Место: '+t.placement+' '):''}${esc(t.result||'')}</span><span class="mut">${t.mvp_nick?('MVP: '+esc(t.mvp_nick)):''}</span></div>
       ${t.recap&&t.recap.text?`<p class="mut" style="margin-top:6px">${esc(t.recap.text)}</p>`:''}
-      ${t.recap&&t.recap.link?`<p style="margin-top:6px"><a href="${esc(t.recap.link)}" target="_blank" rel="noopener">Ссылка/клип</a></p>`:''}
+      ${recapLink?`<p style="margin-top:6px"><a href="${escAttr(recapLink)}" target="_blank" rel="noopener noreferrer">Ссылка/клип</a></p>`:''}
       ${canEdit()?`<div class="row" style="margin-top:8px"><button class="ghost" data-tdel="${t.id}">Удалить</button></div>`:''}
-    </div>`).join('') : '<p class="mut">Пока нет турнирных записей.</p>'}
+    </div>`;}).join('') : '<p class="mut">Пока нет турнирных записей.</p>'}
   </div>`;
   const zoneCard = `<div class="card"><h2>События зоны</h2>
     <p class="mut">Хроноразломы и аирдропы — планируйте вылазки клана и добавляйте их в календарь. Голд-дроп появляется в случайном месте из доступных точек на карте ниже.</p>
@@ -9511,7 +9812,7 @@ async function viewEvents() {
   body.querySelectorAll('[data-delev]').forEach(b => b.onclick = async () => { if (!confirm('Удалить событие?')) return; const { error } = await sb.from('clan_events').delete().eq('id', b.dataset.delev); if (error) return alert(error.message); viewEvents(); });
   body.querySelectorAll('[data-delseries]').forEach(b => b.onclick = async () => { if (!confirm('Удалить всю серию?')) return; const { error } = await sb.from('clan_events').delete().eq('series_id', b.dataset.delseries); if (error) return alert(error.message); viewEvents(); });
   const tadd=document.getElementById('t_add');
-  if(tadd) tadd.onclick=async()=>{ const title=val('t_title').trim(); if(!title) return alert('Укажи название турнира'); const roster=[...body.querySelectorAll('[data-tp]:checked')].map(x=>({player_id:x.dataset.tp,nick:x.dataset.nick})); const rounds=val('t_rounds').split('\n').map(s=>s.trim()).filter(Boolean).map(text=>({text})); const mvpOpt=document.getElementById('t_mvp').selectedOptions[0]; const rec={text:val('t_recap').trim(),link:val('t_link').trim()}; const row={clan_id:clan.id,title,starts_at:val('t_dt')?new Date(val('t_dt')).toISOString():null,status:val('t_status')||'planned',format:val('t_format').trim(),roster,rounds,placement:numv('t_place'),result:val('t_result').trim(),mvp_player_id:val('t_mvp')||null,mvp_nick:mvpOpt?.dataset.nick||null,recap:rec,created_by:user.id,updated_at:new Date().toISOString()}; const {error}=await sb.from('clan_tournaments').insert(row); if(error) return alert(error.message); auditLog('турнир сохранён',title); viewEvents(); };
+  if(tadd) tadd.onclick=async()=>{ const title=val('t_title').trim(); if(!title) return alert('Укажи название турнира'); const roster=[...body.querySelectorAll('[data-tp]:checked')].map(x=>({player_id:x.dataset.tp,nick:x.dataset.nick})); const rounds=val('t_rounds').split('\n').map(s=>s.trim()).filter(Boolean).map(text=>({text})); const mvpSelect=document.getElementById('t_mvp'); const mvpOpt=mvpSelect ? mvpSelect.selectedOptions[0] : null; const rec={text:val('t_recap').trim(),link:safeExternalURL(val('t_link').trim())}; const row={clan_id:clan.id,title,starts_at:val('t_dt')?new Date(val('t_dt')).toISOString():null,status:val('t_status')||'planned',format:val('t_format').trim(),roster,rounds,placement:numv('t_place'),result:val('t_result').trim(),mvp_player_id:mvpSelect && mvpSelect.value ? mvpSelect.value : null,mvp_nick:mvpOpt?.dataset.nick||null,recap:rec,created_by:user.id,updated_at:new Date().toISOString()}; const {error}=await sb.from('clan_tournaments').insert(row); if(error) return alert(error.message); auditLog('турнир сохранён',title); viewEvents(); };
   body.querySelectorAll('[data-tdel]').forEach(b=>b.onclick=async()=>{ if(!confirm('Удалить запись турнира?')) return; const {error}=await sb.from('clan_tournaments').delete().eq('id',b.dataset.tdel).eq('clan_id',clan.id); if(error) return alert(error.message); viewEvents(); });
 }
 
@@ -9527,9 +9828,11 @@ function openEventModal(e, by, mine, matches, slots = [], signups = [], names = 
     ${eventSlotsHtml(e, slots, signups, names, true)}
     ${link?`<p style="margin-top:10px">Результат: <b>${esc(link.result || ('Место '+(link.place||'—')))}</b></p>`:''}
     <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px"><button class="ghost" id="evics">Экспорт .ics</button>${canEdit()?`<button class="ghost" id="evdel">Удалить</button>`:''}</div></div>`;
-  modal(body);
-  document.getElementById('evx').onclick = closeModal;
-  document.getElementById('evics').onclick = () => downloadIcs(e);
+  const ov = modal(body);
+  const evx = (ov && ov.querySelector('#evx')) || document.getElementById('evx');
+  const evics = (ov && ov.querySelector('#evics')) || document.getElementById('evics');
+  if (evx) evx.onclick = closeModal;
+  if (evics) evics.onclick = () => downloadIcs(e);
   bodyEl().querySelectorAll('[data-ersvp]').forEach(b => b.onclick = async () => {
     const { error } = await sb.from('event_rsvps').upsert({ event_id:e.id, user_id:user.id, answer:b.dataset.ersvp, updated_at:new Date().toISOString() }, {onConflict:'event_id,user_id'});
     if (error) return alert(error.message); closeModal(); viewEvents();
@@ -9572,8 +9875,8 @@ if (window.supabase) bootApp();
 else window.addEventListener('cp-lib-ready', () => { if (!bootApp()) showLanding(window.__cpLibError ? 'Библиотека входа не загрузилась: ' + window.__cpLibError + '. Проверь соединение или обнови страницу.' : 'Библиотека входа не загрузилась. Проверь соединение.'); }, { once: true });
 setTimeout(() => { if (!document.querySelector('.land, .app')) showLanding('Сайт отвечает медленно — попробуй обновить страницу.'); }, 10000);
 </script>
-<script src="ttk-tab.js?v=22.89"></script>
-<script src="tierlist-tab.js?v=22.89"></script>
-<script src="feedback.js?v=22.89"></script>
+<script src="ttk-tab.js?v=22.90"></script>
+<script src="tierlist-tab.js?v=22.90"></script>
+<script src="feedback.js?v=22.90"></script>
 </body>
 </html>

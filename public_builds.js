@@ -35,16 +35,16 @@ function buildSnapshot(b) {
     .sort((a, b2) => (b2.isHighlighted ? 1 : 0) - (a.isHighlighted ? 1 : 0));
   const statList = stats.slice(0, 12).map(s => ({ key: s.key, name: buildStatName(s), value: buildStatVal(s), positive: !!s.isPositive, neutral: !!s.isNeutral, highlighted: !!s.isHighlighted }));
   return {
-    container: b.container ? { id: b.container.id, name: calcName(b.container), icon: b.container.iconURL || '', color: b.container.color, slots: b.container.slots || 0, protection: b.container.protection || 0, efficiency: b.container.efficiency || 0 } : null,
+    container: b.container ? { id: b.container.id, name: calcName(b.container), icon: b.container.iconURL || '', color: b.container.color, slots, protection: b.container.protection || 0, efficiency: b.container.efficiency || 0 } : null,
     armor: b.armor ? { id: b.armor.id, name: calcName(b.armor), icon: b.armor.iconURL || '', color: b.armor.color, level: b.armorLevel || 0 } : null,
-    artifacts: (b.artifacts || []).slice(0, slots).filter(Boolean).map(a => ({ id: a.id, name: calcName(a), icon: a.iconURL || '', color: a.qualityClass, qualityClass: a.qualityClass, quality: a.quality || 100, level: a.level || 0 })),
+    artifacts: (b.artifacts || []).slice(0, slots).map(a => a ? ({ id: a.id, name: calcName(a), icon: a.iconURL || '', color: a.qualityClass, qualityClass: a.qualityClass, quality: a.quality || 100, level: a.level || 0 }) : null),
     boosts: (b.boosts || []).length,
     stats: statList,
     cardStats: statList.slice(0, 4)
   };
 }
 function buildArtifactIcons(snap, max) {
-  const arts = (snap.artifacts || []).slice(0, max || 6);
+  const arts = (snap.artifacts || []).filter(Boolean).slice(0, max || 6);
   if (!arts.length) return '<span class="mut" style="font-size:11px">без артефактов</span>';
   return arts.map(a => `<span class="build-art" title="${buildsEsc(a.name)} · ${a.quality}% · +${a.level || 0}" style="border-color:${buildsQColor(a.qualityClass)}55">${a.icon ? `<img referrerpolicy="no-referrer" src="${buildsEsc(a.icon)}" alt="" loading="lazy">` : ''}</span>`).join('');
 }
@@ -209,23 +209,30 @@ async function openPublishBuild(preselect) {
   ov.querySelector('[data-publish]').onclick = async () => { await publishBuild(ov, local[Number(pick.value) || 0]); };
 }
 async function publishBuild(ov, b) {
-  const title = (ov.querySelector('#build_title').value || '').trim();
-  const description = (ov.querySelector('#build_desc').value || '').trim();
-  if (title.length < 2) return toast('Название сборки — от 2 символов', 'err');
-  if (!user || !user.id) return toast('Нужно войти в аккаунт', 'err');
-  const btn = ov.querySelector('[data-publish]'); btn.disabled = true;
-  const snapshot = buildSnapshot(b);
-  const row = {
-    user_id: user.id,
-    author_name: (typeof cpAccountName === 'function' ? cpAccountName(user) : (user.email || 'Игрок')) || 'Игрок',
-    author_avatar: (typeof cpAccountAvatar === 'function' ? cpAccountAvatar(user) : null) || null,
-    title, description: description || null,
-    build: calcExportBuild(b), snapshot
-  };
-  const { error } = await sb.from('public_builds').insert(row);
-  btn.disabled = false;
-  if (error) return toast('Не удалось опубликовать: ' + (error.message || error), 'err');
-  closeModal(); toast('Сборка опубликована'); if (tab === 'builds') viewBuilds();
+  let btn = null;
+  try {
+    const titleEl = ov && ov.querySelector('#build_title');
+    const descriptionEl = ov && ov.querySelector('#build_desc');
+    const title = String((titleEl && titleEl.value) || '').trim();
+    const description = String((descriptionEl && descriptionEl.value) || '').trim();
+    if (title.length < 2) return toast('Название сборки — от 2 символов', 'err');
+    if (title.length > 60) return toast('Название сборки — до 60 символов', 'err');
+    if (description.length > 500) return toast('Описание сборки — до 500 символов', 'err');
+    if (!user || !user.id) return toast('Нужно войти в аккаунт', 'err');
+    btn = ov && ov.querySelector('[data-publish]'); if (btn) btn.disabled = true;
+    const snapshot = buildSnapshot(b);
+    const row = {
+      user_id: user.id,
+      author_name: (typeof cpAccountName === 'function' ? cpAccountName(user) : (user.email || 'Игрок')) || 'Игрок',
+      author_avatar: (typeof cpAccountAvatar === 'function' ? cpAccountAvatar(user) : null) || null,
+      title, description: description || null,
+      build: calcExportBuild(b), snapshot
+    };
+    const { error } = await sb.from('public_builds').insert(row);
+    if (error) throw error;
+    closeModal(); toast('Сборка опубликована'); if (tab === 'builds') await viewBuilds();
+  } catch (e) { toast('Не удалось опубликовать: ' + (e && e.message || e), 'err'); }
+  finally { if (btn) btn.disabled = false; }
 }
 function openEditBuild(row) {
   if (!row || !user || row.user_id !== user.id) return;
@@ -235,21 +242,31 @@ function openEditBuild(row) {
     <p class="mut" style="font-size:11px">Снаряжение и статы не меняются — чтобы обновить их, удалите сборку и опубликуйте заново.</p>
     <div class="tac-dlg-act"><button class="ghost" data-close>Отмена</button><button data-save>Сохранить</button></div></div>`);
   ov.querySelectorAll('[data-close]').forEach(b => b.onclick = closeModal);
-  ov.querySelector('[data-save]').onclick = async () => {
-    const title = (ov.querySelector('#edit_title').value || '').trim();
-    const description = (ov.querySelector('#edit_desc').value || '').trim();
-    if (title.length < 2) return toast('Название сборки — от 2 символов', 'err');
-    const { error } = await sb.from('public_builds').update({ title, description: description || null }).eq('id', row.id);
-    if (error) return toast('Не удалось сохранить: ' + (error.message || error), 'err');
-    closeModal(); toast('Сохранено'); viewBuilds();
+  const saveBtn = ov.querySelector('[data-save]');
+  if (!saveBtn) return;
+  saveBtn.onclick = async () => {
+    try {
+      const titleEl = ov.querySelector('#edit_title');
+      const descriptionEl = ov.querySelector('#edit_desc');
+      const title = String((titleEl && titleEl.value) || '').trim();
+      const description = String((descriptionEl && descriptionEl.value) || '').trim();
+      if (title.length < 2) return toast('Название сборки — от 2 символов', 'err');
+      if (title.length > 60) return toast('Название сборки — до 60 символов', 'err');
+      if (description.length > 500) return toast('Описание сборки — до 500 символов', 'err');
+      const { error } = await sb.from('public_builds').update({ title, description: description || null }).eq('id', row.id);
+      if (error) throw error;
+      closeModal(); toast('Сохранено'); await viewBuilds();
+    } catch (e) { toast('Не удалось сохранить: ' + (e && e.message || e), 'err'); }
   };
 }
 async function deleteBuild(row) {
   if (!row || !user || row.user_id !== user.id) return;
   if (!window.confirm('Удалить сборку «' + (row.title || '') + '»?')) return;
-  const { error } = await sb.from('public_builds').delete().eq('id', row.id);
-  if (error) return toast('Не удалось удалить: ' + (error.message || error), 'err');
-  toast('Сборка удалена'); viewBuilds();
+  try {
+    const { error } = await sb.from('public_builds').delete().eq('id', row.id);
+    if (error) throw error;
+    toast('Сборка удалена'); await viewBuilds();
+  } catch (e) { toast('Не удалось удалить: ' + (e && e.message || e), 'err'); }
 }
 async function toggleBuildLike(id) {
   try {
@@ -291,7 +308,7 @@ async function openBuildDetail(row) {
   ov.querySelector('[data-detail-like]').onclick = async () => { await toggleBuildLike(row.id); closeModal(); };
   if (mine) { ov.querySelector('[data-detail-edit]').onclick = () => { closeModal(); openEditBuild(row); }; ov.querySelector('[data-detail-del]').onclick = () => { closeModal(); deleteBuild(row); }; }
 }
-async function buildShareUrl(row) { return location.origin + location.pathname + '?tab=builds&build=' + encodeURIComponent(row.id); }
+function buildShareUrl(row) { return location.origin + location.pathname + '?tab=builds&build=' + encodeURIComponent(row.id); }
 async function openBuildInCalc(row) {
   if (!row || !row.build) return;
   closeModal();

@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var TTK_VERSION = '22.89';
+  var TTK_VERSION = '22.90';
   var TTK_STORAGE = 'cp_ttk_state_v2';
   var TTK_CDN = 'https://cdn3.stalzone.wiki/exbo_item_parser/';
   var TTK_ZONES = [['head', 'Голова'], ['body', 'Тело'], ['limbs', 'Конечности']];
@@ -113,14 +113,63 @@
       }));
     } catch (e) {}
   }
+  function restoreWeapon(raw) {
+    var source = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+    var out = makeWeapon(typeof source.exboId === 'string' ? source.exboId : '');
+    out.id = typeof source.id === 'string' && source.id ? source.id : out.id;
+    out.exboId = typeof source.exboId === 'string' ? source.exboId : '';
+    out.level = clamp(source.level === undefined ? out.level : source.level, 0, 15);
+    out.clipSize = clamp(source.clipSize === undefined ? out.clipSize : source.clipSize, 0, 200);
+    out.bulletId = typeof source.bulletId === 'string' ? source.bulletId : '';
+    out.moduleId = typeof source.moduleId === 'string' ? source.moduleId : '';
+    out.moduleQuality = clamp(source.moduleQuality === undefined ? 100 : source.moduleQuality, 0, 200);
+    out.isBurstMode = !!source.isBurstMode; out.isChargedMode = !!source.isChargedMode; out.hidden = !!source.hidden;
+    return out;
+  }
+  function restoreCondition(raw, i) {
+    var source = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+    var d = source.distributedHitChances && typeof source.distributedHitChances === 'object' ? source.distributedHitChances : {};
+    var bleedingModes = ['off','scaled','random','fixed'];
+    return {
+      id: typeof source.id === 'string' && source.id ? source.id : uid('c'),
+      name: typeof source.name === 'string' ? source.name : 'Условие ' + (i + 1),
+      distributedHitChances: { head: num(d.head), body: num(d.body), limbs: num(d.limbs) },
+      missChance: num(source.missChance),
+      bleedingMode: bleedingModes.indexOf(source.bleedingMode) >= 0 ? source.bleedingMode : 'off'
+    };
+  }
+  function restoreTarget(raw) {
+    var source = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+    var kind = source.kind === 'dummy' || source.kind === 'build' ? source.kind : source.isDummy ? 'dummy' : 'build';
+    var name = typeof source.name === 'string' && source.name ? source.name : kind === 'dummy' ? 'Манекен' : 'Сборка';
+    var sourceBuildId = typeof source.sourceBuildId === 'string' ? source.sourceBuildId : '';
+    var base = kind === 'dummy' ? makeDummy() : makeBuild(sourceBuildId, name);
+    var d = source.dummyStats && typeof source.dummyStats === 'object' ? source.dummyStats : {};
+    var defaults = base.dummyStats || { bulletDmgFactor: 500, healthBonus: 0, healEfficiency: 0, regenerationBonus: 0 };
+    var restored = Object.assign({}, base, source, {
+      id: typeof source.id === 'string' && source.id ? source.id : base.id,
+      kind: kind, name: name, hidden: !!source.hidden,
+      plateId: typeof source.plateId === 'string' ? source.plateId : '',
+      medicationId: typeof source.medicationId === 'string' ? source.medicationId : '',
+      dummyStats: {
+        bulletDmgFactor: num(d.bulletDmgFactor === undefined ? defaults.bulletDmgFactor : d.bulletDmgFactor),
+        healthBonus: num(d.healthBonus === undefined ? defaults.healthBonus : d.healthBonus),
+        healEfficiency: num(d.healEfficiency === undefined ? defaults.healEfficiency : d.healEfficiency),
+        regenerationBonus: num(d.regenerationBonus === undefined ? defaults.regenerationBonus : d.regenerationBonus)
+      },
+      selectedReactionStats: Array.isArray(source.selectedReactionStats) ? source.selectedReactionStats : []
+    });
+    if (kind === 'build') restored.sourceBuildId = sourceBuildId;
+    return restored;
+  }
   function restore() {
     try {
       var saved = JSON.parse(localStorage.getItem(TTK_STORAGE) || 'null');
-      if (!saved || typeof saved !== 'object') return;
-      if (Array.isArray(saved.weapons)) TTK.weapons = saved.weapons;
-      if (Array.isArray(saved.targets)) TTK.targets = saved.targets;
-      if (Array.isArray(saved.conditions)) TTK.conditions = saved.conditions;
-      if (Array.isArray(saved.favorites)) TTK.favorites = saved.favorites;
+      if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return;
+      if (Array.isArray(saved.weapons)) TTK.weapons = saved.weapons.filter(function (w) { return w && typeof w === 'object' && !Array.isArray(w); }).map(restoreWeapon).filter(Boolean);
+      if (Array.isArray(saved.targets)) TTK.targets = saved.targets.filter(function (t) { return t && typeof t === 'object' && !Array.isArray(t); }).map(restoreTarget).filter(Boolean);
+      if (Array.isArray(saved.conditions)) TTK.conditions = saved.conditions.map(restoreCondition).filter(Boolean);
+      if (Array.isArray(saved.favorites)) TTK.favorites = saved.favorites.filter(function (x) { return typeof x === 'string'; });
       if (TTK_MODES.some(function (m) { return m[0] === saved.resultsMode; })) TTK.resultsMode = saved.resultsMode;
       TTK.resultsConditionId = String(saved.resultsConditionId || '');
       TTK.resultsSubject = Math.max(0, num(saved.resultsSubject));
@@ -320,6 +369,8 @@
     var maxDistance = w0 ? num(w0.maxDistance) : 0;
     var direct = w0 && (w0.stats || []).find(function (s) { return s.name && s.name.key === 'core.tooltip.stat_name.damage_type.direct'; });
     var rate = w0 && (w0.stats || []).find(function (s) { return s.name && s.name.key === 'weapon.tooltip.weapon.info.rate_of_fire'; });
+    var directRange = !!direct && (direct.type === 'range' || (direct.min !== undefined && direct.max !== undefined && direct.min !== direct.max));
+    var damageLabel = !direct ? '—' : directRange ? num(direct.min) + '–' + num(direct.max) : num(direct.value !== undefined ? direct.value : (direct.min !== undefined ? direct.min : direct.max));
     var noData = w0 && (!w0.damageVariants || !w0.damageVariants.startDamageVariants || !w0.damageVariants.startDamageVariants.length || !w0.damageVariants.endDamageVariants || !w0.damageVariants.endDamageVariants.length);
     var moduleCfg = moduleById(card.moduleId);
     var quality = clamp(card.moduleQuality === undefined ? 100 : card.moduleQuality, 0, 200);
@@ -350,7 +401,7 @@
       '<div class="ttk-module-block' + (moduleCfg ? ' has-quality' : '') + '"><label class="ttk-field"><span>Модуль</span><select data-ttk-field="moduleId" data-id="' + id + '" data-ttk-weapon-select="moduleId">' + moduleOptions + '</select></label>' + qualityHTML + '</div>' +
       moduleStatsHTML +
       fireMode + shotMode +
-      '<p class="ttk-note">' + (w0 ? 'Макс. дистанция: ' + maxDistance + ' м · урон: ' + (direct ? num(direct.value) : '—') + ' · темп: ' + (rate ? num(rate.value) : '—') + ' выстр./мин' : 'Оружие больше недоступно в локальном справочнике.') + (noData ? '<br><b>Для этого оружия нет данных ТТК.</b>' : '') + '</p>' +
+      '<p class="ttk-note">' + (w0 ? 'Макс. дистанция: ' + maxDistance + ' м · урон: ' + damageLabel + ' · темп: ' + (rate ? num(rate.value) : '—') + ' выстр./мин' : 'Оружие больше недоступно в локальном справочнике.') + (noData ? '<br><b>Для этого оружия нет данных ТТК.</b>' : '') + '</p>' +
       '</article>';
   }
 
@@ -378,15 +429,16 @@
       '</article>';
   }
 
-  function conditionSum(c) { var d = c.distributedHitChances || {}; return num(d.head) + num(d.body) + num(d.limbs) + num(c.missChance); }
-  function conditionValid(c) { return Math.abs(conditionSum(c) - 100) <= 0.005; }
+  function conditionSum(c) { c = c || {}; var d = c.distributedHitChances || {}; return num(d.head) + num(d.body) + num(d.limbs) + num(c.missChance); }
+  function conditionValid(c) { return !!c && Math.abs(conditionSum(c) - 100) <= 0.005; }
   function conditionPie(c) {
-    var d = c.distributedHitChances || {}; var head = num(d.head); var body = num(d.body); var limbs = num(d.limbs); var miss = num(c.missChance); var total = head + body + limbs + miss || 100;
+    c = c || {}; var d = c.distributedHitChances || {}; var head = num(d.head); var body = num(d.body); var limbs = num(d.limbs); var miss = num(c.missChance); var total = head + body + limbs + miss || 100;
     var h = head / total * 100; var b = h + body / total * 100; var l = b + limbs / total * 100;
     var gradient = 'conic-gradient(#fbbf24 0 ' + h + '%, #60a5fa ' + h + '% ' + b + '%, #f87171 ' + b + '% ' + l + '%, #94a3b8 ' + l + '% 100%)';
     return '<div class="ttk-condition-viz"><div class="ttk-pie" style="background:' + gradient + '"></div><div class="ttk-condition-legend"><span class="head">Голова ' + fmt(head) + '%</span><span class="body">Тело ' + fmt(body) + '%</span><span class="limbs">Конечности ' + fmt(limbs) + '%</span><span class="miss">Промах ' + fmt(miss) + '%</span></div></div>';
   }
   function renderCondition(c) {
+    if (!c || typeof c !== 'object') return '';
     var id = E(c.id); var valid = conditionValid(c);
     return '<article class="ttk-item ttk-condition">' +
       '<header class="ttk-item-head ttk-condition-head"><span class="ttk-icon">' + TTK_ICON.condition + '</span><b>' + E(c.name || 'Условие') + '</b><div class="ttk-icon-actions">' +
@@ -788,9 +840,10 @@
   }
 
   function renderCombatLog(weaponId, targetId, conditionId) {
-    var weaponCard = TTK.weapons.find(function (w) { return w.id === weaponId; }); var target = TTK.targets.find(function (t) { return t.id === targetId; });
-    if (!weaponCard || !target) return window.modal('<div class="tac-dlg-box"><p>Нет данных боя.</p></div>');
-    var weapon = weaponObject(weaponCard); var targetObj = targetObject(target); var condition = TTK.conditions.find(function (c) { return c.id === conditionId; }) || selectedCondition() || { distributedHitChances: { head: 40, body: 20, limbs: 20 }, missChance: 0, bleedingMode: 'off' };
+    var weaponCard = TTK.weapons.find(function (w) { return w && w.id === weaponId; }); var target = TTK.targets.find(function (t) { return t && t.id === targetId; });
+    var weapon = weaponCard ? weaponObject(weaponCard) : null;
+    if (!weaponCard || !target || !weapon || !Engine()) return window.modal('<div class="tac-dlg-box"><button type="button" class="ttk-close" data-ttk-action="modal-close" aria-label="Закрыть">×</button><p>Нет данных боя.</p></div>');
+    var targetObj = targetObject(target); var condition = TTK.conditions.find(function (c) { return c && c.id === conditionId; }) || selectedCondition() || { distributedHitChances: { head: 40, body: 20, limbs: 20 }, missChance: 0, bleedingMode: 'off' };
     var clipSize = clamp(weapon.clipSize || 1, 0, 200); var generated = Engine().generateHitPattern(condition.distributedHitChances || {}, clipSize); var misses = Engine().getFixedMisses(clipSize, num(condition.missChance)); var hitPattern = Engine().getHitPatternWithOffset(generated, 0);
     var distance = TTK.resultsDistance; var result = weapon ? Engine().calcTTKForDistanceWithSimulation(weapon, targetObj, distance, misses, hitPattern, condition) : null;
     var log = result && result.combatLog || []; var hpRow = findResult(targetObj.results, 'stalker.artefact_properties.factor.health_bonus'); var maxHp = 100 + num(hpRow && hpRow.value.calculated); var killed = log.some(function (e) { return e.targetHpAfter <= 0; });
@@ -847,7 +900,8 @@
   function findCondition(id) { return TTK.conditions.find(function (c) { return c.id === id; }); }
 
   document.addEventListener('click', function (e) {
-    var btn = e.target.closest && e.target.closest('[data-ttk-action]'); if (!btn) return; var action = btn.getAttribute('data-ttk-action'); var id = btn.getAttribute('data-id') || btn.getAttribute('data-value') || '';
+    var target = e && e.target; if (!target || typeof target.closest !== 'function') return;
+    var btn = target.closest('[data-ttk-action]'); if (!btn) return; var action = btn.getAttribute('data-ttk-action'); var id = btn.getAttribute('data-id') || btn.getAttribute('data-value') || '';
     if (action === 'modal-close') { window.closeModal(); return; }
     if (action === 'weapon-picker-open') { TTK.pickerQuery = ''; TTK.pickerFavoritesOnly = false; renderWeaponPicker(); return; }
     if (action === 'picker-favorites') { TTK.pickerFavoritesOnly = id === '1' || id === 'true'; renderWeaponPicker(); return; }
@@ -897,7 +951,7 @@
     if (action === 'combat-tab') { var value = id; var dlg = btn.closest('[role=dialog]') || document.querySelector('[role=dialog]'); if (dlg) { var buttons = dlg.querySelectorAll('[data-ttk-action="combat-tab"]'); buttons.forEach(function (x) { x.classList.toggle('on', x === btn); }); var panels = dlg.querySelectorAll('[data-combat-panel]'); panels.forEach(function (p) { p.hidden = p.getAttribute('data-combat-panel') !== value; }); } return; }
     if (action === 'settings-open') { renderSettings(); return; }
     if (action === 'settings-save') { var input = document.getElementById('ttkSimulationsCount'); TTK.simulationsCount = clamp(input ? num(input.value) : 1000, 100, 10000); TTK.simulationsCount = Math.round(TTK.simulationsCount); persist(); window.closeModal(); renderTTK(); return; }
-    if (action === 'open-calc') { var nav = document.querySelector('.side-nav [data-t="calc"]'); if (nav) { window.closeModal && window.closeModal(); nav.click(); } else { window.tab = 'calc'; if (window.saveTab) window.saveTab(); if (window.clan && window.render) window.render(); else if (window.renderHub) window.renderHub(); } return; }
+    if (action === 'open-calc') { var nav = document.querySelector('.side-nav [data-t="calc"]'); if (nav) { window.closeModal && window.closeModal(); nav.click(); } else { if (typeof tab !== 'undefined') tab = 'calc'; else window.tab = 'calc'; if (typeof saveTab === 'function') saveTab(); if (window.closeModal) window.closeModal(); if (typeof clan !== 'undefined' && clan) { if (typeof render === 'function') render(); } else if (typeof renderHub === 'function') renderHub(); } return; }
   });
 
   document.addEventListener('change', function (e) {
