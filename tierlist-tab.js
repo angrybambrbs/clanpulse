@@ -5,7 +5,7 @@
   var STORAGE = 'cp_tierlist_state_v1';
   var MAX_TIERS = 15;
   var MAX_ON_BOARD = 100;
-  var VERSION = '22.93';
+  var VERSION = '22.94';
 
   var CATEGORIES = [
     { key: 'weapon', label: 'Оружие' },
