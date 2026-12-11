@@ -336,3 +336,5 @@ html[data-festive="1"] .land-nav .logo i::before {
 
 /* Выключение падающего снега; праздничное оформление остаётся. */
 html[data-festive="1"][data-snow="off"] body::after { display: none !important; }
+
+@media(max-width:560px){.ny-badge{left:8px;bottom:8px;max-width:56vw;font-size:11px;padding:8px 10px;line-height:1.25}}

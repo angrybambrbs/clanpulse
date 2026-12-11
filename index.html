@@ -1457,12 +1457,36 @@ body.map-lock{overflow:hidden}
   .mp-controls{right:8px;top:8px}
   .mp-pop{width:min(280px,calc(100% - 16px))}
 }
+
+@media(max-width:700px){
+  .land-nav{grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:10px 12px}
+  .land-nav .logo{min-width:0;gap:7px}
+  .land-nav .logo i{width:30px;height:30px;flex:none}
+  .land-nav .logo span{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .land-nav .logo b{font-size:9px;flex:none}
+  .land-nav .lbtns{display:flex;flex-wrap:nowrap;gap:6px;justify-self:end;min-width:0}
+  .land-nav .lbtns button{white-space:nowrap}
+  .land-nav .lbtns [data-snow-toggle],
+  .land-nav .lbtns [data-newyear-toggle],
+  .land-nav .lbtns [data-theme-toggle]{display:none}
+  .land-nav .lbtns .feedback-btn{font-size:12px;padding:7px 9px}
+}
+@media(max-width:560px){
+  .land-nav{padding:9px 10px}
+  .land-nav .logo span{font-size:14px}
+  .land-nav .lbtns [data-sfx-toggle],
+  .land-nav .lbtns [data-max-toggle]{display:none}
+  .land-nav .lbtns .feedback-btn{font-size:11px;padding:6px 8px}
+  .land-nav .lbtns [data-theme-panel]{min-width:34px;padding:6px 8px}
+  .land-nav .land-links{grid-column:1/-1;grid-row:2;margin-top:2px}
+  .ny-badge{left:8px;bottom:8px;max-width:56vw;font-size:11px;padding:8px 10px;line-height:1.25}
+}
 </style>
 <script>try{const t=localStorage.getItem('cp_theme')||(matchMedia('(prefers-color-scheme:light)').matches?'light':'dark');document.documentElement.dataset.theme=t;const a=localStorage.getItem('cp_accent');const c=localStorage.getItem('cp_custom');if(c&&/^#[0-9a-f]{6}$/i.test(c)){const n=c.replace('#',''),r=parseInt(n.slice(0,2),16),g=parseInt(n.slice(2,4),16),b=parseInt(n.slice(4,6),16),s=document.documentElement.style;s.setProperty('--ac',c);s.setProperty('--ac-rgb',r+','+g+','+b);s.setProperty('--ac2','#'+[r,g,b].map(x=>Math.round(x*.7+255*.3).toString(16).padStart(2,'0')).join(''));s.setProperty('--btn1',c);s.setProperty('--btn2','#'+[r,g,b].map(x=>Math.round(x*.8).toString(16).padStart(2,'0')).join(''));s.setProperty('--ring','rgba('+r+','+g+','+b+',.35)');s.setProperty('--glow','0 0 18px rgba('+r+','+g+','+b+',.35)');s.setProperty('--g1','rgba('+r+','+g+','+b+',.16)');document.documentElement.dataset.accent='custom';}else if(a&&a!=='violet')document.documentElement.dataset.accent=a;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#f4f3fa':'#0f0f23'}catch(e){}</script>
-<script src="newyear.js?v=22.87"></script>
-<link rel="stylesheet" href="ttk-tab.css?v=22.87">
-<link rel="stylesheet" href="tierlist-tab.css?v=22.87">
-<link rel="stylesheet" href="feedback.css?v=22.87">
+<script src="newyear.js?v=22.88"></script>
+<link rel="stylesheet" href="ttk-tab.css?v=22.88">
+<link rel="stylesheet" href="tierlist-tab.css?v=22.88">
+<link rel="stylesheet" href="feedback.css?v=22.88">
 </head>
 <body>
 <div id="tacTip" hidden></div>
@@ -1474,8 +1498,8 @@ body.map-lock{overflow:hidden}
   <div class="boot-dots"><i></i><i></i><i></i></div>
 </div></main>
 
-<script src="calc_engine.js?v=22.87"></script>
-<script src="ttk-engine.js?v=22.87"></script>
+<script src="calc_engine.js?v=22.88"></script>
+<script src="ttk-engine.js?v=22.88"></script>
 <script>/* CP_BOOT_LOADER */
 (function () {
   var CDNS = [
@@ -1910,6 +1934,11 @@ function showLanding(errText, invited) {
     [ICONS.clock, 'PDF/PNG-экспорт', 'Рассадки и рейтинг клана — скачай как картинку или PDF.']
   ];
   const items = [
+    { v: 'v22.88', date: '11 декабря', t: 'Шапка на телефоне', d: 'Кнопки больше не наезжают на логотип: на узких экранах в шапке остаются «Нашли баг?» и «Оформление».', list: [
+      'Снег, новогодняя тема и светлая/тёмная тема перенесены в панель оформления; на больших экранах кнопки остаются.',
+      'Логотип и версия больше не перекрываются, ссылки прокручиваются горизонтально.',
+      'Праздничная кнопка на телефоне уменьшена и не загораживает Discord.'
+    ] },
     { v: 'v22.87', date: '10 декабря', t: 'Обратная связь + модерация + телефон', d: 'Заметная кнопка «Нашли баг?», форма, сайтовые уведомления админам и Discord phone-push.', list: [
       'Кнопки «Нашли баг?» / «Обратная связь» в меню, на главной и в подвале; форма: баг, предложение, вопрос, другое, сообщение, контакт, страница.',
       'Можно отправлять без входа; Supabase feedback_reports; миграция supabase/feedback_reports.sql.',
@@ -2052,13 +2081,13 @@ function showLanding(errText, invited) {
       <svg class="dc d3" data-reveal viewBox="0 0 200 60"><path d="M0 30h40l10-20 10 40 10-40 10 40 10-20h110" fill="none" stroke="currentColor"/></svg>
       <div class="dc d4"></div><div class="dc d5"></div>
     </div>
-    <nav class="land-nav"><div class="logo"><i>⚡</i><span>ClanPulse</span><b class="cp-build">v22.87</b></div>
+    <nav class="land-nav"><div class="logo"><i>⚡</i><span>ClanPulse</span><b class="cp-build">v22.88</b></div>
       <div class="land-links nav-links"><a data-reveal href="#land-features">Что внутри</a><a data-reveal href="#land-systems">Системы и показатели</a><a data-reveal href="#land-flow">Как это работает</a><a data-reveal href="#land-hooks">Хуки и психология</a><a data-reveal href="#land-updates">Обновления</a></div>
       <div class="lbtns">${back}<button class="ghost feedback-btn" data-feedback-open data-feedback-kind="bug" title="Написать о баге или предложении">🐞 Нашли баг?</button><button class="ghost" data-sfx-toggle aria-label="Звуки кнопок">${sfxOn ? ICONS.sound : ICONS.mute}</button><button class="ghost" data-max-toggle aria-label="Режим: нормальный текст">[М]</button>
         <button class="ghost" data-snow-toggle aria-pressed="${(typeof cpSnowOn === 'function' ? cpSnowOn() : true) ? 'true' : 'false'}" title="Отключить снег" aria-label="Отключить снег">❄ Снег</button>
         <button class="ghost" data-newyear-toggle aria-pressed="${(typeof cpFestiveOn === 'function' ? cpFestiveOn() : false) ? 'true' : 'false'}" title="Переключить новогоднюю тему" aria-label="Переключить новогоднюю тему">🎄 Новогодняя</button>
         <button class="ghost" data-theme-toggle aria-label="Сменить тему" title="Сменить тему"><span class="ticon">${document.documentElement.dataset.theme === 'light' ? '☀' : '☾'}</span> Тема</button>
-        <button class="ghost" data-theme-panel aria-label="Настроить цвета" title="Настроить цвета">${ICONS.palette}</button></div></nav>
+        <button class="ghost" data-theme-panel aria-label="Оформление: тема, снег, палитра" title="Оформление: тема, снег, палитра">${ICONS.palette}</button></div></nav>
     <a class="discord-fab" href="https://discord.gg/YJPju8fydm" target="_blank" rel="noopener" aria-label="Присоединиться к Discord-серверу ClanPulse"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.369a19.791 19.791 0 00-4.885-1.515.074.074 0 00-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 00-5.487 0 12.64 12.64 0 00-.617-1.25.077.077 0 00-.079-.037A19.736 19.736 0 003.677 4.37a.07.07 0 00-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 00.031.057 19.9 19.9 0 005.993 3.03.078.078 0 00.084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 00-.041-.106 13.107 13.107 0 01-1.872-.892.077.077 0 01-.008-.128 10.2 10.2 0 00.372-.292.074.074 0 01.077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 01.078.009c.12.098.245.202.375.294a.077.077 0 01-.006.127 12.4 12.4 0 01-1.873.892.077.077 0 00-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 00.084.028 19.839 19.839 0 006.002-3.03.077.077 0 00.032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 00-.031-.03zM8.02 15.331c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.418 2.157-2.418 1.21 0 2.176 1.094 2.157 2.418 0 1.334-.956 2.419-2.157 2.419zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.418 2.157-2.418 1.21 0 2.176 1.094 2.157 2.418 0 1.334-.946 2.419-2.157 2.419z"/></svg>Discord</a>
     <div class="theme-panel" id="theme_panel" hidden><h4>Цветовая схема</h4>
       <div class="tp-swatches">${Object.entries(ACCENTS).map(([k, v]) => `<button class="tp-sw ${curAccent() === k ? 'on' : ''}" data-tp-preset="${k}" style="background:${v[1]}" aria-label="${esc(v[0])}"></button>`).join('')}
@@ -2121,7 +2150,7 @@ function showLanding(errText, invited) {
         <ul class="upd-list">${c.list.map(x => `<li>${esc(x)}</li>`).join('')}</ul></article>`).join('')}</div>
       <a class="upd-more" href="/changelog">Смотреть все обновления →</a></section>
     <footer class="land-foot">ClanPulse · Сделано для кланов, которые играют вместе<br>
-      <a href="about.html">О проекте</a> · <a href="privacy.html">Конфиденциальность</a> · <a href="legal.html">Правовая информация</a> · <a href="terms.html">Условия</a> · <a href="changelog.html">Обновления</a> · <a href="https://discord.gg/YJPju8fydm" target="_blank" rel="noopener">Discord</a> · <button type="button" class="feedback-link" data-feedback-open data-feedback-kind="bug">Обратная связь</button><br>сборка v22.87</footer>
+      <a href="about.html">О проекте</a> · <a href="privacy.html">Конфиденциальность</a> · <a href="legal.html">Правовая информация</a> · <a href="terms.html">Условия</a> · <a href="changelog.html">Обновления</a> · <a href="https://discord.gg/YJPju8fydm" target="_blank" rel="noopener">Discord</a> · <button type="button" class="feedback-link" data-feedback-open data-feedback-kind="bug">Обратная связь</button><br>сборка v22.88</footer>
   </div>`;
   const lerrEl = app.querySelector('#lerr');
   if (lerrEl) lerrEl.style.display = (errText || invited) ? 'block' : 'none';
@@ -8842,7 +8871,7 @@ function renderCalc() {
 }
 async function ensureCalcData() {
   if (CALC_DATA) return;
-  const r = await fetch('calc-data.json?v=22.87');
+  const r = await fetch('calc-data.json?v=22.88');
   if (!r.ok) throw new Error('HTTP ' + r.status);
   CALC_DATA = await r.json();
   calcLoadSave();
@@ -8912,7 +8941,7 @@ function ttkLoadState() {
 }
 async function ensureTTKData() {
   if (TTK_DATA) { window.TTK_DATA = TTK_DATA; return; }
-  const r = await fetch('ttk-data.json?v=22.87');
+  const r = await fetch('ttk-data.json?v=22.88');
   if (!r.ok) throw new Error('HTTP ' + r.status);
   TTK_DATA = await r.json();
   window.TTK_DATA = TTK_DATA;
@@ -9538,8 +9567,8 @@ if (window.supabase) bootApp();
 else window.addEventListener('cp-lib-ready', () => { if (!bootApp()) showLanding(window.__cpLibError ? 'Библиотека входа не загрузилась: ' + window.__cpLibError + '. Проверь соединение или обнови страницу.' : 'Библиотека входа не загрузилась. Проверь соединение.'); }, { once: true });
 setTimeout(() => { if (!document.querySelector('.land, .app')) showLanding('Сайт отвечает медленно — попробуй обновить страницу.'); }, 10000);
 </script>
-<script src="ttk-tab.js?v=22.87"></script>
-<script src="tierlist-tab.js?v=22.87"></script>
-<script src="feedback.js?v=22.87"></script>
+<script src="ttk-tab.js?v=22.88"></script>
+<script src="tierlist-tab.js?v=22.88"></script>
+<script src="feedback.js?v=22.88"></script>
 </body>
 </html>
