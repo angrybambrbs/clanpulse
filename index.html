@@ -113,6 +113,9 @@ button.discord:hover{box-shadow:0 0 18px rgba(88,101,242,.5)}
 .auth-form{display:flex;flex-direction:column;gap:8px}
 .auth-form input{width:100%}
 .auth-submit{width:100%}
+.auth-code{margin-top:10px;padding:12px;border-radius:12px;border:1px solid rgba(var(--ac-rgb),.45);background:rgba(var(--ac-rgb),.09)}
+.auth-code[hidden]{display:none}
+.auth-code input{font-size:20px;letter-spacing:.28em;text-align:center;font-variant-numeric:tabular-nums}
 .auth-hint{font-size:12px;margin:8px 0 0;line-height:1.4}
 .auth-hint.err{color:#ff8080}
 .auth-legal{font-size:11px;margin:14px 0 0;line-height:1.4}
@@ -1917,18 +1920,24 @@ function cpAuthModal() {
       <input type="email" name="email" id="cp_auth_email" placeholder="you@example.com" autocomplete="email" inputmode="email" aria-label="Электронная почта" required>
       <button class="auth-submit" type="submit">Отправить ссылку для входа</button>
     </form>
-    <p class="auth-hint mut" data-auth-hint>Пришлём письмо со ссылкой — пароль не нужен. Ссылку открывай в этом же браузере.</p>
+    <form class="auth-form auth-code" data-auth-code hidden novalidate>
+      <input type="text" name="code" id="cp_auth_code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="Код из письма · 6 цифр" aria-label="Код из письма" required>
+      <button class="auth-submit" type="submit">Войти по коду</button>
+    </form>
+    <p class="auth-hint mut" data-auth-hint>Пришлём письмо со ссылкой и кодом — пароль не нужен. Код можно ввести прямо здесь, в этом браузере.</p>
     ${invited ? '<p class="auth-hint">Есть приглашение в клан: после входа привяжи Discord, чтобы вступить.</p>' : ''}
     <p class="auth-legal mut">Продолжая, ты принимаешь <a href="terms.html">условия</a> и <a href="privacy.html">политику конфиденциальности</a>.</p>
   </div>`);
   const hint = ov.querySelector('[data-auth-hint]');
   const setHint = (text, err) => { if (!hint) return; hint.innerHTML = text; hint.classList.toggle('err', !!err); };
+  let otpEmail = '';
   ov.querySelectorAll('[data-close]').forEach(b => b.onclick = closeModal);
   const g = ov.querySelector('[data-auth-google]');
   if (g) g.onclick = () => cpSignInOAuth('google');
   const d = ov.querySelector('[data-auth-discord]');
   if (d) d.onclick = () => cpSignInOAuth('discord');
   const form = ov.querySelector('[data-auth-email]');
+  const codeForm = ov.querySelector('[data-auth-code]');
   if (form) {
     const btn = form.querySelector('button[type=submit]');
     form.onsubmit = async e => {
@@ -1943,14 +1952,42 @@ function cpAuthModal() {
       try {
         const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: cpRedirectTo(), shouldCreateUser: true } });
         if (error) throw error;
-        setHint('Письмо отправлено на <b>' + esc(email) + '</b>. Открой ссылку из письма в этом браузере — и ты войдёшь.');
+        otpEmail = email;
+        if (codeForm) codeForm.hidden = false;
+        setHint('Письмо отправлено на <b>' + esc(email) + '</b>. Введи 6 цифр из письма в поле ниже — войдёшь в этом браузере. Телефон не нужен.');
         btn.textContent = 'Письмо отправлено ✓';
         setTimeout(() => { btn.disabled = false; btn.textContent = label; }, 20000);
+        try { const inp = ov.querySelector('#cp_auth_code'); if (inp) setTimeout(() => inp.focus(), 80); } catch (e2) {}
       } catch (err) {
         const m = (err && err.message) || String(err);
         const rate = /rate|limit/i.test(m) ? ' Подожди немного и попробуй снова.' : '';
         setHint('Не удалось отправить письмо: ' + esc(m) + rate, true);
         btn.disabled = false; btn.textContent = label;
+      }
+    };
+  }
+  if (codeForm) {
+    const cb = codeForm.querySelector('button[type=submit]');
+    codeForm.onsubmit = async e => {
+      e.preventDefault();
+      const token = String(new FormData(codeForm).get('code') || '').replace(/\D/g, '');
+      if (!otpEmail) return setHint('Сначала запроси код для своей почты.', true);
+      if (token.length !== 6) return setHint('Введи 6 цифр из письма.', true);
+      if (cb.disabled) return;
+      cb.disabled = true; const label = cb.textContent; cb.textContent = 'Проверяем…';
+      try {
+        let res = await sb.auth.verifyOtp({ email: otpEmail, token, type: 'email' });
+        if (res.error) res = await sb.auth.verifyOtp({ email: otpEmail, token, type: 'magiclink' });
+        if (res.error) throw res.error;
+        if (!res.data || !res.data.session) throw new Error('сессия не создана');
+        setHint('Готово, открываем кабинет…');
+        closeModal();
+        await init();
+        if (user) openCabinet();
+      } catch (err) {
+        const m = (err && err.message) || String(err);
+        setHint('Код не подошёл: ' + esc(m) + '. Проверь письмо и запроси новый код.', true);
+        cb.disabled = false; cb.textContent = label;
       }
     };
   }
@@ -2119,6 +2156,7 @@ function showLanding(errText, invited) {
     [ICONS.clock, 'PDF/PNG-экспорт', 'Рассадки и рейтинг клана — скачай как картинку или PDF.']
   ];
   const items = [
+    { v: 'v22.98', date: '13 декабря', t: 'Вход по коду прямо на сайте', d: 'После запроса письма появляется поле для 6-значного кода — вход происходит в том браузере, где открыт сайт.', list: ['Добавлено поле кода из письма в окне входа.', 'Код подтверждается на сайте, телефон и другое устройство не нужны.', 'Ссылка из письма и вход через Google/Discord остались на месте.'] },
     { v: 'v22.97', date: '11 декабря', t: 'Возврат на последнюю вкладку', d: 'Если закрыть сайт или браузер из кабинета, при следующем открытии приложение сразу вернёт тебя на ту же вкладку.', list: [
       'Запоминается, что ты был внутри приложения, и последняя открытая вкладка — календарь, чат, тактика и любая другая.',
       'Если уйти на главную намеренно, следующий запуск останется на главной; ссылки с якорем раздела тоже открывают главную.',
@@ -2310,7 +2348,7 @@ function showLanding(errText, invited) {
       <svg class="dc d3" data-reveal viewBox="0 0 200 60"><path d="M0 30h40l10-20 10 40 10-40 10 40 10-20h110" fill="none" stroke="currentColor"/></svg>
       <div class="dc d4"></div><div class="dc d5"></div>
     </div>
-    <nav class="land-nav"><div class="logo"><i>⚡</i><span>ClanPulse</span><b class="cp-build">v22.97</b></div>
+    <nav class="land-nav"><div class="logo"><i>⚡</i><span>ClanPulse</span><b class="cp-build">v22.98</b></div>
       <div class="land-links nav-links"><a data-reveal href="#land-features">Что внутри</a><a data-reveal href="#land-systems">Системы и показатели</a><a data-reveal href="#land-flow">Как это работает</a><a data-reveal href="#land-hooks">Хуки и психология</a><a data-reveal href="#land-updates">Обновления</a></div>
       <div class="lbtns">${back}<button class="ghost feedback-btn" data-feedback-open data-feedback-kind="bug" title="Нашли баг?" aria-label="Нашли баг?">🐞<span class="lbl"> Нашли баг?</span></button><button class="ghost" data-sfx-toggle aria-label="Звуки кнопок" title="Звуки кнопок">${sfxOn ? ICONS.sound : ICONS.mute}</button><button class="ghost" data-max-toggle aria-label="Крупный текст" title="Крупный текст">[М]</button>
         <button class="ghost" data-snow-toggle aria-pressed="${(typeof cpSnowOn === 'function' ? cpSnowOn() : true) ? 'true' : 'false'}" title="Отключить снег" aria-label="Отключить снег">❄</button>
@@ -2379,7 +2417,7 @@ function showLanding(errText, invited) {
         <ul class="upd-list">${c.list.map(x => `<li>${esc(x)}</li>`).join('')}</ul></article>`).join('')}</div>
       <a class="upd-more" href="changelog.html">Смотреть все обновления →</a></section>
     <footer class="land-foot">ClanPulse · Сделано для кланов, которые играют вместе<br>
-      <a href="about.html">О проекте</a> · <a href="privacy.html">Конфиденциальность</a> · <a href="legal.html">Правовая информация</a> · <a href="terms.html">Условия</a> · <a href="changelog.html">Обновления</a> · <a href="https://discord.gg/YJPju8fydm" target="_blank" rel="noopener">Discord</a> · <button type="button" class="feedback-link" data-feedback-open data-feedback-kind="bug">Обратная связь</button><br>сборка v22.97</footer>
+      <a href="about.html">О проекте</a> · <a href="privacy.html">Конфиденциальность</a> · <a href="legal.html">Правовая информация</a> · <a href="terms.html">Условия</a> · <a href="changelog.html">Обновления</a> · <a href="https://discord.gg/YJPju8fydm" target="_blank" rel="noopener">Discord</a> · <button type="button" class="feedback-link" data-feedback-open data-feedback-kind="bug">Обратная связь</button><br>сборка v22.98</footer>
   </div>`;
   const lerrEl = app.querySelector('#lerr');
   if (lerrEl) lerrEl.style.display = (errText || invited) ? 'block' : 'none';
