@@ -1,22 +1,23 @@
+<meta charset=utf-8>
 <!--
-  ClanPulse · письмо для входа по ссылке (Magic Link).
+  ClanPulse &#183; &#1087;&#1080;&#1089;&#1100;&#1084;&#1086; &#1076;&#1083;&#1103; &#1074;&#1093;&#1086;&#1076;&#1072; &#1087;&#1086; &#1089;&#1089;&#1099;&#1083;&#1082;&#1077; (Magic Link).
 
-  Куда вставить: Supabase Dashboard → Authentication → Email Templates → Magic Link → Body.
-  Тема письма (Subject): ClanPulse — ссылка для входа
-  Имя отправителя (Sender name): ClanPulse     ← Supabase Dashboard → Authentication → Email → SMTP Settings
-  Отправитель (Sender email): no-reply@clanpulse.ru (или тот адрес, который у тебя настроен в SMTP)
+  &#1050;&#1091;&#1076;&#1072; &#1074;&#1089;&#1090;&#1072;&#1074;&#1080;&#1090;&#1100;: Supabase Dashboard &#8594; Authentication &#8594; Email Templates &#8594; Magic Link &#8594; Body.
+  &#1058;&#1077;&#1084;&#1072; &#1087;&#1080;&#1089;&#1100;&#1084;&#1072; (Subject): ClanPulse &#8212; &#1089;&#1089;&#1099;&#1083;&#1082;&#1072; &#1076;&#1083;&#1103; &#1074;&#1093;&#1086;&#1076;&#1072;
+  &#1048;&#1084;&#1103; &#1086;&#1090;&#1087;&#1088;&#1072;&#1074;&#1080;&#1090;&#1077;&#1083;&#1103; (Sender name): ClanPulse     &#8592; Supabase Dashboard &#8594; Authentication &#8594; Email &#8594; SMTP Settings
+  &#1054;&#1090;&#1087;&#1088;&#1072;&#1074;&#1080;&#1090;&#1077;&#1083;&#1100; (Sender email): no-reply@clanpulse.ru (&#1080;&#1083;&#1080; &#1090;&#1086;&#1090; &#1072;&#1076;&#1088;&#1077;&#1089;, &#1082;&#1086;&#1090;&#1086;&#1088;&#1099;&#1081; &#1091; &#1090;&#1077;&#1073;&#1103; &#1085;&#1072;&#1089;&#1090;&#1088;&#1086;&#1077;&#1085; &#1074; SMTP)
 
-  Переменные Supabase оставить как есть: {{ .ConfirmationURL }}, {{ .Email }}, {{ .Token }}.
-  Логотип берётся с сайта: https://angrybambrbs.github.io/clanpulse/clanpulse-logo.png
+  &#1055;&#1077;&#1088;&#1077;&#1084;&#1077;&#1085;&#1085;&#1099;&#1077; Supabase &#1086;&#1089;&#1090;&#1072;&#1074;&#1080;&#1090;&#1100; &#1082;&#1072;&#1082; &#1077;&#1089;&#1090;&#1100;: {{ .ConfirmationURL }}, {{ .Email }}, {{ .Token }}.
+  &#1051;&#1086;&#1075;&#1086;&#1090;&#1080;&#1087; &#1073;&#1077;&#1088;&#1105;&#1090;&#1089;&#1103; &#1089; &#1089;&#1072;&#1081;&#1090;&#1072;: https://angrybambrbs.github.io/clanpulse/clanpulse-logo.png
 -->
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0;padding:0;background-color:#0b0b18;">
   <tr>
     <td align="center" style="padding:28px 14px;">
       <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background-color:#171634;border:1px solid #2c2854;border-radius:18px;overflow:hidden;">
-        <!-- фирменная полоса -->
+        <!-- &#1092;&#1080;&#1088;&#1084;&#1077;&#1085;&#1085;&#1072;&#1103; &#1087;&#1086;&#1083;&#1086;&#1089;&#1072; -->
         <tr><td height="4" style="height:4px;line-height:4px;font-size:0;background-color:#8b5cf6;">&nbsp;</td></tr>
 
-        <!-- шапка с логотипом -->
+        <!-- &#1096;&#1072;&#1087;&#1082;&#1072; &#1089; &#1083;&#1086;&#1075;&#1086;&#1090;&#1080;&#1087;&#1086;&#1084; -->
         <tr>
           <td style="padding:30px 34px 8px 34px;">
             <table role="presentation" cellpadding="0" cellspacing="0" border="0">
@@ -26,26 +27,26 @@
                 </td>
                 <td style="vertical-align:middle;">
                   <div style="font-family:Arial,Helvetica,sans-serif;font-size:21px;font-weight:700;letter-spacing:.3px;color:#f2f0ff;">ClanPulse</div>
-                  <div style="font-family:Arial,Helvetica,sans-serif;font-size:12px;letter-spacing:.4px;color:#9aa3c7;margin-top:3px;">Пульс твоего клана</div>
+                  <div style="font-family:Arial,Helvetica,sans-serif;font-size:12px;letter-spacing:.4px;color:#9aa3c7;margin-top:3px;">&#1055;&#1091;&#1083;&#1100;&#1089; &#1090;&#1074;&#1086;&#1077;&#1075;&#1086; &#1082;&#1083;&#1072;&#1085;&#1072;</div>
                 </td>
               </tr>
             </table>
           </td>
         </tr>
 
-        <!-- заголовок -->
+        <!-- &#1079;&#1072;&#1075;&#1086;&#1083;&#1086;&#1074;&#1086;&#1082; -->
         <tr>
           <td style="padding:22px 34px 0 34px;">
-            <div style="font-family:Arial,Helvetica,sans-serif;font-size:26px;line-height:1.25;font-weight:700;color:#ffffff;">Вход в ClanPulse</div>
-            <div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.6;color:#9aa3c7;margin-top:8px;">Один клик — и ты внутри. Пароль не нужен.</div>
+            <div style="font-family:Arial,Helvetica,sans-serif;font-size:26px;line-height:1.25;font-weight:700;color:#ffffff;">&#1042;&#1093;&#1086;&#1076; &#1074; ClanPulse</div>
+            <div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.6;color:#9aa3c7;margin-top:8px;">&#1054;&#1076;&#1080;&#1085; &#1082;&#1083;&#1080;&#1082; &#8212; &#1080; &#1090;&#1099; &#1074;&#1085;&#1091;&#1090;&#1088;&#1080;. &#1055;&#1072;&#1088;&#1086;&#1083;&#1100; &#1085;&#1077; &#1085;&#1091;&#1078;&#1077;&#1085;.</div>
           </td>
         </tr>
 
-        <!-- основной текст -->
+        <!-- &#1086;&#1089;&#1085;&#1086;&#1074;&#1085;&#1086;&#1081; &#1090;&#1077;&#1082;&#1089;&#1090; -->
         <tr>
           <td style="padding:20px 34px 0 34px;">
             <p style="margin:0 0 16px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.65;color:#d9dced;">
-              Ты запросил вход в ClanPulse для адреса
+              &#1058;&#1099; &#1079;&#1072;&#1087;&#1088;&#1086;&#1089;&#1080;&#1083; &#1074;&#1093;&#1086;&#1076; &#1074; ClanPulse &#1076;&#1083;&#1103; &#1072;&#1076;&#1088;&#1077;&#1089;&#1072;
             </p>
             <div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#c4b5fd;background-color:#221c46;border:1px solid #3b2f73;border-radius:10px;padding:10px 14px;word-break:break-all;">
               {{ .Email }}
@@ -53,60 +54,60 @@
           </td>
         </tr>
 
-        <!-- кнопка -->
+        <!-- &#1082;&#1085;&#1086;&#1087;&#1082;&#1072; -->
         <tr>
           <td align="center" style="padding:26px 34px 8px 34px;">
             <table role="presentation" cellpadding="0" cellspacing="0" border="0">
               <tr>
                 <td align="center" bgcolor="#8b5cf6" style="border-radius:12px;background-color:#8b5cf6;">
-                  <a href="{{ .ConfirmationURL }}" target="_blank" style="display:inline-block;padding:16px 36px;font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:12px;">Войти в ClanPulse →</a>
+                  <a href="{{ .ConfirmationURL }}" target="_blank" style="display:inline-block;padding:16px 36px;font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:12px;">&#1042;&#1086;&#1081;&#1090;&#1080; &#1074; ClanPulse &#8594;</a>
                 </td>
               </tr>
             </table>
           </td>
         </tr>
 
-        <!-- код для ввода на сайте -->
+        <!-- &#1082;&#1086;&#1076; &#1076;&#1083;&#1103; &#1074;&#1074;&#1086;&#1076;&#1072; &#1085;&#1072; &#1089;&#1072;&#1081;&#1090;&#1077; -->
         <tr>
           <td align="center" style="padding:18px 34px 4px 34px;">
-            <div style="font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.5;color:#8b93a7;">Или введи код в окне входа на сайте — сессия создастся в этом браузере, телефон не нужен:</div>
+            <div style="font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.5;color:#8b93a7;">&#1048;&#1083;&#1080; &#1074;&#1074;&#1077;&#1076;&#1080; &#1082;&#1086;&#1076; &#1074; &#1086;&#1082;&#1085;&#1077; &#1074;&#1093;&#1086;&#1076;&#1072; &#1085;&#1072; &#1089;&#1072;&#1081;&#1090;&#1077; &#8212; &#1089;&#1077;&#1089;&#1089;&#1080;&#1103; &#1089;&#1086;&#1079;&#1076;&#1072;&#1089;&#1090;&#1089;&#1103; &#1074; &#1101;&#1090;&#1086;&#1084; &#1073;&#1088;&#1072;&#1091;&#1079;&#1077;&#1088;&#1077;, &#1090;&#1077;&#1083;&#1077;&#1092;&#1086;&#1085; &#1085;&#1077; &#1085;&#1091;&#1078;&#1077;&#1085;:</div>
             <div style="display:inline-block;margin-top:8px;padding:10px 18px;font-family:Arial,Helvetica,sans-serif;font-size:26px;font-weight:700;letter-spacing:.24em;color:#ffffff;background-color:#221c46;border:1px solid #3b2f73;border-radius:10px;">
               {{ .Token }}
             </div>
           </td>
         </tr>
 
-        <!-- запасная ссылка -->
+        <!-- &#1079;&#1072;&#1087;&#1072;&#1089;&#1085;&#1072;&#1103; &#1089;&#1089;&#1099;&#1083;&#1082;&#1072; -->
         <tr>
           <td style="padding:8px 34px 0 34px;">
-            <div style="font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.6;color:#8b93a7;">Кнопка не открылась? Скопируй ссылку в браузер:</div>
+            <div style="font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.6;color:#8b93a7;">&#1050;&#1085;&#1086;&#1087;&#1082;&#1072; &#1085;&#1077; &#1086;&#1090;&#1082;&#1088;&#1099;&#1083;&#1072;&#1089;&#1100;? &#1057;&#1082;&#1086;&#1087;&#1080;&#1088;&#1091;&#1081; &#1089;&#1089;&#1099;&#1083;&#1082;&#1091; &#1074; &#1073;&#1088;&#1072;&#1091;&#1079;&#1077;&#1088;:</div>
             <div style="font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.6;color:#a78bfa;background-color:#111027;border:1px solid #2c2854;border-radius:9px;padding:11px 13px;margin-top:8px;word-break:break-all;">
               <a href="{{ .ConfirmationURL }}" style="color:#a78bfa;text-decoration:underline;">{{ .ConfirmationURL }}</a>
             </div>
           </td>
         </tr>
 
-        <!-- безопасность -->
+        <!-- &#1073;&#1077;&#1079;&#1086;&#1087;&#1072;&#1089;&#1085;&#1086;&#1089;&#1090;&#1100; -->
         <tr>
           <td style="padding:22px 34px 0 34px;">
             <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background-color:#14132b;border:1px solid #2c2854;border-radius:12px;">
               <tr>
-                <td width="42" valign="top" style="padding:14px 0 14px 16px;font-family:Arial,Helvetica,sans-serif;font-size:19px;line-height:1.2;">🔒</td>
+                <td width="42" valign="top" style="padding:14px 0 14px 16px;font-family:Arial,Helvetica,sans-serif;font-size:19px;line-height:1.2;">&#128274;</td>
                 <td style="padding:14px 16px 14px 0;font-family:Arial,Helvetica,sans-serif;font-size:12.5px;line-height:1.65;color:#9aa3c7;">
-                  Ссылка действует ограниченное время и срабатывает один раз. Открывай её в том же браузере, где запрашивал вход.<br>
-                  Если письмо пришло не тебе — просто удали его, ничего не произойдёт.
+                  &#1057;&#1089;&#1099;&#1083;&#1082;&#1072; &#1076;&#1077;&#1081;&#1089;&#1090;&#1074;&#1091;&#1077;&#1090; &#1086;&#1075;&#1088;&#1072;&#1085;&#1080;&#1095;&#1077;&#1085;&#1085;&#1086;&#1077; &#1074;&#1088;&#1077;&#1084;&#1103; &#1080; &#1089;&#1088;&#1072;&#1073;&#1072;&#1090;&#1099;&#1074;&#1072;&#1077;&#1090; &#1086;&#1076;&#1080;&#1085; &#1088;&#1072;&#1079;. &#1054;&#1090;&#1082;&#1088;&#1099;&#1074;&#1072;&#1081; &#1077;&#1105; &#1074; &#1090;&#1086;&#1084; &#1078;&#1077; &#1073;&#1088;&#1072;&#1091;&#1079;&#1077;&#1088;&#1077;, &#1075;&#1076;&#1077; &#1079;&#1072;&#1087;&#1088;&#1072;&#1096;&#1080;&#1074;&#1072;&#1083; &#1074;&#1093;&#1086;&#1076;.<br>
+                  &#1045;&#1089;&#1083;&#1080; &#1087;&#1080;&#1089;&#1100;&#1084;&#1086; &#1087;&#1088;&#1080;&#1096;&#1083;&#1086; &#1085;&#1077; &#1090;&#1077;&#1073;&#1077; &#8212; &#1087;&#1088;&#1086;&#1089;&#1090;&#1086; &#1091;&#1076;&#1072;&#1083;&#1080; &#1077;&#1075;&#1086;, &#1085;&#1080;&#1095;&#1077;&#1075;&#1086; &#1085;&#1077; &#1087;&#1088;&#1086;&#1080;&#1079;&#1086;&#1081;&#1076;&#1105;&#1090;.
                 </td>
               </tr>
             </table>
           </td>
         </tr>
 
-        <!-- подвал -->
+        <!-- &#1087;&#1086;&#1076;&#1074;&#1072;&#1083; -->
         <tr>
           <td style="padding:24px 34px 30px 34px;">
             <div style="border-top:1px solid #2c2854;padding-top:18px;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.7;color:#6f7688;">
-              ClanPulse не просит пароль и не пишет первым в личные сообщения.<br>
-              Вопросы — на <a href="https://discord.gg/YJPju8fydm" style="color:#a78bfa;text-decoration:underline;">Discord-сервере проекта</a>.
+              ClanPulse &#1085;&#1077; &#1087;&#1088;&#1086;&#1089;&#1080;&#1090; &#1087;&#1072;&#1088;&#1086;&#1083;&#1100; &#1080; &#1085;&#1077; &#1087;&#1080;&#1096;&#1077;&#1090; &#1087;&#1077;&#1088;&#1074;&#1099;&#1084; &#1074; &#1083;&#1080;&#1095;&#1085;&#1099;&#1077; &#1089;&#1086;&#1086;&#1073;&#1097;&#1077;&#1085;&#1080;&#1103;.<br>
+              &#1042;&#1086;&#1087;&#1088;&#1086;&#1089;&#1099; &#8212; &#1085;&#1072; <a href="https://discord.gg/YJPju8fydm" style="color:#a78bfa;text-decoration:underline;">Discord-&#1089;&#1077;&#1088;&#1074;&#1077;&#1088;&#1077; &#1087;&#1088;&#1086;&#1077;&#1082;&#1090;&#1072;</a>.
             </div>
           </td>
         </tr>
