@@ -1895,18 +1895,25 @@ async function cpSignInOAuth(provider) {
   }
 }
 
-async function cpLinkDiscord() {
+async function cpLinkProvider(provider) {
+  const names = { google: 'Google', discord: 'Discord' };
   closeModal();
   try {
-    const { error } = await sb.auth.linkIdentity({ provider: 'discord', options: { redirectTo: cpRedirectTo(), queryParams: { prompt: 'consent' } } });
+    const options = { redirectTo: cpRedirectTo() };
+    options.queryParams = provider === 'google' ? { prompt: 'select_account' } : { prompt: 'consent' };
+    const { error } = await sb.auth.linkIdentity({ provider, options });
     if (error) throw error;
-    toast('Перенаправляем в Discord для привязки…', 'ok');
+    toast('Перенаправляем в ' + (names[provider] || provider) + ' для привязки…', 'ok');
   } catch (e) {
     const m = (e && e.message) || String(e);
-    const extra = /manual linking|disabled|not enabled/i.test(m) ? ' Включи Supabase → Authentication → Providers → Manual linking.' : '';
-    toast('Не удалось привязать Discord: ' + m + extra, 'err');
+    const extra = /manual linking|disabled/i.test(m)
+      ? ' Включи Supabase → Authentication → Providers → Manual linking.'
+      : (/not enabled|unsupported provider/i.test(m) ? ' Провайдер не включён в Supabase → Authentication → Providers.' : '');
+    toast('Не удалось привязать ' + (names[provider] || provider) + ': ' + m + extra, 'err');
   }
 }
+async function cpLinkDiscord() { return cpLinkProvider('discord'); }
+async function cpLinkGoogle() { return cpLinkProvider('google'); }
 
 function cpAuthModal() {
   const invited = !!pendingInvite();
@@ -1994,6 +2001,52 @@ function cpAuthModal() {
   try { const inp = ov.querySelector('#cp_auth_email'); if (inp) setTimeout(() => inp.focus(), 60); } catch (e) {}
 }
 
+async function cpMaybeAskName() {
+  try {
+    if (!user) return;
+    const meta = user.user_metadata || {};
+    const hasRealName = !!String(meta.full_name || meta.name || meta.nickname || meta.global_name || '').trim();
+    const ids = cpIdentities();
+    const hasSocial = ids.some(i => i && (i.provider === 'google' || i.provider === 'discord'));
+    if (hasRealName || hasSocial) return;
+    const key = 'cp_name_prompted_' + user.id;
+    if (localStorage.getItem(key)) return;
+    localStorage.setItem(key, '1');
+    const suggested = String(user.email || '').split('@')[0].replace(/[._+\-]+/g, ' ').trim().slice(0, 32) || '';
+    const ov = modal(`<div class="tac-dlg-box auth-box">
+      <div class="auth-head"><h3>Как тебя называть?</h3><button class="ghost auth-x" type="button" data-close aria-label="Закрыть">×</button></div>
+      <p class="auth-lead mut">В профиле пока нет имени. Напиши ник или имя — его увидят в клане и заявках. Можно поменять позже.</p>
+      <form class="auth-form" data-name-form>
+        <input type="text" name="name" id="cp_name_input" maxlength="40" placeholder="Твой ник" value="${esc(suggested)}" autocomplete="nickname">
+        <button class="auth-submit" type="submit">Сохранить</button>
+      </form>
+      <p class="auth-hint mut" data-name-hint>Это только отображаемое имя, не пароль.</p>
+    </div>`);
+    ov.querySelectorAll('[data-close]').forEach(b => b.onclick = closeModal);
+    const form = ov.querySelector('[data-name-form]');
+    if (!form) return;
+    form.onsubmit = async e => {
+      e.preventDefault();
+      const name = String(new FormData(form).get('name') || '').trim().slice(0, 40);
+      const hint = ov.querySelector('[data-name-hint]');
+      if (name.length < 2) { if (hint) { hint.textContent = 'Имя слишком короткое (минимум 2 символа).'; hint.classList.add('err'); } return; }
+      const btn = form.querySelector('button[type=submit]');
+      if (btn.disabled) return;
+      btn.disabled = true; btn.textContent = 'Сохраняем…';
+      try {
+        await sb.auth.updateUser({ data: { full_name: name, name } });
+        try { await sb.from('user_cards').upsert({ user_id: user.id, name, avatar_url: (user.user_metadata || {}).avatar_url || null }, { onConflict: 'user_id' }); } catch (e) {}
+        try { const { data } = await sb.auth.getUser(); if (data && data.user) user = data.user; } catch (e) { user.user_metadata = { ...(user.user_metadata || {}), full_name: name, name }; }
+        closeModal();
+        toast('Имя сохранено', 'ok');
+      } catch (err) {
+        btn.disabled = false; btn.textContent = 'Сохранить';
+        if (hint) { hint.textContent = 'Не удалось сохранить: ' + ((err && err.message) || err); hint.classList.add('err'); }
+      }
+    };
+  } catch (e) { console.warn('cpMaybeAskName', e); }
+}
+
 function showDiscordGate(action) {
   const ov = modal(`<div class="tac-dlg-box auth-box">
     <div class="auth-head"><h3>Нужен Discord</h3><button class="ghost auth-x" type="button" data-close aria-label="Закрыть">×</button></div>
@@ -2026,6 +2079,8 @@ function openSharedCalc() {
 async function init() {
   try { const c = localStorage.getItem(CUSTOM_KEY); if (c && /^#[0-9a-f]{6}$/i.test(c)) applyCustom(c); } catch (e) {}
   grabInvite();
+  const authErr = cpConsumeAuthReturn();
+  if (authErr) toast(authErr, 'err');
   // Сбрасываем состояние предыдущего аккаунта перед восстановлением сессии.
   clan = null; myRole = 'viewer'; clanPerms = {}; isAdmin = false; unread = 0; notifCount = 0; dmPartner = null;
   const { data: { session } } = await sb.auth.getSession();
@@ -2033,7 +2088,7 @@ async function init() {
     user = null;
     // Калькулятор локальный: шаренную сборку можно открыть без входа. Кланы/сообщество по-прежнему требуют авторизации.
     if (sharedCalcLink()) return openSharedCalc();
-    return showLanding(oauthError(), !!pendingInvite());
+    return showLanding(authErr, !!pendingInvite());
   }
   user = session.user;
   // В сессии не всегда есть identities — запрашиваем профиль, чтобы понимать,
@@ -2042,6 +2097,7 @@ async function init() {
     try { const { data } = await sb.auth.getUser(); if (data && data.user) user = data.user; } catch (e) {}
   }
   await cpSaveCurrentAccount();
+  setTimeout(() => { cpMaybeAskName(); }, 500);
   // Если перед выходом пользователь был внутри приложения — возвращаем его на последнюю вкладку.
   const explicitLanding = /(?:^|[?&])landing=1/.test(location.search) || /^#land-/.test(location.hash);
   if (!explicitLanding && cpStorageGet('cp_resume') === '1') return openCabinet();
@@ -2050,7 +2106,7 @@ async function init() {
     const cm = await sb.from('clan_members').select('role, clans(id,name,avatar_url,faction)').eq('user_id', user.id).limit(1);
     if (!cm.error && cm.data && cm.data.length) { clan = cm.data[0].clans; myRole = cm.data[0].role; }
   } catch (e) {}
-  showLanding(oauthError(), !!pendingInvite());
+  showLanding(authErr, !!pendingInvite());
 }
 
 async function openCabinet() {
@@ -2092,10 +2148,38 @@ async function openCabinet() {
   if (note) alert(note);
 }
 
-function oauthError() {
-  const q = new URLSearchParams(location.search), h = new URLSearchParams(location.hash.slice(1));
-  return q.get('error_description') || h.get('error_description') || '';
+function cpConsumeAuthReturn() {
+  const q = new URLSearchParams(location.search);
+  const h = new URLSearchParams(location.hash.slice(1));
+  const rawErr = q.get('error_description') || h.get('error_description') || q.get('error') || h.get('error') || '';
+  const code = q.get('error_code') || h.get('error_code') || '';
+  if (!rawErr && !code) return '';
+  ['error','error_code','error_description','state'].forEach(k => { q.delete(k); h.delete(k); });
+  const cleanHash = h.toString();
+  const cleanSearch = q.toString();
+  const clean = location.pathname + (cleanSearch ? '?' + cleanSearch : '') + (cleanHash ? '#' + cleanHash : '');
+  try { history.replaceState(null, '', clean); } catch (e) {}
+  const raw = decodeURIComponent(String(rawErr).replace(/\+/g, ' ')).trim();
+  const low = raw.toLowerCase();
+  const map = {
+    access_denied: 'Вход отменён. Можно выбрать другой способ.',
+    otp_expired: 'Ссылка из письма истекла или уже использовалась. Запроси новую.',
+    otp_disabled: 'Вход по почте сейчас отключён.',
+    provider_email_needs_verification: 'Почта у провайдера не подтверждена — войти нельзя.',
+    identity_already_exists: 'Этот аккаунт Discord/Google уже привязан к другому пользователю ClanPulse.',
+    manual_linking_disabled: 'Привязка аккаунтов отключена в настройках проекта (Supabase → Manual linking).',
+    over_email_send_rate_limit: 'Слишком много писем подряд. Подожди немного и попробуй снова.',
+    email_not_confirmed: 'Почта ещё не подтверждена. Открой ссылку из письма.',
+    signup_disabled: 'Регистрация новых аккаунтов сейчас отключена.'
+  };
+  if (map[code]) return map[code];
+  if (map[raw]) return map[raw];
+  if (/expired|invalid/i.test(low) && /link|otp|token/i.test(low)) return 'Ссылка истекла или недействительна. Запроси новую.';
+  if (/already/i.test(low) && /linked|exist/i.test(low)) return 'Этот аккаунт уже привязан к другому пользователю ClanPulse.';
+  if (/cancel|denied/i.test(low)) return 'Вход отменён.';
+  return raw ? ('Ошибка входа: ' + raw) : 'Ошибка входа. Попробуй ещё раз.';
 }
+function oauthError() { return cpConsumeAuthReturn(); }
 
 const spark = points => {
   const arr = Array.isArray(points) ? points : [];
@@ -2156,6 +2240,12 @@ function showLanding(errText, invited) {
     [ICONS.clock, 'PDF/PNG-экспорт', 'Рассадки и рейтинг клана — скачай как картинку или PDF.']
   ];
   const items = [
+    { v: 'v22.99', date: '15 декабря', t: 'Ошибки входа, способы входа и имя профиля', d: 'Доработали авторизацию после запуска Google/почты: понятные ошибки, управление способами входа и мягкий запрос имени.', list: [
+      'Ошибки возврата из Google/Discord/почты (истёкшая ссылка, отмена, redirect URL, manual linking) показываются понятно, а URL очищается.',
+      'В профиле появился блок «Способы входа»: видно Google, почту и Discord; Google и Discord можно привязать к одному аккаунту.',
+      'После первого входа по почте сайт мягко предлагает указать имя/ник, чтобы в клане тебя было видно нормально.',
+      'На уровне базы join_clan/apply_to_clan тоже требуют привязанный Discord для клан-функций.'
+    ] },
     { v: 'v22.98', date: '13 декабря', t: 'Вход по коду прямо на сайте', d: 'После запроса письма появляется поле для 6-значного кода — вход происходит в том браузере, где открыт сайт.', list: ['Добавлено поле кода из письма в окне входа.', 'Код подтверждается на сайте, телефон и другое устройство не нужны.', 'Ссылка из письма и вход через Google/Discord остались на месте.'] },
     { v: 'v22.97', date: '11 декабря', t: 'Возврат на последнюю вкладку', d: 'Если закрыть сайт или браузер из кабинета, при следующем открытии приложение сразу вернёт тебя на ту же вкладку.', list: [
       'Запоминается, что ты был внутри приложения, и последняя открытая вкладка — календарь, чат, тактика и любая другая.',
@@ -2348,7 +2438,7 @@ function showLanding(errText, invited) {
       <svg class="dc d3" data-reveal viewBox="0 0 200 60"><path d="M0 30h40l10-20 10 40 10-40 10 40 10-20h110" fill="none" stroke="currentColor"/></svg>
       <div class="dc d4"></div><div class="dc d5"></div>
     </div>
-    <nav class="land-nav"><div class="logo"><i>⚡</i><span>ClanPulse</span><b class="cp-build">v22.98</b></div>
+    <nav class="land-nav"><div class="logo"><i>⚡</i><span>ClanPulse</span><b class="cp-build">v22.99</b></div>
       <div class="land-links nav-links"><a data-reveal href="#land-features">Что внутри</a><a data-reveal href="#land-systems">Системы и показатели</a><a data-reveal href="#land-flow">Как это работает</a><a data-reveal href="#land-hooks">Хуки и психология</a><a data-reveal href="#land-updates">Обновления</a></div>
       <div class="lbtns">${back}<button class="ghost feedback-btn" data-feedback-open data-feedback-kind="bug" title="Нашли баг?" aria-label="Нашли баг?">🐞<span class="lbl"> Нашли баг?</span></button><button class="ghost" data-sfx-toggle aria-label="Звуки кнопок" title="Звуки кнопок">${sfxOn ? ICONS.sound : ICONS.mute}</button><button class="ghost" data-max-toggle aria-label="Крупный текст" title="Крупный текст">[М]</button>
         <button class="ghost" data-snow-toggle aria-pressed="${(typeof cpSnowOn === 'function' ? cpSnowOn() : true) ? 'true' : 'false'}" title="Отключить снег" aria-label="Отключить снег">❄</button>
@@ -2417,7 +2507,7 @@ function showLanding(errText, invited) {
         <ul class="upd-list">${c.list.map(x => `<li>${esc(x)}</li>`).join('')}</ul></article>`).join('')}</div>
       <a class="upd-more" href="changelog.html">Смотреть все обновления →</a></section>
     <footer class="land-foot">ClanPulse · Сделано для кланов, которые играют вместе<br>
-      <a href="about.html">О проекте</a> · <a href="privacy.html">Конфиденциальность</a> · <a href="legal.html">Правовая информация</a> · <a href="terms.html">Условия</a> · <a href="changelog.html">Обновления</a> · <a href="https://discord.gg/YJPju8fydm" target="_blank" rel="noopener">Discord</a> · <button type="button" class="feedback-link" data-feedback-open data-feedback-kind="bug">Обратная связь</button><br>сборка v22.98</footer>
+      <a href="about.html">О проекте</a> · <a href="privacy.html">Конфиденциальность</a> · <a href="legal.html">Правовая информация</a> · <a href="terms.html">Условия</a> · <a href="changelog.html">Обновления</a> · <a href="https://discord.gg/YJPju8fydm" target="_blank" rel="noopener">Discord</a> · <button type="button" class="feedback-link" data-feedback-open data-feedback-kind="bug">Обратная связь</button><br>сборка v22.99</footer>
   </div>`;
   const lerrEl = app.querySelector('#lerr');
   if (lerrEl) lerrEl.style.display = (errText || invited) ? 'block' : 'none';
@@ -3276,15 +3366,29 @@ async function viewProfile() {
       <div class="metric-in"><label>K/D (в анкете)</label><input id="p_kd" type="number" step="0.01" min="0" max="99" value="${esc(v.kd)}"></div>
       <div class="metric-in"><label>Приведёнка (живучесть)</label><input id="p_ehp" type="number" min="0" value="${esc(v.ehp)}"></div>
       <div class="metric-in"><label>Скорость</label><input id="p_speed" type="number" step="0.01" min="0" value="${esc(v.speed)}"></div></div></div>`;
-  const discordCard = (() => {
-    const ident = cpDiscordIdentity();
-    const d = (ident && ident.identity_data) || {};
-    const name = d.global_name || d.username || d.full_name || d.name || '';
-    if (hasDiscord()) return `<div class="card"><div class="top" style="margin-bottom:10px"><h2 style="margin:0">Discord</h2></div>
-      <div class="auth-linked"><span class="auth-ico">${CP_ICON_DISCORD}</span><div><b>Discord привязан${name ? ' · ' + esc(name) : ''}</b><span>Клан-функции, уведомления и синхронизация с ботом доступны.</span></div></div></div>`;
-    return `<div class="card"><div class="top" style="margin-bottom:10px"><h2 style="margin:0">Discord</h2></div>
-      <p class="mut" style="margin:0 0 10px">Discord не привязан. Он нужен для вступления в клан, заявок, чата и уведомлений от бота. Вход по Google или почте продолжит работать.</p>
-      <button type="button" id="link_discord">Привязать Discord</button></div>`;
+  const authMethodsCard = (() => {
+    const ids = cpIdentities();
+    const by = p => ids.find(i => i && i.provider === p) || null;
+    const g = by('google');
+    const d = by('discord');
+    const e = by('email');
+    const gName = g && (g.identity_data?.email || g.identity_data?.full_name || g.identity_data?.name) || '';
+    const dName = d && (d.identity_data?.global_name || d.identity_data?.username || d.identity_data?.full_name || d.identity_data?.name) || '';
+    const email = (e && e.identity_data?.email) || user.email || '';
+    const row = (icon, title, ok, detail, actionHtml) => `<div class="auth-linked" style="margin-bottom:8px">
+      <span class="auth-ico">${icon}</span>
+      <div style="flex:1"><b>${esc(title)} ${ok ? '<span style="color:#7ddc9a">· привязан</span>' : '<span style="color:#f0b37a">· не привязан</span>'}</b>
+      <span>${esc(detail || (ok ? 'Можно использовать для входа.' : 'Не подключён.'))}</span></div>
+      ${actionHtml || ''}
+    </div>`;
+    const linkBtn = (id, label) => `<button type="button" class="ghost" id="${id}" style="margin-left:auto;white-space:nowrap">${esc(label)}</button>`;
+    return `<div class="card"><div class="top" style="margin-bottom:10px"><h2 style="margin:0">Способы входа</h2></div>
+      <p class="mut" style="margin:0 0 12px">Привяжи удобные способы входа к одному аккаунту ClanPulse. Данные и прогресс общие.</p>
+      ${row(CP_ICON_GOOGLE, 'Google', !!g, g ? (gName || 'Аккаунт Google подключён') : 'Можно войти в один клик без пароля.', g ? '' : linkBtn('link_google', 'Привязать'))}
+      ${row('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="m22 7-9.4 7a1 1 0 0 1-1.2 0L2 7"/></svg>', 'Почта (magic link)', !!e || !!email, email ? ('Вход по ссылке на ' + email) : 'Письмо со ссылкой для входа, пароль не нужен.', '')}
+      ${row(CP_ICON_DISCORD, 'Discord', !!d, d ? (dName ? ('Discord: ' + dName + '. Клан-функции и бот доступны.') : 'Клан-функции и бот доступны.') : 'Нужен для кланов, заявок, чата и уведомлений от бота.', d ? '' : linkBtn('link_discord', 'Привязать'))}
+      ${!d ? '<p class="mut" style="margin:10px 0 0;font-size:12px">Discord можно привязать позже — вход по Google или почте продолжит работать.</p>' : ''}
+    </div>`;
   })();
   body.innerHTML = `<div class="card"><div class="brand">${avImg((user.user_metadata || {}).avatar_url)}<h2 style="margin:0">Мой игровой профиль</h2></div>
     <p class="mut">Его увидят лидеры кланов, в которые ты подашь заявку, и участники твоего клана. Аватарка подтягивается из Discord или Google автоматически.</p><div class="grid">
@@ -3294,7 +3398,7 @@ async function viewProfile() {
     ${fld('Турниров в неделю могу играть', `<select id="p_tpw">${selOpts(WEEK, v.tournaments_per_week || 0)}</select>`)}
     ${fld('Discord для связи', `<input id="p_contact" value="${esc(v.contact)}">`)}</div>
     <label class="chk"><input type="checkbox" id="p_mic" ${v.mic ? 'checked' : ''}> Есть микрофон</label></div>
-    ${discordCard}
+    ${authMethodsCard}
     ${nicksCard}
     <div class="card"><h2>Мои настройки бота</h2>
       <p class="mut">Личные настройки — видят только вы. Управляют дайджестом в Discord и тихими часами.</p>
@@ -3313,6 +3417,8 @@ async function viewProfile() {
   gearEditor(document.getElementById('gear_edit'), G, byIdOf(cat));
   const ld = document.getElementById('link_discord');
   if (ld) ld.onclick = () => cpLinkDiscord();
+  const lg = document.getElementById('link_google');
+  if (lg) lg.onclick = () => cpLinkGoogle();
   const op = document.getElementById('p_openplayer');
   if (op) op.onclick = () => { playerId = mine; tab = 'player'; render(); };
   const claim = document.getElementById('claim_btn');
