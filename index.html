@@ -2241,6 +2241,8 @@ async function init() {
 }
 
 async function openCabinet() {
+  // Каждый шаг защищён: один упавший RPC/запрос не должен блокировать вход в кабинет.
+  const safe = async (fn, fallback) => { try { return await fn(); } catch (e) { console.warn('openCabinet step', e); return fallback; } };
   try { localStorage.setItem('cp_resume', '1'); } catch (e) {}
   const requestedTab = new URLSearchParams(location.search).get('tab');
   if (requestedTab) tab = requestedTab;
@@ -2252,29 +2254,31 @@ async function openCabinet() {
       const pid = localStorage.getItem(PLAYER_KEY); if (pid) playerId = pid;
     } catch (e) {}
   }
-  isAdmin = (await sb.rpc('is_platform_admin')).data === true;
+  isAdmin = (await safe(() => sb.rpc('is_platform_admin'), { data: false })).data === true;
   if (!isAdmin) { try { const pa = await sb.from('platform_admins').select('user_id').eq('user_id', user.id).maybeSingle(); isAdmin = !!pa.data; } catch (e) {} }
   // Профиль нужен даже новому пользователю: иначе apply_to_clan отклонит заявку.
-  await sb.from('profiles').upsert({ user_id: user.id, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
-  sb.rpc('touch_card').then(() => {});
-  await refreshUnread(); await refreshNotifCount(); startDmSub(); startNotifSub();
-  sb.from('profiles').update({ avatar_url: (user.user_metadata || {}).avatar_url || null }).eq('user_id', user.id).then(() => {});
+  await safe(() => sb.from('profiles').upsert({ user_id: user.id, updated_at: new Date().toISOString() }, { onConflict: 'user_id' }), null);
+  await safe(() => sb.rpc('touch_card'), null);
+  await safe(() => refreshUnread(), null);
+  await safe(() => refreshNotifCount(), null);
+  await safe(() => { startDmSub(); startNotifSub(); }, null);
+  await safe(() => sb.from('profiles').update({ avatar_url: (user.user_metadata || {}).avatar_url || null }).eq('user_id', user.id), null);
   let note = '';
   const code = pendingInvite();
   if (code) {
-    const { error } = await sb.rpc('join_clan', { p_code: code });
+    const { error } = await safe(() => sb.rpc('join_clan', { p_code: code }), { error: null });
     clearInvite();
     if (error) note = error.message;
   }
-  let cm = await sb.from('clan_members').select('role, clans(id,name,avatar_url,faction)').eq('user_id', user.id).limit(1);
-  if (cm.error && /faction/.test(cm.error.message)) cm = await sb.from('clan_members').select('role, clans(id,name,avatar_url)').eq('user_id', user.id).limit(1);
+  let cm = await safe(() => sb.from('clan_members').select('role, clans(id,name,avatar_url,faction)').eq('user_id', user.id).limit(1), { data: [], error: null });
+  if (cm.error && /faction/.test(cm.error.message)) cm = await safe(() => sb.from('clan_members').select('role, clans(id,name,avatar_url)').eq('user_id', user.id).limit(1), cm);
   const { data, error } = cm;
-  if (error) return msg('Ошибка: ' + error.message);
-  if (!data.length) { if (!sharedCalc && !requestedTab) tab = 'search'; hubNote = note; return renderHub(); }
+  if (error) { if (!sharedCalc && !requestedTab) tab = 'search'; hubNote = 'Ошибка загрузки клана: ' + error.message; return renderHub(); }
+  if (!data || !data.length) { if (!sharedCalc && !requestedTab) tab = 'search'; hubNote = note; return renderHub(); }
   clan = data[0].clans; myRole = data[0].role;
-  const pp = await sb.from('clan_role_permissions').select('perm,allowed').eq('clan_id', clan.id).eq('role', myRole);
+  const pp = await safe(() => sb.from('clan_role_permissions').select('perm,allowed').eq('clan_id', clan.id).eq('role', myRole), { data: [] });
   clanPerms = Object.fromEntries((pp.data || []).map(r => [r.perm, !!r.allowed]));
-  sb.rpc('touch_member', { cid: clan.id }).then(() => {});
+  await safe(() => sb.rpc('touch_member', { cid: clan.id }), null);
   render();
   if (note) alert(note);
 }
@@ -2726,7 +2730,13 @@ function showLanding(errText, invited) {
   };
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
   app.querySelectorAll('[data-land-login]').forEach(b => b.onclick = async () => {
-    if (user) { openCabinet(); return; }
+    if (user) {
+      b.disabled = true;
+      try { await openCabinet(); }
+      catch (e) { console.error('openCabinet', e); toast('Не удалось открыть кабинет: ' + (e && e.message ? e.message : 'ошибка'), 'err'); }
+      finally { b.disabled = false; }
+      return;
+    }
     cpAuthModal();
   });
   app.querySelectorAll('[data-land-switch]').forEach(b => b.onclick = () => openAccountSwitcher());
