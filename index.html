@@ -1527,6 +1527,18 @@ body.map-lock{overflow:hidden}
   .land-nav .land-links{justify-self:center;min-width:0;max-width:100%;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
   .land-nav .land-links::-webkit-scrollbar{display:none}
 }
+/* ===== EXPERIMENT B: тактический характер без потери глянца ===== */
+.dash-hero,.pg-head,.mcard,.land-card,.upd-card{position:relative}
+.dash-hero:before,.pg-head:before,.mcard:before,.land-card:before,.upd-card:before{
+  content:"";position:absolute;top:7px;left:7px;right:auto;width:16px;height:16px;background:none;pointer-events:none;opacity:.75;
+  border-top:2px solid var(--ac);border-left:2px solid var(--ac);border-top-left-radius:4px;z-index:1}
+.dash-hero:after,.pg-head:after,.mcard:after,.land-card:after,.upd-card:after{
+  content:"";position:absolute;bottom:7px;right:7px;width:16px;height:16px;pointer-events:none;opacity:.75;
+  border-bottom:2px solid var(--ac);border-right:2px solid var(--ac);border-bottom-right-radius:4px;z-index:1}
+.pg-kpi b,.hstat b,.cs b,.stat b,.mcard .mscore,.db-kpi b,.db-rank{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+.sec-kicker,.db-kicker,.dh-kicker{letter-spacing:.22em;font-size:10px;font-weight:700;text-transform:uppercase}
+.tac-tool,.msg-tool{letter-spacing:.04em}
 </style>
 <script>try{const t=localStorage.getItem('cp_theme')||(matchMedia('(prefers-color-scheme:light)').matches?'light':'dark');document.documentElement.dataset.theme=t;const a=localStorage.getItem('cp_accent');const c=localStorage.getItem('cp_custom');if(c&&/^#[0-9a-f]{6}$/i.test(c)){const n=c.replace('#',''),r=parseInt(n.slice(0,2),16),g=parseInt(n.slice(2,4),16),b=parseInt(n.slice(4,6),16),s=document.documentElement.style;s.setProperty('--ac',c);s.setProperty('--ac-rgb',r+','+g+','+b);s.setProperty('--ac2','#'+[r,g,b].map(x=>Math.round(x*.7+255*.3).toString(16).padStart(2,'0')).join(''));s.setProperty('--btn1',c);s.setProperty('--btn2','#'+[r,g,b].map(x=>Math.round(x*.8).toString(16).padStart(2,'0')).join(''));s.setProperty('--ring','rgba('+r+','+g+','+b+',.35)');s.setProperty('--glow','0 0 18px rgba('+r+','+g+','+b+',.35)');s.setProperty('--g1','rgba('+r+','+g+','+b+',.16)');document.documentElement.dataset.accent='custom';}else if(a&&a!=='violet')document.documentElement.dataset.accent=a;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#f4f3fa':'#0f0f23'}catch(e){}</script>
 <script src="newyear.js?v=22.97"></script>
