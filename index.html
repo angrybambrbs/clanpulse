@@ -3065,6 +3065,16 @@ function openBotInvite() {
     closeModal(); window.open(url, '_blank', 'noopener,noreferrer');
   };
 }
+
+const QUICK_KEY = 'cp_quick_tabs';
+function getQuickIds(def, tabs){
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(QUICK_KEY) || 'null'); } catch(e){}
+  const allowed = new Set((tabs||[]).map(t=>t[0]));
+  const base = Array.isArray(saved) && saved.length ? saved.filter(id=>allowed.has(id)) : (def||[]).filter(id=>allowed.has(id));
+  return base.length ? base : (def||[]).filter(id=>allowed.has(id)).slice(0,8);
+}
+function setQuickIds(ids){ try { localStorage.setItem(QUICK_KEY, JSON.stringify(ids||[])); } catch(e){} }
 let viewRenderSeq = 0;
 function shell(title, tabs, views, again, icon, primary) {
   stopChan(); tacStopRealtime(); stopGlobalChan(); dmListener = null;
@@ -3099,7 +3109,11 @@ function shell(title, tabs, views, again, icon, primary) {
   const pageTitle = tab === 'player' ? 'Профиль игрока' : (label[tab] || title);
   try { document.title = pageTitle + ' · ClanPulse'; } catch (e) {}
   const ava = md.avatar_url ? '<img class="av sm" referrerpolicy="no-referrer" src="' + esc(md.avatar_url) + '" alt="">' : ICONS.user;
-  const quick = primary.filter(id => label[id]).map(id => `<button class="ghost ${tab === id ? 'on' : ''}" data-t="${id}">${NAV_ICON[id] || ''}<span class="ql">${esc(label[id])}</span></button>`).join('');
+  const _quickDefault = (primary || []).filter(id => label[id]);
+  window.__cpQuickDefault = _quickDefault;
+  window.__cpTabsList = tabs;
+  const quickIds = getQuickIds(_quickDefault, tabs);
+  const quick = quickIds.filter(id => label[id]).map(id => `<button class="ghost ${tab === id ? 'on' : ''}" data-t="${id}">${NAV_ICON[id] || ''}<span class="ql">${esc(label[id])}</span></button>`).join('');
   const roleBadge = clan && myRole !== 'viewer' ? `<span class="role-badge ${myRole}">${myRole === 'owner' ? svg(11, '<path d="m12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/>') + 'Лидер клана' : svg(11, '<path d="M12 2 4 6v6c0 5 3.4 8.4 8 10 4.6-1.6 8-5 8-10V6z"/>') + 'Офицер'}</span>` : '';
   const cur = curAccent();
   const accRow = `<div class="acc-row" role="group" aria-label="Цветовая схема сайта"><span class="alab">Акцент</span>${Object.entries(ACCENTS).map(([k, v]) => `<button class="acsw ${cur === k ? 'on' : ''}" data-accent="${k}" style="--sw:${v[1]}" aria-label="Акцент: ${esc(v[0])}" aria-pressed="${cur === k}"></button>`).join('')}
@@ -3506,6 +3520,11 @@ async function viewSiteSettings() {
   const nyOn = (localStorage.getItem('ny_theme_enabled') !== 'off');
   const sfxOn = localStorage.getItem('cp_sfx') !== 'off';
   const accRow = '<div class="acc-row" role="group" aria-label="Цветовая схема сайта" style="margin:10px 0 0"><span class="alab">Акцент</span>' + Object.entries(ACCENTS).map(([k, v]) => '<button class="acsw ' + (cur === k ? 'on' : '') + '" data-accent="' + k + '" style="--sw:' + v[1] + '" aria-label="Акцент: ' + esc(v[0]) + '" aria-pressed="' + (cur === k) + '"></button>').join('') + '<label class="acsw acsw-custom" title="Свой цвет" aria-label="Свой цвет"><input type="color" data-custom-color value="' + esc(hexFromCurrent()) + '"></label></div>';
+  const allTabs = (window.__cpTabsList || []).filter(t => t && t[0] && t[0] !== 'siteprefs');
+  const quickDef = window.__cpQuickDefault || [];
+  const quickNow = getQuickIds(quickDef, window.__cpTabsList || []);
+  const quickSet = new Set(quickNow);
+  const quickUi = allTabs.length ? ('<div class="card"><h3 style="margin:0 0 6px">Быстрый доступ</h3><div class="mut" style="font-size:13px">Выберите вкладки, которые будут в верхней строке быстрого доступа.</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-top:12px">' + allTabs.map(([id, name]) => '<label style="display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--in);cursor:pointer"><input type="checkbox" data-quick-tab="' + esc(id) + '" ' + (quickSet.has(id) ? 'checked' : '') + '> <span class="ticon">' + (NAV_ICON[id] || ICONS.list) + '</span><span style="font-size:13px">' + esc(name) + '</span></label>').join('') + '</div><div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="ghost" id="quick_save">Сохранить быстрый доступ</button><button class="ghost" id="quick_reset">Сбросить по умолчанию</button></div></div>') : '';
   body.innerHTML = ''
     + '<div class="card"><h3 style="margin:0 0 6px">Оформление</h3><div class="mut" style="font-size:13px">Цвета, тема и визуальные эффекты — только для этого устройства.</div>' + accRow
     + '<div class="row" style="margin-top:14px;flex-wrap:wrap">'
@@ -3514,6 +3533,7 @@ async function viewSiteSettings() {
     + '<button class="ghost" data-newyear-toggle>🎄 <span style="margin-left:6px">Новогодняя тема: ' + (nyOn ? 'вкл' : 'выкл') + '</span></button>'
     + '<button class="ghost" data-sfx-toggle>' + (sfxOn ? ICONS.sound : ICONS.mute) + ' <span style="margin-left:6px">Звуки кнопок: ' + (sfxOn ? 'вкл' : 'выкл') + '</span></button>'
     + '</div></div>'
+    + quickUi
     + '<div class="card"><h3 style="margin:0 0 6px">Аккаунт и связи</h3><div class="row" style="flex-wrap:wrap">'
     + '<button class="ghost" data-t="profile">' + ICONS.user + ' <span style="margin-left:6px">Мой профиль</span></button>'
     + '<button class="ghost" data-switch-account>' + ICONS.switch + ' <span style="margin-left:6px">Сменить аккаунт</span></button>'
@@ -3529,6 +3549,15 @@ async function viewSiteSettings() {
   body.querySelectorAll('[data-newyear-toggle]').forEach(b => b.onclick = () => { localStorage.setItem('ny_theme_enabled', nyOn ? 'off' : 'on'); location.reload(); });
   const color = body.querySelector('[data-custom-color]');
   if (color) color.oninput = e => { applyCustom(e.target.value); body.querySelectorAll('[data-accent]').forEach(x => x.classList.toggle('on', false)); };
+  const qSave = body.querySelector('#quick_save');
+  if (qSave) qSave.onclick = () => {
+    const ids = [...body.querySelectorAll('[data-quick-tab]')].filter(x=>x.checked).map(x=>x.dataset.quickTab);
+    setQuickIds(ids);
+    toast('Быстрый доступ сохранён');
+    render();
+  };
+  const qReset = body.querySelector('#quick_reset');
+  if (qReset) qReset.onclick = () => { try { localStorage.removeItem(QUICK_KEY); } catch(e){} toast('Быстрый доступ сброшен'); render(); };
 }
 async function viewProfile() {
   const body = document.getElementById('body');
