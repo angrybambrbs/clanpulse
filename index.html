@@ -3104,7 +3104,8 @@ function shell(title, tabs, views, again, icon, primary) {
   const cur = curAccent();
   const accRow = `<div class="acc-row" role="group" aria-label="Цветовая схема сайта"><span class="alab">Акцент</span>${Object.entries(ACCENTS).map(([k, v]) => `<button class="acsw ${cur === k ? 'on' : ''}" data-accent="${k}" style="--sw:${v[1]}" aria-label="Акцент: ${esc(v[0])}" aria-pressed="${cur === k}"></button>`).join('')}
     <label class="acsw acsw-custom" title="Свой цвет" aria-label="Свой цвет"><input type="color" data-custom-color value="${esc(hexFromCurrent())}"></label></div>`;
-  const foot = `<button class="navi" data-out>${ICONS.logout}<span class="nlabel">Выйти</span></button>`;
+  const foot = `<button class="navi" data-switch-account>${ICONS.switch}<span class="nlabel">Сменить аккаунт</span></button>
+    <button class="navi" data-out>${ICONS.logout}<span class="nlabel">Выйти</span></button>`;
   app.innerHTML = `<div class="app">
     <aside class="sidebar">
       <div class="${brandCls}"${brandAttr}>${logo}<div style="min-width:0"><span>ClanPulse</span><b>${esc(title)}</b></div></div>
