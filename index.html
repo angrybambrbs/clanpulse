@@ -1529,18 +1529,38 @@ body.map-lock{overflow:hidden}
 }
 /* ===== EXPERIMENT B: тактический характер без потери глянца ===== */
 .dash-hero,.pg-head,.mcard,.land-card,.upd-card{position:relative}
-.dash-hero:before,.pg-head:before,.mcard:before,.land-card:before,.upd-card:before{
+.pg-head:before,.mcard:before,.land-card:before,.upd-card:before{
   content:"";position:absolute;top:8px;left:8px;right:auto;width:14px;height:14px;background:none;pointer-events:none;opacity:.45;
   border-top:1px solid var(--ac2);border-left:1px solid var(--ac2);border-top-left-radius:2px;z-index:1}
-.dash-hero:after,.pg-head:after,.mcard:after,.land-card:after,.upd-card:after{
+.pg-head:after,.mcard:after,.land-card:after,.upd-card:after{
   content:"";position:absolute;bottom:8px;right:8px;width:14px;height:14px;background:none;pointer-events:none;opacity:.45;
   border-bottom:1px solid var(--ac2);border-right:1px solid var(--ac2);border-bottom-right-radius:2px;z-index:1}
+/* dash-hero: возвращаем «живой» фон + углы через background */
+.dash-hero:before{content:"";position:absolute;top:-35%;right:-6%;width:420px;height:420px;background:radial-gradient(circle,rgba(var(--ac-rgb),.30),transparent 65%);pointer-events:none;z-index:0}
+.dash-hero:after{content:"";position:absolute;left:-10%;bottom:-40%;width:320px;height:320px;background:radial-gradient(circle,rgba(225,29,72,.10),transparent 68%);pointer-events:none;z-index:0}
+.dash-hero{
+  background-color:var(--card);
+  background-image:
+  linear-gradient(135deg,rgba(var(--ac-rgb),.18),rgba(225,29,72,.06) 55%,transparent),
+  linear-gradient(rgba(var(--ac-rgb),.55),rgba(var(--ac-rgb),.55)),linear-gradient(rgba(var(--ac-rgb),.55),rgba(var(--ac-rgb),.55)),
+  linear-gradient(rgba(var(--ac-rgb),.55),rgba(var(--ac-rgb),.55)),linear-gradient(rgba(var(--ac-rgb),.55),rgba(var(--ac-rgb),.55));
+  background-size:auto,14px 1px,1px 14px,14px 1px,1px 14px;
+  background-position:0 0,10px 10px,10px 10px,calc(100% - 24px) calc(100% - 10px),calc(100% - 10px) calc(100% - 24px);
+  background-repeat:no-repeat}
 .pg-kpi b,.hstat b,.cs b,.stat b,.mcard .mscore,.db-kpi b,.db-rank{
   font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
 .hstat b,.pg-kpi b,.db-kpi b{color:var(--ac2)}
 .sec-kicker,.db-kicker,.dh-kicker{letter-spacing:.22em;font-size:10px;font-weight:700;text-transform:uppercase}
 .tac-tool,.msg-tool{letter-spacing:.04em}
 .land-hero .eyebrow{letter-spacing:.2em}
+/* Декор внутри кабинета */
+.main{position:relative;isolation:isolate}
+.main:before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(rgba(var(--ac-rgb),.035) 1px,transparent 1px),linear-gradient(90deg,rgba(var(--ac-rgb),.035) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse 75% 45% at 50% 0%,#000 0%,transparent 78%)}
+.main:after{content:"";position:absolute;top:-120px;right:0;width:520px;height:520px;z-index:0;pointer-events:none;border-radius:50%;background:radial-gradient(circle,rgba(var(--ac-rgb),.18),transparent 68%);filter:blur(10px);animation:cpCabGlow 14s ease-in-out infinite alternate}
+@keyframes cpCabGlow{from{transform:translate3d(0,0,0) scale(1);opacity:.7}to{transform:translate3d(-60px,80px,0) scale(1.12);opacity:1}}
+.content:before{content:"";position:absolute;top:320px;left:-60px;width:360px;height:360px;z-index:0;pointer-events:none;border-radius:50%;background:radial-gradient(circle,rgba(225,29,72,.08),transparent 70%);filter:blur(8px);animation:cpCabGlow 18s ease-in-out infinite alternate-reverse}
+.topbar,.content,.tabs{position:relative;z-index:1}
+@media(prefers-reduced-motion:reduce){.main:after,.content:before{animation:none!important}}
 </style>
 <script>try{const t=localStorage.getItem('cp_theme')||(matchMedia('(prefers-color-scheme:light)').matches?'light':'dark');document.documentElement.dataset.theme=t;const a=localStorage.getItem('cp_accent');const c=localStorage.getItem('cp_custom');if(c&&/^#[0-9a-f]{6}$/i.test(c)){const n=c.replace('#',''),r=parseInt(n.slice(0,2),16),g=parseInt(n.slice(2,4),16),b=parseInt(n.slice(4,6),16),s=document.documentElement.style;s.setProperty('--ac',c);s.setProperty('--ac-rgb',r+','+g+','+b);s.setProperty('--ac2','#'+[r,g,b].map(x=>Math.round(x*.7+255*.3).toString(16).padStart(2,'0')).join(''));s.setProperty('--btn1',c);s.setProperty('--btn2','#'+[r,g,b].map(x=>Math.round(x*.8).toString(16).padStart(2,'0')).join(''));s.setProperty('--ring','rgba('+r+','+g+','+b+',.35)');s.setProperty('--glow','0 0 18px rgba('+r+','+g+','+b+',.35)');s.setProperty('--g1','rgba('+r+','+g+','+b+',.16)');document.documentElement.dataset.accent='custom';}else{const ok=['ocean','emerald','amber'];if(a==='violet'){delete document.documentElement.dataset.accent;}else{document.documentElement.dataset.accent=(a&&ok.includes(a))?a:'ocean';}}const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?(document.documentElement.dataset.accent==='ocean'?'#eaf2fc':'#f4f3fa'):(document.documentElement.dataset.accent==='ocean'?'#061426':'#0f0f23')}catch(e){document.documentElement.dataset.accent='ocean'}</script>
 <script src="newyear.js?v=22.97"></script>
