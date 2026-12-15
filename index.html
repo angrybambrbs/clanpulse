@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0f0f23">
+<meta name="theme-color" content="#061426">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" type="image/png" href="clanpulse-logo.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -1540,7 +1540,7 @@ body.map-lock{overflow:hidden}
 .sec-kicker,.db-kicker,.dh-kicker{letter-spacing:.22em;font-size:10px;font-weight:700;text-transform:uppercase}
 .tac-tool,.msg-tool{letter-spacing:.04em}
 </style>
-<script>try{const t=localStorage.getItem('cp_theme')||(matchMedia('(prefers-color-scheme:light)').matches?'light':'dark');document.documentElement.dataset.theme=t;const a=localStorage.getItem('cp_accent');const c=localStorage.getItem('cp_custom');if(c&&/^#[0-9a-f]{6}$/i.test(c)){const n=c.replace('#',''),r=parseInt(n.slice(0,2),16),g=parseInt(n.slice(2,4),16),b=parseInt(n.slice(4,6),16),s=document.documentElement.style;s.setProperty('--ac',c);s.setProperty('--ac-rgb',r+','+g+','+b);s.setProperty('--ac2','#'+[r,g,b].map(x=>Math.round(x*.7+255*.3).toString(16).padStart(2,'0')).join(''));s.setProperty('--btn1',c);s.setProperty('--btn2','#'+[r,g,b].map(x=>Math.round(x*.8).toString(16).padStart(2,'0')).join(''));s.setProperty('--ring','rgba('+r+','+g+','+b+',.35)');s.setProperty('--glow','0 0 18px rgba('+r+','+g+','+b+',.35)');s.setProperty('--g1','rgba('+r+','+g+','+b+',.16)');document.documentElement.dataset.accent='custom';}else if(a&&a!=='violet')document.documentElement.dataset.accent=a;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#f4f3fa':'#0f0f23'}catch(e){}</script>
+<script>try{const t=localStorage.getItem('cp_theme')||(matchMedia('(prefers-color-scheme:light)').matches?'light':'dark');document.documentElement.dataset.theme=t;const a=localStorage.getItem('cp_accent');const c=localStorage.getItem('cp_custom');if(c&&/^#[0-9a-f]{6}$/i.test(c)){const n=c.replace('#',''),r=parseInt(n.slice(0,2),16),g=parseInt(n.slice(2,4),16),b=parseInt(n.slice(4,6),16),s=document.documentElement.style;s.setProperty('--ac',c);s.setProperty('--ac-rgb',r+','+g+','+b);s.setProperty('--ac2','#'+[r,g,b].map(x=>Math.round(x*.7+255*.3).toString(16).padStart(2,'0')).join(''));s.setProperty('--btn1',c);s.setProperty('--btn2','#'+[r,g,b].map(x=>Math.round(x*.8).toString(16).padStart(2,'0')).join(''));s.setProperty('--ring','rgba('+r+','+g+','+b+',.35)');s.setProperty('--glow','0 0 18px rgba('+r+','+g+','+b+',.35)');s.setProperty('--g1','rgba('+r+','+g+','+b+',.16)');document.documentElement.dataset.accent='custom';}else{const ok=['ocean','emerald','amber'];if(a==='violet'){delete document.documentElement.dataset.accent;}else{document.documentElement.dataset.accent=(a&&ok.includes(a))?a:'ocean';}}const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?(document.documentElement.dataset.accent==='ocean'?'#eaf2fc':'#f4f3fa'):(document.documentElement.dataset.accent==='ocean'?'#061426':'#0f0f23')}catch(e){document.documentElement.dataset.accent='ocean'}</script>
 <script src="newyear.js?v=22.97"></script>
 <link rel="stylesheet" href="ttk-tab.css?v=22.97">
 <link rel="stylesheet" href="tierlist-tab.css?v=22.97">
@@ -2849,7 +2849,7 @@ const FCLASS = { svoboda: 'svoboda', dolg: 'dolg', naemniki: 'naemniki', zavet: 
 const factionChip = (f, any) => `<span class="chip faction ${FCLASS[f] || ''}">${FACTIONS[f] || any || 'Без фракции'}</span>`;
 const THEME_KEY = 'cp_theme', CUSTOM_KEY = 'cp_custom', TAB_KEY = 'cp_tab', PLAYER_KEY = 'cp_player';
 const saveTab = () => { try { localStorage.setItem(TAB_KEY, tab); localStorage.setItem(PLAYER_KEY, tab === 'player' ? (playerId || '') : ''); } catch (e) {} };
-const ACCENTS = { violet: ['Фиолетовый', '#8b5cf6'], ocean: ['Океан', '#3b82f6'], emerald: ['Изумруд', '#10b981'], amber: ['Янтарь', '#f59e0b'] };
+const ACCENTS = { ocean: ['Океан', '#3b82f6'], emerald: ['Изумруд', '#10b981'], amber: ['Янтарь', '#f59e0b'], violet: ['Фиолетовый', '#8b5cf6'] };
 const CUSTOM_VARS = ['--ac', '--ac2', '--ac-rgb', '--btn1', '--btn2', '--ring', '--glow', '--g1'];
 const hexRgb = h => { const s = String(h || '').replace('#', ''); return [0, 2, 4].map(i => parseInt(s.slice(i, i + 2), 16) || 0); };
 const mixHex = (h, target, t) => {
@@ -2877,17 +2877,18 @@ const clearCustom = () => {
   try { localStorage.removeItem(CUSTOM_KEY); } catch (e) {}
 };
 const hexFromCurrent = () => localStorage.getItem(CUSTOM_KEY) || (ACCENTS[curAccent()] || [])[1] || '#8b5cf6';
-const curAccent = () => document.documentElement.dataset.accent || 'violet';
+const curAccent = () => document.documentElement.dataset.accent || (localStorage.getItem('cp_accent') === 'violet' ? 'violet' : 'ocean');
 const setAccent = a => {
   clearCustom();
-  if (a && a !== 'violet') document.documentElement.dataset.accent = a;
-  else delete document.documentElement.dataset.accent;
-  try { localStorage.setItem('cp_accent', a || 'violet'); } catch (e) {}
+  const pick = a || 'ocean';
+  if (pick === 'violet') delete document.documentElement.dataset.accent;
+  else document.documentElement.dataset.accent = pick;
+  try { localStorage.setItem('cp_accent', pick); } catch (e) {}
 };
 const setTheme = t => {
   document.documentElement.dataset.theme = t;
   try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
-  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t === 'light' ? '#f4f3fa' : '#0f0f23';
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t === 'light' ? '#eaf2fc' : '#061426';
   if (curAccent() === 'custom') applyCustom(hexFromCurrent());
 };
 const svg = (w, d) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-${Math.round(w * 0.15)}px">${d}</svg>`;
