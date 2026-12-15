@@ -1553,6 +1553,12 @@ body.map-lock{overflow:hidden}
 .sec-kicker,.db-kicker,.dh-kicker{letter-spacing:.22em;font-size:10px;font-weight:700;text-transform:uppercase}
 .tac-tool,.msg-tool{letter-spacing:.04em}
 .land-hero .eyebrow{letter-spacing:.2em}
+.tb-profile-label{font-size:12px;font-weight:600;margin-left:4px}
+.tb-profile{gap:6px}
+.tabs .ghost{display:inline-flex;align-items:center;gap:6px}
+.tabs .ghost svg{flex:none;opacity:.85}
+.tabs .ghost .ql{display:inline}
+@media(max-width:600px){.tb-profile-label{display:none}}
 /* Декор внутри кабинета */
 .main{position:relative;isolation:isolate}
 .main:before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(rgba(var(--ac-rgb),.035) 1px,transparent 1px),linear-gradient(90deg,rgba(var(--ac-rgb),.035) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse 75% 45% at 50% 0%,#000 0%,transparent 78%)}
@@ -2935,6 +2941,7 @@ const ICONS = {
   inbox: svg(16, '<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.5 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.5A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.5z"/>'),
   book: svg(16, '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>'),
   box: svg(16, '<path d="m21 8-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/>'),
+  discord: svg(16, '<path d="M8.6 13.2a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4Zm6.8 0a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4Z"/><path d="M7.3 6.2A15 15 0 0 1 12 5.5c1.7 0 3.3.2 4.7.7l.4.2 1.2 2.2A11 11 0 0 1 20 14c0 .2-.1.4-.2.5-1 1.7-2.8 2.8-5.2 3.3l-1-1.7m-3.2 0-1 1.7c-2.4-.5-4.2-1.6-5.2-3.3A.8.8 0 0 1 4 14c0-1.9.6-3.7 1.7-5.4l1.2-2.2.4-.2Z"/><path d="M9 15.5c.9.7 1.9 1 3 1s2.1-.3 3-1"/>'),
   user: svg(16, '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'),
   search: svg(16, '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>'),
   file: svg(16, '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>'),
@@ -2996,6 +3003,7 @@ const NAV_ICON = {
   roster: ICONS.users, team: ICONS.users, apps: ICONS.inbox, audit: ICONS.book,
   treasury: svg(16, '<circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 10h4.5a1.5 1.5 0 0 1 0 3H10a1.5 1.5 0 0 0 0 3h5"/>'),
   settings: ICONS.gear, chat: ICONS.chat, catalog: ICONS.box, dm: ICONS.mail,
+  siteprefs: ICONS.gear,
   notifs: ICONS.bell, profile: ICONS.user, admin: ICONS.shield, search: ICONS.search,
   myapps: ICONS.file, start: ICONS.plus, player: ICONS.user,
   pulse: svg(16, '<path d="M3 12h4l2-6 4 12 2-6h6"/>'),
@@ -3008,7 +3016,7 @@ const NAV_GROUP = {
   maps: 'Инструменты', calc: 'Инструменты', ttk: 'Инструменты', builds: 'Инструменты', tierlists: 'Инструменты', catalog: 'Инструменты', polls: 'Разделы',
   roster: 'Управление', apps: 'Управление', audit: 'Управление', treasury: 'Управление', settings: 'Управление', admin: 'Управление',
   search: 'Клан', myapps: 'Клан', start: 'Клан',
-  dm: 'Аккаунт', notifs: 'Аккаунт', badges: 'Аккаунт', profile: 'Аккаунт', global: 'Аккаунт'
+  dm: 'Аккаунт', notifs: 'Аккаунт', badges: 'Аккаунт', profile: 'Аккаунт', global: 'Аккаунт', siteprefs: 'Аккаунт'
 };
 
 const CP_BOT_INVITE_PERMISSIONS_DEFAULT = '248832';
@@ -3090,17 +3098,13 @@ function shell(title, tabs, views, again, icon, primary) {
   }
   const pageTitle = tab === 'player' ? 'Профиль игрока' : (label[tab] || title);
   try { document.title = pageTitle + ' · ClanPulse'; } catch (e) {}
-  const ava = md.avatar_url ? '<img class="av sm" referrerpolicy="no-referrer" src="' + esc(md.avatar_url) + '" alt="">' : 'Профиль';
-  const quick = primary.filter(id => label[id]).map(id => `<button class="ghost ${tab === id ? 'on' : ''}" data-t="${id}">${label[id]}</button>`).join('');
+  const ava = md.avatar_url ? '<img class="av sm" referrerpolicy="no-referrer" src="' + esc(md.avatar_url) + '" alt="">' : ICONS.user;
+  const quick = primary.filter(id => label[id]).map(id => `<button class="ghost ${tab === id ? 'on' : ''}" data-t="${id}">${NAV_ICON[id] || ''}<span class="ql">${esc(label[id])}</span></button>`).join('');
   const roleBadge = clan && myRole !== 'viewer' ? `<span class="role-badge ${myRole}">${myRole === 'owner' ? svg(11, '<path d="m12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/>') + 'Лидер клана' : svg(11, '<path d="M12 2 4 6v6c0 5 3.4 8.4 8 10 4.6-1.6 8-5 8-10V6z"/>') + 'Офицер'}</span>` : '';
   const cur = curAccent();
   const accRow = `<div class="acc-row" role="group" aria-label="Цветовая схема сайта"><span class="alab">Акцент</span>${Object.entries(ACCENTS).map(([k, v]) => `<button class="acsw ${cur === k ? 'on' : ''}" data-accent="${k}" style="--sw:${v[1]}" aria-label="Акцент: ${esc(v[0])}" aria-pressed="${cur === k}"></button>`).join('')}
     <label class="acsw acsw-custom" title="Свой цвет" aria-label="Свой цвет"><input type="color" data-custom-color value="${esc(hexFromCurrent())}"></label></div>`;
-  const foot = `${accRow}<button class="navi foot-profile" data-t="profile"><span class="ticon">${ICONS.user}</span><span class="nlabel">Мой профиль</span></button><a class="navi" href="https://discord.gg/YJPju8fydm" target="_blank" rel="noopener"><span class="ticon">${ICONS.chat}</span><span class="nlabel">Discord сервер</span></a>
-    <button class="navi" data-theme-toggle><span class="ticon">${themeIcon}</span><span class="nlabel">Сменить тему</span></button>
-    <button class="navi" data-switch-account>${ICONS.switch}<span class="nlabel">Сменить аккаунт</span></button>
-    <button class="navi" data-bot-invite data-bot-add-server title="Добавить бота на сервер Discord" aria-label="Добавить бота на сервер Discord"><span class="ticon">${ICONS.chat}</span><span class="nlabel">Добавить бота на сервер Discord</span></button>
-    <button class="navi" data-out>${ICONS.logout}<span class="nlabel">Выйти</span></button>`;
+  const foot = `<button class="navi" data-out>${ICONS.logout}<span class="nlabel">Выйти</span></button>`;
   app.innerHTML = `<div class="app">
     <aside class="sidebar">
       <div class="${brandCls}"${brandAttr}>${logo}<div style="min-width:0"><span>ClanPulse</span><b>${esc(title)}</b></div></div>
@@ -3114,13 +3118,10 @@ function shell(title, tabs, views, again, icon, primary) {
         <div class="tb-actions">
           <button class="ghost" data-home aria-label="Главная страница">${ICONS.home}</button>
           <button class="ghost feedback-btn" data-feedback-open data-feedback-kind="bug" title="Нашли баг?" aria-label="Нашли баг?">🐞 <span class="feedback-label">Нашли баг?</span></button>
-          <button class="ghost" data-sfx-toggle aria-label="Звуки кнопок" title="Звуки кнопок">${sfxOn ? ICONS.sound : ICONS.mute}</button>
-          <button class="ghost" data-snow-toggle aria-label="Отключить снег" title="Отключить снег">❄</button>
-          <button class="ghost" data-newyear-toggle aria-label="Переключить новогоднюю тему" title="Переключить новогоднюю тему">🎄</button>
           <button class="ghost ${tab === 'dm' ? 'on' : ''}" data-t="dm" aria-label="Сообщения">${ICONS.mail}${cnt}</button>
           <button class="ghost ${tab === 'notifs' ? 'on' : ''}" data-t="notifs" aria-label="Уведомления">${ICONS.bell}${ncnt}</button>
-          <button class="ghost tb-theme" data-theme-toggle aria-label="Сменить тему"><span class="ticon">${themeIcon}</span></button>
-          <button class="ghost avb tb-profile ${tab === 'profile' ? 'on' : ''}" data-t="profile" aria-label="Профиль">${ava}</button>
+          <button class="ghost avb tb-profile ${tab === 'profile' ? 'on' : ''}" data-t="profile" aria-label="Профиль" title="Профиль">${ava}<span class="tb-profile-label">Профиль</span></button>
+          <button class="ghost ${tab === 'siteprefs' ? 'on' : ''}" data-t="siteprefs" aria-label="Настройки сайта" title="Настройки сайта">${ICONS.gear}</button>
         </div>
       </header>
       <div class="tabs">${quick}</div>
@@ -3438,20 +3439,20 @@ function render() {
   if (can('audit')) tabs.push(['audit', 'Журнал']);
   if (can('treasury')) tabs.push(['treasury', 'Казна']);
   if (myRole === 'owner') tabs.push(['settings', 'Клан в поиске']);
-  tabs.push(['catalog', 'Каталог снаряжения'], ['global', 'Глобальный чат'], ['dm', 'Сообщения'], ['notifs', 'Уведомления'], ['badges', 'Достижения'], ['profile', 'Профиль']);
+  tabs.push(['catalog', 'Каталог снаряжения'], ['global', 'Глобальный чат'], ['dm', 'Сообщения'], ['notifs', 'Уведомления'], ['badges', 'Достижения'], ['profile', 'Профиль'], ['siteprefs', 'Настройки сайта']);
   if (isAdmin) tabs.push(['admin', 'Модерация']);
   if (tab !== 'player' && !tabs.some(t => t[0] === tab)) tab = 'dash';
   saveTab();
   shell(clan.name, tabs, { dash: viewDashboard, quests: viewQuests, clan: () => viewClanCard(clan.id, () => { tab = 'dash'; render(); }), rating: viewRating, match: viewMatch, history: viewHistory, stats: viewStats, seasons: viewSeasons, tactics: viewTactics, roster: viewRoster, team: viewTeam, apps: viewApps, audit: viewAudit,
-    settings: viewSettings, profile: viewProfile, badges: viewBadges, admin: viewAdmin, chat: viewChat, dm: viewDm, notifs: viewNotifs, events: viewEvents, tours: viewTours, polls: viewPolls, player: viewPlayer, catalog: viewCatalog, global: viewGlobalChat, treasury: viewTreasury, pulse: viewPulse, maps: viewMaps, calc: viewCalc, ttk: (...args) => window.viewTTK(...args), builds: viewBuilds, tierlists: (...args) => window.viewTierLists(...args) }, render, clan.avatar_url, ['dash', 'rating', 'pulse', 'maps', 'calc', 'ttk', 'builds', 'tierlists', 'match', 'tactics', 'events', 'polls', 'chat', ...(isAdmin ? ['admin'] : [])]);
+    settings: viewSettings, profile: viewProfile, badges: viewBadges, admin: viewAdmin, chat: viewChat, dm: viewDm, notifs: viewNotifs, events: viewEvents, tours: viewTours, polls: viewPolls, player: viewPlayer, catalog: viewCatalog, global: viewGlobalChat, treasury: viewTreasury, pulse: viewPulse, maps: viewMaps, calc: viewCalc, ttk: (...args) => window.viewTTK(...args), builds: viewBuilds, tierlists: (...args) => window.viewTierLists(...args), siteprefs: viewSiteSettings }, render, clan.avatar_url, ['dash', 'rating', 'pulse', 'maps', 'calc', 'ttk', 'builds', 'tierlists', 'match', 'tactics', 'events', 'polls', 'chat', ...(isAdmin ? ['admin'] : [])]);
 }
 
 function renderHub() {
-  const tabs = [['search', 'Поиск клана'], ['myapps', 'Мои заявки'], ['maps', 'Карты'], ['calc', 'Калькулятор'], ['ttk', 'Калькулятор ТТК'], ['builds', 'Сборки сообщества'], ['tierlists', 'Конструктор тир-листов'], ['start', 'Создать клан'], ['catalog', 'Каталог снаряжения'], ['global', 'Глобальный чат'], ['dm', 'Сообщения'], ['notifs', 'Уведомления'], ['profile', 'Профиль']];
+  const tabs = [['search', 'Поиск клана'], ['myapps', 'Мои заявки'], ['maps', 'Карты'], ['calc', 'Калькулятор'], ['ttk', 'Калькулятор ТТК'], ['builds', 'Сборки сообщества'], ['tierlists', 'Конструктор тир-листов'], ['start', 'Создать клан'], ['catalog', 'Каталог снаряжения'], ['global', 'Глобальный чат'], ['dm', 'Сообщения'], ['notifs', 'Уведомления'], ['profile', 'Профиль'], ['siteprefs', 'Настройки сайта']];
   if (isAdmin) tabs.push(['admin', 'Модерация']);
   if (!tabs.some(t => t[0] === tab)) tab = 'search';
   saveTab();
-  shell('ClanPulse', tabs, { search: viewSearch, myapps: viewMyApps, maps: viewMaps, calc: viewCalc, ttk: (...args) => window.viewTTK(...args), builds: viewBuilds, tierlists: (...args) => window.viewTierLists(...args), start: viewStart, profile: viewProfile, admin: viewAdmin, dm: viewDm, notifs: viewNotifs, catalog: viewCatalog, global: viewGlobalChat },
+  shell('ClanPulse', tabs, { search: viewSearch, myapps: viewMyApps, maps: viewMaps, calc: viewCalc, ttk: (...args) => window.viewTTK(...args), builds: viewBuilds, tierlists: (...args) => window.viewTierLists(...args), start: viewStart, profile: viewProfile, admin: viewAdmin, dm: viewDm, notifs: viewNotifs, catalog: viewCatalog, global: viewGlobalChat, siteprefs: viewSiteSettings },
     renderHub, null, ['search', 'myapps', 'maps', 'calc', 'ttk', 'builds', 'tierlists', ...(isAdmin ? ['admin'] : [])]);
 }
 
@@ -3495,6 +3496,39 @@ async function viewStart() {
   };
 }
 
+
+async function viewSiteSettings() {
+  const body = document.getElementById('body');
+  const cur = curAccent();
+  const theme = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+  const snowOn = (localStorage.getItem('ny_snow_enabled') !== 'off');
+  const nyOn = (localStorage.getItem('ny_theme_enabled') !== 'off');
+  const sfxOn = localStorage.getItem('cp_sfx') !== 'off';
+  const accRow = '<div class="acc-row" role="group" aria-label="Цветовая схема сайта" style="margin:10px 0 0"><span class="alab">Акцент</span>' + Object.entries(ACCENTS).map(([k, v]) => '<button class="acsw ' + (cur === k ? 'on' : '') + '" data-accent="' + k + '" style="--sw:' + v[1] + '" aria-label="Акцент: ' + esc(v[0]) + '" aria-pressed="' + (cur === k) + '"></button>').join('') + '<label class="acsw acsw-custom" title="Свой цвет" aria-label="Свой цвет"><input type="color" data-custom-color value="' + esc(hexFromCurrent()) + '"></label></div>';
+  body.innerHTML = ''
+    + '<div class="card"><h3 style="margin:0 0 6px">Оформление</h3><div class="mut" style="font-size:13px">Цвета, тема и визуальные эффекты — только для этого устройства.</div>' + accRow
+    + '<div class="row" style="margin-top:14px;flex-wrap:wrap">'
+    + '<button class="ghost" data-theme-toggle>' + (theme === 'light' ? ICONS.sun : ICONS.moon) + ' <span style="margin-left:6px">Тема: ' + (theme === 'light' ? 'светлая' : 'тёмная') + '</span></button>'
+    + '<button class="ghost" data-snow-toggle>❄ <span style="margin-left:6px">Снег: ' + (snowOn ? 'вкл' : 'выкл') + '</span></button>'
+    + '<button class="ghost" data-newyear-toggle>🎄 <span style="margin-left:6px">Новогодняя тема: ' + (nyOn ? 'вкл' : 'выкл') + '</span></button>'
+    + '<button class="ghost" data-sfx-toggle>' + (sfxOn ? ICONS.sound : ICONS.mute) + ' <span style="margin-left:6px">Звуки кнопок: ' + (sfxOn ? 'вкл' : 'выкл') + '</span></button>'
+    + '</div></div>'
+    + '<div class="card"><h3 style="margin:0 0 6px">Аккаунт и связи</h3><div class="row" style="flex-wrap:wrap">'
+    + '<button class="ghost" data-t="profile">' + ICONS.user + ' <span style="margin-left:6px">Мой профиль</span></button>'
+    + '<button class="ghost" data-switch-account>' + ICONS.switch + ' <span style="margin-left:6px">Сменить аккаунт</span></button>'
+    + '</div></div>'
+    + '<div class="card"><h3 style="margin:0 0 6px">Discord</h3><div class="row" style="flex-wrap:wrap">'
+    + '<a class="ghost" href="https://discord.gg/YJPju8fydm" target="_blank" rel="noopener" style="text-decoration:none">' + ICONS.discord + ' <span style="margin-left:6px">Discord сервер</span></a>'
+    + '<button class="ghost" data-bot-invite data-bot-add-server>' + ICONS.discord + ' <span style="margin-left:6px">Добавить бота на сервер Discord</span></button>'
+    + '</div><p class="mut" style="font-size:12px;margin:10px 0 0">Токен бота на сайте не хранится. Открывается официальный Discord OAuth2.</p></div>';
+  body.querySelectorAll('[data-accent]').forEach(b => b.onclick = () => { setAccent(b.dataset.accent); viewSiteSettings(); });
+  body.querySelectorAll('[data-theme-toggle]').forEach(b => b.onclick = () => { const curT = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'; setTheme(curT === 'light' ? 'dark' : 'light'); viewSiteSettings(); });
+  body.querySelectorAll('[data-sfx-toggle]').forEach(b => b.onclick = () => { setSfx(!getSfxOn()); viewSiteSettings(); });
+  body.querySelectorAll('[data-snow-toggle]').forEach(b => b.onclick = () => { localStorage.setItem('ny_snow_enabled', snowOn ? 'off' : 'on'); location.reload(); });
+  body.querySelectorAll('[data-newyear-toggle]').forEach(b => b.onclick = () => { localStorage.setItem('ny_theme_enabled', nyOn ? 'off' : 'on'); location.reload(); });
+  const color = body.querySelector('[data-custom-color]');
+  if (color) color.oninput = e => { applyCustom(e.target.value); body.querySelectorAll('[data-accent]').forEach(x => x.classList.toggle('on', false)); };
+}
 async function viewProfile() {
   const body = document.getElementById('body');
   const [pr, cat] = await Promise.all([sb.from('profiles').select('*').eq('user_id', user.id).maybeSingle(), loadCatalog().catch(() => null)]);
