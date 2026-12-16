@@ -1564,6 +1564,34 @@ body.map-lock{overflow:hidden}
 .quick-edit{margin-left:auto;padding:6px 8px!important;min-width:34px;opacity:.75;flex:none}
 .quick-edit:hover{opacity:1}
 @media(max-width:600px){.tb-profile-label{display:none}}
+/* Квесты недели */
+.qsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.qsum-i{position:relative;padding:12px 14px;border:1px solid var(--bd2);border-radius:6px;background:var(--card)}
+.qsum-i:before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--ac)}
+.qsum span{display:block;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);font-weight:700}
+.qsum b{display:block;margin-top:4px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:20px;color:var(--ac2);font-variant-numeric:tabular-nums}
+.quest-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.qcard{position:relative;background:var(--card);border:1px solid var(--bd2);border-radius:6px;padding:16px;overflow:hidden;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.qcard:before{content:"";position:absolute;top:7px;left:7px;width:12px;height:12px;border-top:1px solid var(--ac);border-left:1px solid var(--ac);opacity:.5;pointer-events:none}
+.qcard:hover{border-color:var(--ac);transform:translateY(-2px)}
+.qcard.done{border-color:rgba(52,211,153,.45)}
+.qcard.done:after{content:"";position:absolute;inset:auto 0 0 0;height:2px;background:var(--ok)}
+.qtop{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.qicon{width:38px;height:38px;border-radius:4px;display:grid;place-items:center;color:var(--ac2);background:var(--in);border:1px solid var(--bd2)}
+.qstatus{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);font-weight:700}
+.qcard.done .qstatus{color:var(--ok)}
+.qcard h3{margin:12px 0 4px;font:400 16px 'Russo One',sans-serif;letter-spacing:.04em}
+.qcard p{margin:0;color:var(--mut);font-size:12px}
+.qnums{display:flex;align-items:baseline;gap:6px;margin-top:14px}
+.qnums b{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:28px;color:var(--ac2);font-variant-numeric:tabular-nums}
+.qnums span{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;color:var(--mut)}
+.qnums em{margin-left:auto;font-style:normal;font-size:12px;color:var(--mut)}
+.qbar{height:4px;border-radius:2px;background:var(--in2);overflow:hidden;margin-top:6px}
+.qbar i{display:block;height:100%;background:var(--ac);transition:width .7s ease}
+.qcard.done .qbar i{background:var(--ok)}
+.qreward{margin-top:12px;padding-top:10px;border-top:1px solid var(--bd);font-size:12px;color:var(--mut);display:flex;gap:7px;align-items:center}
+.qreward b{color:var(--tx);font-weight:600}
+@media(max-width:760px){.qsum{grid-template-columns:1fr}}
 /* Перетаскиваемые плитки дашборда */
 .db-tiles{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;align-items:start;margin-bottom:14px}
 .db-tile{position:relative;min-width:0;transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .22s ease,box-shadow .22s ease,border-color .22s ease}
@@ -3272,7 +3300,41 @@ const jumpTo = async (view, marker) => {
   el.style.outline = '2px solid var(--ac)';
   setTimeout(() => { el.style.outline = ''; }, 1800);
 };
-const viewQuests = () => jumpTo(viewDashboard, 'КВЕСТЫ НЕДЕЛИ');
+async function viewQuests() {
+  const body = document.getElementById('body');
+  body.innerHTML = '<div class="skels"><div class="skel skel-hero"></div><div class="skel skel-row"></div></div>';
+  const ws = weekStartIso();
+  const rows = await ensureWeeklyQuests(clan.id);
+  const done = rows.filter(r => r.completed_at).length;
+  const endMs = new Date(ws + 'T00:00:00Z').getTime() + 7 * 864e5;
+  const daysLeft = Math.max(0, Math.ceil((endMs - Date.now()) / 864e5));
+  const QI = {
+    matches_10: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/>',
+    wins_5: '<path d="m12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/>',
+    kills_150: '<path d="M14 4 4 14l6 6 10-10z"/><path d="m4 14-2 6 6-2"/>'
+  };
+  const cards = rows.map(r => {
+    const p = Math.max(0, Math.min(r.target || 0, r.progress || 0));
+    const pct = Math.round(p / Math.max(1, r.target) * 100);
+    const ok = !!r.completed_at;
+    return `<article class="qcard ${ok ? 'done' : ''}">
+      <div class="qtop"><div class="qicon">${svg(19, QI[r.quest_key] || QI.matches_10)}</div><span class="qstatus">${ok ? 'ВЫПОЛНЕНО' : 'В ПРОЦЕССЕ'}</span></div>
+      <h3>${esc(r.title)}</h3><p>${esc(r.description || '')}</p>
+      <div class="qnums"><b>${p}</b><span>/ ${r.target}</span><em>${pct}%</em></div>
+      <div class="qbar"><i style="width:${pct}%"></i></div>
+      <div class="qreward">${ICONS.star}<span>Награда: <b>${esc(r.reward || '—')}</b></span></div>
+    </article>`;
+  }).join('') || '<p class="mut">Квесты пока не созданы.</p>';
+  body.innerHTML = pgHead('Квесты недели', 'Общие цели клана, которые обновляются каждый понедельник', '<button class="ghost" id="q_refresh">↻ Обновить</button>')
+    + `<div class="qsum">
+        <div class="qsum-i"><span>НЕДЕЛЯ</span><b>${esc(ws)}</b></div>
+        <div class="qsum-i"><span>ВЫПОЛНЕНО</span><b>${done} / ${rows.length}</b></div>
+        <div class="qsum-i"><span>ДО СБРОСА</span><b>${daysLeft} дн.</b></div>
+      </div>
+      <div class="quest-grid">${cards}</div>`;
+  const rb = document.getElementById('q_refresh');
+  if (rb) rb.onclick = () => viewQuests();
+}
 const viewSeasons = () => jumpTo(viewStats, 'Зал славы');
 const viewTours = () => jumpTo(viewEvents, 'Турнирный хаб');
 const viewBadges = () => jumpTo(viewProfile, 'Косметика и достижения');
