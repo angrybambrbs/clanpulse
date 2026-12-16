@@ -58,7 +58,7 @@ h1,h2,h3{font-family:'Russo One','Exo 2',system-ui,sans-serif;font-weight:400;le
 h1{font-size:var(--fs-xl);line-height:1.25;margin:0}
 h2{font-size:var(--fs-lg);line-height:1.3;margin:0 0 var(--sp-3)}
 h3{font-size:var(--fs-base);margin:0 0 var(--sp-2)}
-.card{background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,0) 46px),var(--card);border:1px solid var(--bd);border-radius:var(--r-md);padding:var(--sp-4);margin-bottom:var(--sp-4);box-shadow:var(--shadow);animation:rise .25s var(--ease) both}
+.card{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,0) 46px),var(--card);border:1px solid var(--bd);border-radius:var(--r-md);padding:var(--sp-4);margin-bottom:var(--sp-4);box-shadow:var(--shadow);animation:rise .25s var(--ease) both}
 .top{display:flex;justify-content:space-between;align-items:center;gap:var(--sp-2);margin-bottom:var(--sp-4)}
 .tabs{display:flex;gap:var(--sp-2);margin-bottom:var(--sp-4);overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
@@ -974,6 +974,9 @@ button.danger:hover{box-shadow:0 0 18px rgba(225,29,72,.45)}
 .db-kpi b{display:block;font:400 28px/1.1 'Russo One',sans-serif;margin-top:4px}
 .db-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(260px,1fr);gap:14px;margin-bottom:14px}
 .db-card{background:var(--card);border:1px solid var(--bd);border-radius:15px;padding:16px}
+.card:before,.db-card:before,.db-tile:not(.card):before{content:"";position:absolute;top:7px;left:7px;width:12px;height:12px;border-top:1px solid var(--ac);border-left:1px solid var(--ac);opacity:.42;pointer-events:none;z-index:2}
+.db-tile > .card:before{display:none}
+.card .card:before{display:none}
 .db-card h3{font:400 14px 'Russo One',sans-serif;letter-spacing:.06em;margin:0 0 3px;display:flex;align-items:center;gap:8px}
 .db-card .sub{color:var(--mut);font-size:11px;margin:0 0 12px}
 .db-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
