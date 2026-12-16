@@ -1567,6 +1567,8 @@ body.map-lock{overflow:hidden}
 /* Перетаскиваемые плитки дашборда */
 .db-tiles{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;align-items:start;margin-bottom:14px}
 .db-tile{position:relative;min-width:0;transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .22s ease,box-shadow .22s ease,border-color .22s ease}
+.db-tile{cursor:grab}
+.db-tile:active{cursor:grabbing}
 .db-tile.dragging{opacity:.3;transform:scale(.97);box-shadow:none}
 .db-tile.drop-target{border-color:var(--ac);box-shadow:0 0 0 2px rgba(var(--ac-rgb),.35);transform:translateY(3px)}
 .db-tile-bar{position:absolute;top:9px;right:9px;z-index:3;display:flex;gap:4px;opacity:.35;transition:opacity .18s}
@@ -1574,9 +1576,14 @@ body.map-lock{overflow:hidden}
 .db-tile-bar button{width:26px;height:26px;min-height:0;padding:0;display:grid;place-items:center;border:1px solid var(--bd);border-radius:6px;background:var(--in);color:var(--mut)}
 .db-tile-bar button:hover{color:var(--tx);border-color:var(--ac);background:rgba(var(--ac-rgb),.12)}
 .db-grip{cursor:grab}.db-grip:active{cursor:grabbing}
+.db-resize{position:absolute;right:5px;bottom:5px;z-index:3;width:26px;height:26px;display:grid;place-items:center;color:var(--mut);opacity:.3;cursor:nwse-resize;touch-action:none;transition:opacity .18s,color .18s}
+.db-tile:hover .db-resize{opacity:1}
+.db-resize:hover{color:var(--ac)}
+.db-tile.resizing{transition:none!important;user-select:none}
+.db-tile.resizing .db-resize{opacity:1;color:var(--ac)}
 .db-tile .db-card-head{padding-right:62px}
 .db-layout-side .db-tiles{grid-template-columns:1fr}
-@media(max-width:760px){.db-tiles .db-tile{grid-column:span 12!important}.db-tile-bar{opacity:1}}
+@media(max-width:760px){.db-tiles .db-tile{grid-column:span 12!important}.db-tile-bar,.db-resize{opacity:1}}
 /* Декор внутри кабинета */
 .main{position:relative;isolation:isolate}
 .main:before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
@@ -5600,7 +5607,6 @@ async function ensureWeeklyQuests(clanId){
 function seasonRange(d=new Date()){ const y=d.getUTCFullYear(); const q=Math.floor(d.getUTCMonth()/3)+1; const sm=(q-1)*3; const start=new Date(Date.UTC(y,sm,1)); const end=new Date(Date.UTC(y,sm+3,0)); return {name:`S${y}-Q${q}`, start:start.toISOString().slice(0,10), end:end.toISOString().slice(0,10)}; }
 
 const DASH_LAYOUT_KEY = 'cp_dash_layout';
-const DASH_TILE_SIZES = [6, 12, 8, 4];
 function getDashLayout(){ try { return JSON.parse(localStorage.getItem(DASH_LAYOUT_KEY) || 'null'); } catch(e){ return null; } }
 function saveDashLayout(wrap){
   if(!wrap) return;
@@ -5640,14 +5646,28 @@ function initDashTiles(wrap){
     });
     tile.addEventListener('drop', e=>{ e.preventDefault(); tile.classList.remove('drop-target'); });
   });
-  wrap.querySelectorAll('.db-size').forEach(b=>b.onclick=()=>{
-    const tile=b.closest('.db-tile');
-    const cur=tile.style.gridColumn||'span 6';
-    const n=parseInt(cur.replace('span','').trim())||6;
-    const next=DASH_TILE_SIZES[(DASH_TILE_SIZES.indexOf(n)+1)%DASH_TILE_SIZES.length];
-    tile.style.gridColumn='span '+next;
-    if(tile.animate) tile.animate([{transform:'scale(1)'},{transform:'scale(1.02)'},{transform:'scale(1)'}],{duration:240,easing:'ease-out'});
-    saveDashLayout(wrap);
+  wrap.querySelectorAll('.db-resize').forEach(h=>{
+    h.addEventListener('pointerdown', e=>{
+      e.preventDefault(); e.stopPropagation();
+      const tile=h.closest('.db-tile');
+      const startX=e.clientX;
+      const startSpan=parseInt((tile.style.gridColumn||'span 6').replace('span','').trim())||6;
+      const step=Math.max(40,(wrap.clientWidth-154)/12+14);
+      tile.classList.add('resizing');
+      const move=ev=>{
+        const span=Math.max(3,Math.min(12,startSpan+Math.round((ev.clientX-startX)/step)));
+        tile.style.gridColumn='span '+span;
+      };
+      const up=()=>{
+        document.removeEventListener('pointermove',move);
+        document.removeEventListener('pointerup',up);
+        tile.classList.remove('resizing');
+        saveDashLayout(wrap);
+        toast('Размер плитки сохранён');
+      };
+      document.addEventListener('pointermove',move);
+      document.addEventListener('pointerup',up);
+    });
   });
 }
 async function viewDashboard() {
@@ -5754,29 +5774,29 @@ async function viewDashboard() {
       <div class="db-kpi y"><span>Win-rate</span><b>${wr}%</b></div></div>
     <div class="db-tiles" id="db_tiles">
       <section class="db-card db-tile" data-tile="top" draggable="true" style="grid-column:span 6">
-        <div class="db-tile-bar"><button class="db-grip" title="Перетащить плитку" aria-label="Перетащить плитку">${svg(14, '<circle cx="9" cy="6" r=".6"/><circle cx="15" cy="6" r=".6"/><circle cx="9" cy="12" r=".6"/><circle cx="15" cy="12" r=".6"/><circle cx="9" cy="18" r=".6"/><circle cx="15" cy="18" r=".6"/>')}</button><button class="db-size" title="Размер плитки" aria-label="Изменить размер плитки">${svg(14, '<path d="M9 3H3v6M15 3h6v6M21 15v6h-6M3 15v6h6"/>')}</button></div>
+        <div class="db-tile-bar"><button class="db-grip" title="Перетащить плитку" aria-label="Перетащить плитку">${svg(14, '<circle cx="9" cy="6" r=".6"/><circle cx="15" cy="6" r=".6"/><circle cx="9" cy="12" r=".6"/><circle cx="15" cy="12" r=".6"/><circle cx="9" cy="18" r=".6"/><circle cx="15" cy="18" r=".6"/>')}</button></div>
         <div class="db-card-head"><div><h3>${svg(15, '<circle cx="12" cy="8" r="5"/><path d="M4 21a8 8 0 0 1 16 0"/>')} ТОП-5 ИГРОКОВ</div><button class="db-link" data-go="rating">Все игроки →</button></div>
         <p class="sub">Лучшие игроки за выбранный период</p>
         <div class="db-tabs">${[['kd', 'K/D'], ['kda', 'KDA'], ['kills', 'УБИЙСТВА'], ['avg', 'СР.ГР.']].map(([v, l]) => `<button data-metric="${v}" class="${dashMetric === v ? 'on' : ''}">${l}</button>`).join('')}</div>
-        ${topHtml}</section>
+        ${topHtml}<div class="db-resize" title="Потяните углом, чтобы изменить ширину" aria-label="Изменить размер плитки">${svg(16, '<path d="M14 10v10H4M20 4v10H10"/>')}</div></section>
       <section class="db-card db-tile" data-tile="ach" draggable="true" style="grid-column:span 6">
-        <div class="db-tile-bar"><button class="db-grip" title="Перетащить плитку" aria-label="Перетащить плитку">${svg(14, '<circle cx="9" cy="6" r=".6"/><circle cx="15" cy="6" r=".6"/><circle cx="9" cy="12" r=".6"/><circle cx="15" cy="12" r=".6"/><circle cx="9" cy="18" r=".6"/><circle cx="15" cy="18" r=".6"/>')}</button><button class="db-size" title="Размер плитки" aria-label="Изменить размер плитки">${svg(14, '<path d="M9 3H3v6M15 3h6v6M21 15v6h-6M3 15v6h6"/>')}</button></div>
+        <div class="db-tile-bar"><button class="db-grip" title="Перетащить плитку" aria-label="Перетащить плитку">${svg(14, '<circle cx="9" cy="6" r=".6"/><circle cx="15" cy="6" r=".6"/><circle cx="9" cy="12" r=".6"/><circle cx="15" cy="12" r=".6"/><circle cx="9" cy="18" r=".6"/><circle cx="15" cy="18" r=".6"/>')}</button></div>
         <div class="db-card-head"><div><h3>${svg(15, '<path d="M12 2 4 6v6c0 5 3.4 8.4 8 10 4.6-1.6 8-5 8-10V6z"/>')} ДОСТИЖЕНИЯ</div></div>
-        <p class="sub">Рекорды клана за период</p>${achHtml}</section>
+        <p class="sub">Рекорды клана за период</p>${achHtml}<div class="db-resize" title="Потяните углом, чтобы изменить ширину" aria-label="Изменить размер плитки">${svg(16, '<path d="M14 10v10H4M20 4v10H10"/>')}</div></section>
       <section class="db-card db-tile" data-tile="squads" draggable="true" style="grid-column:span 12">
-        <div class="db-tile-bar"><button class="db-grip" title="Перетащить плитку" aria-label="Перетащить плитку">${svg(14, '<circle cx="9" cy="6" r=".6"/><circle cx="15" cy="6" r=".6"/><circle cx="9" cy="12" r=".6"/><circle cx="15" cy="12" r=".6"/><circle cx="9" cy="18" r=".6"/><circle cx="15" cy="18" r=".6"/>')}</button><button class="db-size" title="Размер плитки" aria-label="Изменить размер плитки">${svg(14, '<path d="M9 3H3v6M15 3h6v6M21 15v6h-6M3 15v6h6"/>')}</button></div>
+        <div class="db-tile-bar"><button class="db-grip" title="Перетащить плитку" aria-label="Перетащить плитку">${svg(14, '<circle cx="9" cy="6" r=".6"/><circle cx="15" cy="6" r=".6"/><circle cx="9" cy="12" r=".6"/><circle cx="15" cy="12" r=".6"/><circle cx="9" cy="18" r=".6"/><circle cx="15" cy="18" r=".6"/>')}</button></div>
         <div class="db-card-head"><div><h3>${svg(15, '<path d="M9 3 3 6v15l6-3 6 3 6-3V3l-6 3z"/><path d="M9 3v15M15 6v15"/>')} ТОП ОТРЯДОВ</div></div><button class="db-link" data-go="team">Все отряды →</button>
-        <p class="sub">По среднему K/D и винрейту</p>${sqHtml}</section>
+        <p class="sub">По среднему K/D и винрейту</p>${sqHtml}<div class="db-resize" title="Потяните углом, чтобы изменить ширину" aria-label="Изменить размер плитки">${svg(16, '<path d="M14 10v10H4M20 4v10H10"/>')}</div></section>
       <section class="db-card db-tile" data-tile="quests" draggable="true" style="grid-column:span 12">
-        <div class="db-tile-bar"><button class="db-grip" title="Перетащить плитку" aria-label="Перетащить плитку">${svg(14, '<circle cx="9" cy="6" r=".6"/><circle cx="15" cy="6" r=".6"/><circle cx="9" cy="12" r=".6"/><circle cx="15" cy="12" r=".6"/><circle cx="9" cy="18" r=".6"/><circle cx="15" cy="18" r=".6"/>')}</button><button class="db-size" title="Размер плитки" aria-label="Изменить размер плитки">${svg(14, '<path d="M9 3H3v6M15 3h6v6M21 15v6h-6M3 15v6h6"/>')}</button></div>
+        <div class="db-tile-bar"><button class="db-grip" title="Перетащить плитку" aria-label="Перетащить плитку">${svg(14, '<circle cx="9" cy="6" r=".6"/><circle cx="15" cy="6" r=".6"/><circle cx="9" cy="12" r=".6"/><circle cx="15" cy="12" r=".6"/><circle cx="9" cy="18" r=".6"/><circle cx="15" cy="18" r=".6"/>')}</button></div>
         <div class="db-card-head"><div><h3>${svg(15, '<path d="M12 2l2.5 5 5.5.8-4 3.9.9 5.6-4.9-2.6-4.9 2.6.9-5.6-4-3.9 5.5-.8z"/>')} КВЕСТЫ НЕДЕЛИ</div><div class="mut">${esc(weekStartIso())}</div></div>
-        <p class="sub">Общие цели клана, награды косметические</p>${(typeof quests!=='undefined'?quests:[]).length?(typeof quests!=='undefined'?quests:[]).map(q=>{const pct=Math.max(0,Math.min(100,Math.round((q.progress||0)/(q.target||1)*100)));return `<div style="margin:10px 0"><div class="top"><b>${esc(q.title)}</b><span class="mut">${q.progress||0}/${q.target}</span></div><div class="mut" style="font-size:12px">${esc(q.description||'')}</div><div class="bar" style="margin-top:6px"><i style="width:${pct}%"></i></div><div class="mut" style="font-size:12px;margin-top:4px">Награда: ${esc(q.reward||'—')} ${q.completed_at?'• выполнено':''}</div></div>`;}).join(''):'<p class="mut">Нет данных по квестам.</p>'}</section>
+        <p class="sub">Общие цели клана, награды косметические</p>${(typeof quests!=='undefined'?quests:[]).length?(typeof quests!=='undefined'?quests:[]).map(q=>{const pct=Math.max(0,Math.min(100,Math.round((q.progress||0)/(q.target||1)*100)));return `<div style="margin:10px 0"><div class="top"><b>${esc(q.title)}</b><span class="mut">${q.progress||0}/${q.target}</span></div><div class="mut" style="font-size:12px">${esc(q.description||'')}</div><div class="bar" style="margin-top:6px"><i style="width:${pct}%"></i></div><div class="mut" style="font-size:12px;margin-top:4px">Награда: ${esc(q.reward||'—')} ${q.completed_at?'• выполнено':''}</div></div>`;}).join(''):'<p class="mut">Нет данных по квестам.</p>'}<div class="db-resize" title="Потяните углом, чтобы изменить ширину" aria-label="Изменить размер плитки">${svg(16, '<path d="M14 10v10H4M20 4v10H10"/>')}</div></section>
       <section class="db-card db-tile" data-tile="games" draggable="true" style="grid-column:span 12">
-        <div class="db-tile-bar"><button class="db-grip" title="Перетащить плитку" aria-label="Перетащить плитку">${svg(14, '<circle cx="9" cy="6" r=".6"/><circle cx="15" cy="6" r=".6"/><circle cx="9" cy="12" r=".6"/><circle cx="15" cy="12" r=".6"/><circle cx="9" cy="18" r=".6"/><circle cx="15" cy="18" r=".6"/>')}</button><button class="db-size" title="Размер плитки" aria-label="Изменить размер плитки">${svg(14, '<path d="M9 3H3v6M15 3h6v6M21 15v6h-6M3 15v6h6"/>')}</button></div>
+        <div class="db-tile-bar"><button class="db-grip" title="Перетащить плитку" aria-label="Перетащить плитку">${svg(14, '<circle cx="9" cy="6" r=".6"/><circle cx="15" cy="6" r=".6"/><circle cx="9" cy="12" r=".6"/><circle cx="15" cy="12" r=".6"/><circle cx="9" cy="18" r=".6"/><circle cx="15" cy="18" r=".6"/>')}</button></div>
         <div class="db-card-head"><div><h3>${svg(15, '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/>')} МОИ ИГРЫ</div></div><button class="db-link" data-go="history">Все игры →</button>
         <p class="sub">${matches.length} матчей за период · Страница ${dashPage + 1} из ${pages}</p>
         <div class="db-match-grid">${cards}</div>
-        <div class="db-pager"><button data-page="-1" ${dashPage <= 0 ? 'disabled' : ''}>← Назад</button><span>Страница ${dashPage + 1} из ${pages}</span><button data-page="1" ${dashPage >= pages - 1 ? 'disabled' : ''}>Вперёд →</button></div></section>
+        <div class="db-pager"><button data-page="-1" ${dashPage <= 0 ? 'disabled' : ''}>← Назад</button><span>Страница ${dashPage + 1} из ${pages}</span><button data-page="1" ${dashPage >= pages - 1 ? 'disabled' : ''}>Вперёд →</button></div><div class="db-resize" title="Потяните углом, чтобы изменить ширину" aria-label="Изменить размер плитки">${svg(16, '<path d="M14 10v10H4M20 4v10H10"/>')}</div></section>
     </div>
   </div>`;
   initDashTiles(body.querySelector('#db_tiles'));
