@@ -974,9 +974,10 @@ button.danger:hover{box-shadow:0 0 18px rgba(225,29,72,.45)}
 .db-kpi b{display:block;font:400 28px/1.1 'Russo One',sans-serif;margin-top:4px}
 .db-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(260px,1fr);gap:14px;margin-bottom:14px}
 .db-card{background:var(--card);border:1px solid var(--bd);border-radius:15px;padding:16px}
-.card:before,.db-card:before,.db-tile:not(.card):before{content:"";position:absolute;top:7px;left:7px;width:12px;height:12px;border-top:1px solid var(--ac);border-left:1px solid var(--ac);opacity:.42;pointer-events:none;z-index:2}
+.card:before,.db-card:before,.db-tile:not(.card):before,.pod:before{content:"";position:absolute;top:7px;left:7px;width:12px;height:12px;border-top:1px solid var(--ac);border-left:1px solid var(--ac);opacity:.55;pointer-events:none;z-index:2}
 .db-tile > .card:before{display:none}
 .card .card:before{display:none}
+.pod{position:relative;overflow:hidden}
 .db-card h3{font:400 14px 'Russo One',sans-serif;letter-spacing:.06em;margin:0 0 3px;display:flex;align-items:center;gap:8px}
 .db-card .sub{color:var(--mut);font-size:11px;margin:0 0 12px}
 .db-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
@@ -1038,8 +1039,8 @@ button.danger:hover{box-shadow:0 0 18px rgba(225,29,72,.45)}
 @keyframes pulse-heart{0%,100%{transform:scale(1)}18%{transform:scale(1.18)}36%{transform:scale(1.02)}54%{transform:scale(1.12)}}
 .pulse-num{font:800 46px/1 'Russo One','Exo 2',sans-serif;color:var(--tx);font-variant-numeric:tabular-nums}
 .pulse-ecg{width:100%;height:110px;display:block;margin:6px 0 2px}
-.pulse-ecg polyline{fill:none;stroke:var(--cta);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 0 6px rgba(225,29,72,.6));stroke-dasharray:1400;stroke-dashoffset:1400;animation:ecg-draw 2.4s ease-out forwards}
-@keyframes ecg-draw{to{stroke-dashoffset:0}}
+.pulse-ecg polyline{fill:none;stroke:var(--cta);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 0 6px rgba(225,29,72,.6));stroke-dasharray:1400;stroke-dashoffset:1400;animation:ecg-draw 3.2s linear infinite}
+@keyframes ecg-draw{0%{stroke-dashoffset:1400;opacity:.25}10%{opacity:1}70%{stroke-dashoffset:0;opacity:1}92%{stroke-dashoffset:0;opacity:0}100%{stroke-dashoffset:0;opacity:0}}
 .pulse-days{display:flex;align-items:flex-end;gap:4px;height:54px;margin-top:8px}
 .pulse-days i{flex:1;min-width:4px;border-radius:3px 3px 0 0;background:linear-gradient(180deg,var(--ac),var(--cta));opacity:.75}
 
@@ -3372,11 +3373,17 @@ async function viewPolls() {
       <p class="mut">${fmtTime(p.created_at)}${p.closes_at ? ' · до ' + fmtTime(p.closes_at) : ''} · ${total} голос(ов)</p>${rows}
       ${actions.length ? `<div class="row" style="margin-top:10px">${actions.join('')}</div>` : ''}</div>`;
   }).join('');
-  const createCard = can('polls') ? `<section class="db-tile card" data-tile="create" draggable="true" style="grid-column:span 12">${tileBar()}<h2>Новый опрос</h2>
-    <label class="fld"><span>Вопрос</span><input id="poll_q" maxlength="300" placeholder="Например, какой режим добавить в календарь?"></label>
-    <label class="fld"><span>Варианты — по одному на строку, от 2 до 10</span><textarea id="poll_opts" placeholder="Потасовка&#10;Турнир&#10;Захват базы"></textarea></label>
+  const createCard = can('polls') ? `<section class="db-tile card" data-tile="create" draggable="true" style="grid-column:span 12">${tileBar()}<h2 style="display:flex;align-items:center;gap:8px">${svg(18,'<path d="M3 3v18h18"/><path d="M18 9l-5 5-4-4-3 3"/>')} Новый опрос</h2>
+    <label class="fld"><span>Вопрос</span><input id="poll_q" maxlength="300" placeholder="Например: какой режим добавить в календарь?"></label>
+    <div class="fld"><span>Варианты ответа</span>
+      <div id="poll_opts_list" style="display:grid;gap:8px">
+        <div class="row poll-opt-row" style="margin:0"><span class="chip" style="min-width:28px;justify-content:center">1</span><input class="poll-opt-in" maxlength="120" placeholder="Вариант 1" style="flex:1"><button class="ghost poll-opt-del" type="button" aria-label="Удалить вариант">✕</button></div>
+        <div class="row poll-opt-row" style="margin:0"><span class="chip" style="min-width:28px;justify-content:center">2</span><input class="poll-opt-in" maxlength="120" placeholder="Вариант 2" style="flex:1"><button class="ghost poll-opt-del" type="button" aria-label="Удалить вариант">✕</button></div>
+      </div>
+      <div class="row" style="margin-top:8px"><button class="ghost" id="poll_add_opt" type="button">+ Добавить вариант</button><span class="mut" style="font-size:12px">от 2 до 10 вариантов</span></div>
+    </div>
     <label class="fld"><span>Автоматическое закрытие (необязательно)</span><input id="poll_close" type="datetime-local"></label>
-    <button id="poll_create">Создать опрос</button>${tileResize()}</section>` : '';
+    <div class="row" style="margin-top:4px"><button id="poll_create">Создать опрос</button></div>${tileResize()}</section>` : '';
   body.innerHTML = pgHead('Опросы клана', 'Один голос на участника. Решения принимаются сообществом, права не меняются.', '<button class="ghost" id="polls_layout_reset" title="Сбросить расположение плиток">⟲ Плитки</button>')
     + `<div class="db-tiles" id="polls_tiles">`
     + createCard
@@ -3406,10 +3413,43 @@ async function viewPolls() {
     if (error) return toast(error.message, 'err');
     viewPolls();
   });
+  const pollList = document.getElementById('poll_opts_list');
+  const renumberPollOpts = () => {
+    if (!pollList) return;
+    [...pollList.querySelectorAll('.poll-opt-row')].forEach((row, i) => {
+      const n = row.querySelector('.chip'); if (n) n.textContent = String(i + 1);
+      const inp = row.querySelector('.poll-opt-in'); if (inp) inp.placeholder = 'Вариант ' + (i + 1);
+    });
+  };
+  const addPollOpt = (val='') => {
+    if (!pollList) return;
+    const rows = pollList.querySelectorAll('.poll-opt-row');
+    if (rows.length >= 10) return toast('Максимум 10 вариантов', 'err');
+    const row = document.createElement('div');
+    row.className = 'row poll-opt-row';
+    row.style.margin = '0';
+    row.innerHTML = `<span class="chip" style="min-width:28px;justify-content:center">${rows.length+1}</span><input class="poll-opt-in" maxlength="120" placeholder="Вариант ${rows.length+1}" style="flex:1"><button class="ghost poll-opt-del" type="button" aria-label="Удалить вариант">✕</button>`;
+    const inp = row.querySelector('.poll-opt-in'); if (inp) inp.value = val;
+    pollList.appendChild(row);
+    renumberPollOpts();
+    if (inp) inp.focus();
+  };
+  if (pollList) {
+    pollList.addEventListener('click', e => {
+      const del = e.target.closest('.poll-opt-del');
+      if (!del) return;
+      const rows = pollList.querySelectorAll('.poll-opt-row');
+      if (rows.length <= 2) return toast('Нужно минимум 2 варианта', 'err');
+      del.closest('.poll-opt-row')?.remove();
+      renumberPollOpts();
+    });
+  }
+  const addOptBtn = document.getElementById('poll_add_opt');
+  if (addOptBtn) addOptBtn.onclick = () => addPollOpt();
   const create = document.getElementById('poll_create');
   if (create) create.onclick = async () => {
     const question = document.getElementById('poll_q').value.trim();
-    const options = document.getElementById('poll_opts').value.split('\n').map(s => s.trim()).filter(Boolean);
+    const options = [...(pollList ? pollList.querySelectorAll('.poll-opt-in') : [])].map(i => i.value.trim()).filter(Boolean);
     const closes = document.getElementById('poll_close').value;
     if (question.length < 2) return toast('Введи вопрос', 'err');
     if (options.length < 2 || options.length > 10) return toast('Нужно от 2 до 10 вариантов', 'err');
@@ -3527,7 +3567,7 @@ async function viewPulse() {
   const myByKind = Object.entries(KIND).map(([k, label]) => ({ label, pts: pointsOf(myWeek.filter(r => r.kind === k)) })).filter(x => x.pts > 0);
   body.innerHTML = pgHead('Пульс клана', 'Живая активность клана и очки вклада. Всё считается автоматически из событий клана.', '<button class="ghost" id="pulse_layout_reset" title="Сбросить расположение плиток">⟲ Плитки</button>')
     + `<div class="db-tiles" id="pulse_tiles">
-    <section class="db-tile card" data-tile="pulse" draggable="true" style="grid-column:span 12">${tileBar()}<div class="top"><h2 style="margin:0">Пульс клана</h2><span class="pulse-live"><i></i> LIVE</span></div>
+    <section class="db-tile card" data-tile="pulse" draggable="true" style="grid-column:span 12">${tileBar()}<div class="top"><h2 style="margin:0;display:flex;align-items:center;gap:8px">${svg(18,'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>')} Пульс клана</h2><span class="pulse-live"><i></i> LIVE</span></div>
       <div class="row" style="align-items:center;gap:18px;margin-top:10px">
         <svg class="pulse-heart" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-8-5.1-8-10.2C4 7.6 6 5.5 8.6 5.5c1.7 0 2.9.9 3.4 1.9.5-1 1.7-1.9 3.4-1.9C18 5.5 20 7.6 20 10.8 20 15.9 12 21 12 21z"/></svg>
         <div><div class="pulse-num">${pulseIndex}</div><div class="mut" style="font-size:12px">индекс активности · ${recent.length} событий за 24 часа</div></div>
@@ -3537,23 +3577,23 @@ async function viewPulse() {
       <div class="pulse-days">${days.map(d => `<i style="height:${Math.max(3, Math.round(d.n / maxDay * 52))}px" title="${d.s.toLocaleDateString('ru-RU')}: ${d.n} событий"></i>`).join('')}</div>
       <div class="mut" style="font-size:11px;margin-top:6px">Активность по дням за 2 недели: бои, RSVP, чек-ины, тактика и чат.</div>
     ${tileResize()}</section>
-    <section class="db-tile card" data-tile="goal" draggable="true" style="grid-column:span 12">${tileBar()}<div class="top"><h2 style="margin:0">Командная цель недели</h2><span class="chip">${pct}%</span></div>
+    <section class="db-tile card" data-tile="goal" draggable="true" style="grid-column:span 12">${tileBar()}<div class="top"><h2 style="margin:0;display:flex;align-items:center;gap:8px">${svg(18,'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>')} Командная цель недели</h2><span class="chip">${pct}%</span></div>
       <p class="mut">${fmt(teamWeek)} из ${fmt(TEAM_GOAL)} очков. Цель общая, поэтому выгодно помогать друг другу, а не гнаться только за личным топом.</p>
       <div class="poll-bar" style="height:10px"><i style="width:${pct}%"></i></div>${tileResize()}</section>
-    <section class="db-tile card" data-tile="topweek" draggable="true" style="grid-column:span 6">${tileBar()}<div class="top"><h2 style="margin:0">Топ недели</h2><span class="mut">${weekRank.length} в игре</span></div>${topList(weekRank)}${tileResize()}</section>
-    <section class="db-tile card" data-tile="my" draggable="true" style="grid-column:span 6">${tileBar()}<div class="top"><h2 style="margin:0">Мой вклад</h2><span class="chip">${myWeekRank ? '#' + myWeekRank : '—'}</span></div>
+    <section class="db-tile card" data-tile="topweek" draggable="true" style="grid-column:span 6">${tileBar()}<div class="top"><h2 style="margin:0;display:flex;align-items:center;gap:8px">${svg(18,'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 8H5a2 2 0 0 1 0-4h2M17 8h2a2 2 0 0 0 0-4h-2"/>')} Топ недели</h2><span class="mut">${weekRank.length} в игре</span></div>${topList(weekRank)}${tileResize()}</section>
+    <section class="db-tile card" data-tile="my" draggable="true" style="grid-column:span 6">${tileBar()}<div class="top"><h2 style="margin:0;display:flex;align-items:center;gap:8px">${svg(18,'<path d="M12 20V10M18 20V4M6 20v-4"/>')} Мой вклад</h2><span class="chip">${myWeekRank ? '#' + myWeekRank : '—'}</span></div>
         <div class="rowline"><span>За неделю</span><b>${fmt(pointsOf(myWeek))}</b></div>
         <div class="rowline"><span>За сезон (8 недель)</span><b>${fmt(pointsOf(mySeason))}${mySeasonRank ? ' · #' + mySeasonRank : ''}</b></div>
         ${myByKind.length ? `<div style="margin-top:8px">${myByKind.map(x => `<div class="rowline"><span class="mut">${x.label}</span><span>${fmt(x.pts)}</span></div>`).join('')}</div>` : '<p class="mut" style="margin-top:8px">На этой неделе очков пока нет.</p>'}
       ${tileResize()}</section>
-    <section class="db-tile card" data-tile="weeks" draggable="true" style="grid-column:span 12">${tileBar()}<h2>Динамика по неделям</h2>
+    <section class="db-tile card" data-tile="weeks" draggable="true" style="grid-column:span 12">${tileBar()}<h2 style="display:flex;align-items:center;gap:8px">${svg(18,'<path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-7"/>')} Динамика по неделям</h2>
       <div style="display:flex;align-items:flex-end;gap:8px;height:140px;margin-top:12px">${weeks.map((w, i) => `<div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;height:100%" title="Неделя с ${w.s.toLocaleDateString('ru-RU')}: ${fmt(w.pts)} очков">
         <span class="mut" style="font-size:11px">${fmt(w.pts)}</span>
         <div style="width:100%;max-width:46px;height:${Math.max(4, Math.round(w.pts / maxWeek * 92))}px;background:var(--ac);border-radius:6px 6px 2px 2px;opacity:${i === 7 ? 1 : 0.5}"></div>
         <span class="mut" style="font-size:10px">${w.s.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' })}</span>
       </div>`).join('')}</div>${tileResize()}</section>
-    <section class="db-tile card" data-tile="season" draggable="true" style="grid-column:span 6">${tileBar()}<div class="top"><h2 style="margin:0">Сезон: топ-10</h2><span class="chip">8 недель</span></div>${topList(seasonRank)}${tileResize()}</section>
-    <section class="db-tile card" data-tile="attendance" draggable="true" style="grid-column:span 6">${tileBar()}<div class="top"><h2 style="margin:0">Явка на сборах</h2><span class="chip">${attEvents} прошедших</span></div>
+    <section class="db-tile card" data-tile="season" draggable="true" style="grid-column:span 6">${tileBar()}<div class="top"><h2 style="margin:0;display:flex;align-items:center;gap:8px">${svg(18,'<circle cx="12" cy="12" r="9"/><path d="m8 14 2.5-2.5L13 14l3-5"/>')} Сезон: топ-10</h2><span class="chip">8 недель</span></div>${topList(seasonRank)}${tileResize()}</section>
+    <section class="db-tile card" data-tile="attendance" draggable="true" style="grid-column:span 6">${tileBar()}<div class="top"><h2 style="margin:0;display:flex;align-items:center;gap:8px">${svg(18,'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>')} Явка на сборах</h2><span class="chip">${attEvents} прошедших</span></div>
       ${attEvents ? `
         <div class="rowline"><span>Ты</span><b>${myAtt ? `${myAtt.came} из ${myAtt.going} · ${myAtt.pct}%` : 'нет записей'}</b></div>
         ${reliable.length ? `<h3 style="margin:14px 0 6px;font-size:14px">✅ Стабильно приходят</h3>${reliable.map(x => `<div class="rowline"><span>${esc(x.name)}</span><b>${x.came}/${x.going} · ${x.pct}%</b></div>`).join('')}` : ''}
@@ -3561,7 +3601,7 @@ async function viewPulse() {
         <p class="mut" style="margin-top:10px">Считается по прошедшим сборам сезона: запись «буду» → check-in. Прогул — записался, но check-in нет.</p>`
         : '<p class="mut">Прошедших сборов ещё нет. После первого ивента здесь появится явка.</p>'}
     ${tileResize()}</section>
-    <section class="db-tile card" data-tile="how" draggable="true" style="grid-column:span 12">${tileBar()}<h2>Как заработать очки</h2><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px">
+    <section class="db-tile card" data-tile="how" draggable="true" style="grid-column:span 12">${tileBar()}<h2 style="display:flex;align-items:center;gap:8px">${svg(18,'<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>')} Как заработать очки</h2><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px">
       ${[['Матч', '+5'], ['Победа', '+10'], ['RSVP «буду»', '+2'], ['Check-in на ивенте', '+10'], ['Тактика в галерею', '+5'], ['Сообщение в чат', '+0.5, до 10/день']].map(([a, b]) => `<div class="rowline"><span>${a}</span><b>${b}</b></div>`).join('')}
     </div><p class="mut" style="margin-top:10px">Очки за матчи получают все участники, чьи ники распознаны в статистике боя. Чат-очки не начисляются за сообщения короче 3 символов.</p>${tileResize()}</section>
     </div>`;
@@ -4069,7 +4109,7 @@ async function viewClanCard(cid, backFn) {
     <div class="db-tiles" id="clan_tiles">
       <section class="db-tile" data-tile="hero" draggable="true" style="grid-column:span 12">
         ${tileBar()}
-        <div class="card" style="margin:0;overflow:hidden">
+        <div class="card" style="margin:0;overflow:hidden;border-top:2px solid var(--ac);background:linear-gradient(180deg,rgba(var(--ac-rgb),.10),transparent 140px),var(--card)">
           <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap">
             <button class="ghost" id="ccback">← Назад</button>
             <button class="ghost" id="clan_layout_reset" title="Сбросить расположение плиток">⟲ Плитки</button>
@@ -4094,11 +4134,11 @@ async function viewClanCard(cid, backFn) {
       <section class="db-tile" data-tile="stats" draggable="true" style="grid-column:span 12">
         ${tileBar()}
         <div class="pg-kpis" style="margin:0">
-          <div class="pg-kpi"><span>В составе</span><b>${esc(String(roster))}</b></div>
-          <div class="pg-kpi"><span>Свободных мест</span><b style="color:${slots ? 'var(--ok)' : 'var(--mut)'}">${esc(String(slots))}</b></div>
-          <div class="pg-kpi"><span>Фракция</span><b style="font-size:18px">${fact}</b></div>
-          <div class="pg-kpi"><span>Статус</span><b style="font-size:18px">${esc(ver)}</b></div>
-          ${matchesCount != null ? `<div class="pg-kpi"><span>Боёв в базе</span><b>${esc(String(matchesCount))}</b></div>` : ''}
+          <div class="pg-kpi" style="border-bottom:2px solid var(--ac)"><span>? ???????</span><b style="color:var(--ac2)">${esc(String(roster))}</b></div>
+          <div class="pg-kpi" style="border-bottom:2px solid ${slots ? 'var(--ok)' : 'var(--mut)'}"><span>????????? ????</span><b style="color:${slots ? 'var(--ok)' : 'var(--mut)'}">${esc(String(slots))}</b></div>
+          <div class="pg-kpi" style="border-bottom:2px solid var(--warn)"><span>???????</span><b style="font-size:18px;color:var(--warn)">${fact}</b></div>
+          <div class="pg-kpi" style="border-bottom:2px solid ${c.verified_tier ? 'var(--ok)' : 'var(--mut)'}"><span>??????</span><b style="font-size:18px;color:${c.verified_tier ? 'var(--ok)' : 'var(--mut)'}">${esc(ver)}</b></div>
+          ${matchesCount != null ? `<div class="pg-kpi" style="border-bottom:2px solid #f87171"><span>???? ? ????</span><b style="color:#f87171">${esc(String(matchesCount))}</b></div>` : ''}
         </div>
         ${tileResize()}
       </section>
@@ -5016,15 +5056,15 @@ async function viewStats() {
   const allN = ms.data.length, allW = ms.data.filter(isWin).length;
   const allK = st.data.reduce((a, s) => a + (s.kills || 0), 0), allD = st.data.reduce((a, s) => a + (s.deaths || 0), 0);
   const maxN = Math.max(1, ...keys.map(k => buckets.get(k).n));
-  const W = Math.max(320, keys.length * 46), H = 100, step = W / Math.max(1, keys.length), bw = Math.min(14, step * 0.32);
+  const W = Math.max(320, keys.length * 46), H = 110, step = W / Math.max(1, keys.length), bw = Math.min(16, step * 0.28);
   const every = Math.max(1, Math.ceil(keys.length / 8));
   const bars = keys.map((k, i) => {
-    const b = buckets.get(k), h = Math.max(2, b.n / maxN * H), hw = Math.max(2, b.w / maxN * H);
-    const x = i * step + (step - bw * 2 - 2) / 2;
-    const lab = i % every === 0 ? `<text x="${x + bw}" y="${H + 14}" text-anchor="middle">${esc(labelOf(k))}</text>` : '';
-    return `<g><title>${esc(labelOf(k))}: боёв ${b.n}, побед ${b.w}</title><rect x="${x}" y="${H - h}" width="${bw}" height="${h}" rx="3" fill="var(--ac)"/><rect x="${x + bw + 2}" y="${H - hw}" width="${bw}" height="${hw}" rx="3" fill="var(--ok)"/>${lab}</g>`;
+    const b = buckets.get(k), h = Math.max(2, Math.round(b.n / maxN * H)), hw = Math.max(2, Math.round(b.w / maxN * H));
+    const x = i * step + (step - bw * 2 - 4) / 2;
+    const lab = i % every === 0 ? `<text x="${x + bw + 2}" y="${H + 16}" text-anchor="middle">${esc(labelOf(k))}</text>` : '';
+    return `<g><title>${esc(labelOf(k))}: боёв ${b.n}, побед ${b.w}</title><rect x="${x}" y="${H - h}" width="${bw}" height="${h}" rx="1" fill="rgba(148,163,184,.55)"/><rect x="${x + bw + 4}" y="${H - hw}" width="${bw}" height="${hw}" rx="1" fill="var(--ok)"/>${lab}</g>`;
   }).join('');
-  const chart = keys.length ? `<svg class="chart" viewBox="0 0 ${W} ${H + 20}" preserveAspectRatio="none"><line x1="0" y1="${H}" x2="${W}" y2="${H}" stroke="var(--bd)"/>${bars}</svg><p class="mut">Фиолетовый — бои, зелёный — победы.</p>` : '<p class="mut">За период боёв нет.</p>';
+  const chart = keys.length ? `<div style="margin-top:18px"><div class="row" style="gap:14px;margin:0 0 8px;font-size:12px;color:var(--mut)"><span style="display:inline-flex;align-items:center;gap:6px"><i style="width:10px;height:10px;background:rgba(148,163,184,.65);display:inline-block"></i>Бои</span><span style="display:inline-flex;align-items:center;gap:6px"><i style="width:10px;height:10px;background:var(--ok);display:inline-block"></i>Победы</span></div><svg class="chart" viewBox="0 0 ${W} ${H + 22}" preserveAspectRatio="none"><line x1="0" y1="${H}" x2="${W}" y2="${H}" stroke="var(--bd)"/>${bars}</svg></div>` : '<p class="mut">За период боёв нет.</p>';
   // Линия динамики: винрейт и KDA по периодам.
   const maxV = Math.max(1, ...keys.map(k => Math.max(buckets.get(k).w / Math.max(1, buckets.get(k).n) * 100,
     (buckets.get(k).k + buckets.get(k).a) / Math.max(1, buckets.get(k).d))));
@@ -5478,7 +5518,7 @@ function manualMeta() {
 
 const ICON_BASE = 'https://raw.githubusercontent.com/EXBO-Studio/stalzone-database/main/ru';
 const iconUrl = p => /^\/icons\/[\w\-\/]+\.png$/.test(p || '') ? ICON_BASE + p : null;
-const iconImg = (p, cls) => { const u = iconUrl(p); return u ? `<img class="gi ${cls || ''}" loading="lazy" src="${esc(u)}" alt="">` : `<div class="gi ph ${cls || ''}">?</div>`; };
+const iconImg = (p, cls) => { const u = iconUrl(p); return u ? `<img class="gi ${cls || ''}" loading="lazy" src="${esc(u)}" alt="">` : `<div class="gi ph ${cls || ''}" style="display:grid;place-items:center;color:var(--mut);font-size:14px">—</div>`; };
 const RANKS = { NEWBIE: 'Новичок', STALKER: 'Сталкер', VETERAN: 'Ветеран', MASTER: 'Мастер', LEGEND: 'Легенда' };
 const RANK_ORDER = ['LEGEND', 'MASTER', 'VETERAN', 'STALKER', 'NEWBIE', ''];
 const CAT_RU = { 'armor/combat': 'Боевая броня', 'armor/combined': 'Комбинированная броня', 'armor/scientist': 'Научная броня', 'armor/clothes': 'Одежда', 'armor/device': 'Устройства',
@@ -6035,9 +6075,13 @@ async function viewHistory() {
     const rows = present.map(s => `<tr><td>${plLink(s.player_id, s.nick_raw)}${mvp && mvp.player_id===s.player_id ? ' <span class="chip ok">MVP</span>' : ''}</td><td>${nv(s.kills)}</td><td>${nv(s.deaths)}</td><td>${nv(s.assists)}</td><td>${nv(s.score)}</td></tr>`).join('')
       + absent.map(p => `<tr class="dim"><td>${plLink(p.id, p.nick)}</td><td colspan="4">не явился</td></tr>`).join('');
     const emap = (m.extra && m.extra.map) || '';
-    return `<div class="card"><details ${open ? 'open' : ''}><summary><b>${fmtTime(m.played_at)}</b>${m.mode ? ' · ' + esc(m.mode) : ''}${emap && TAC_MAPS[emap] ? ' · ' + esc(TAC_MAPS[emap].name) : ''}${m.result ? ' · ' + esc(m.result) : ''}${m.place ? ' · ' + m.place + ' место' : ''}${(m.extra&&m.extra.mvp)?' · ⭐ MVP: '+esc(m.extra.mvp.nick):''}
+    const win = (m.result || '').toLowerCase().includes('побед') || m.place === 1;
+    const loss = (m.result || '').toLowerCase().includes('пораж');
+    const border = win ? 'var(--ok)' : (loss ? 'var(--bad)' : 'var(--warn)');
+    const badge = win ? '<span class="chip ok">Победа</span>' : (loss ? '<span class="chip" style="color:#f87171;border-color:#f87171">Поражение</span>' : (m.result ? `<span class="chip">${esc(m.result)}</span>` : ''));
+    return `<div class="card" style="border-left:3px solid ${border}"><details ${open ? 'open' : ''}><summary><b>${fmtTime(m.played_at)}</b>${m.mode ? ' · ' + esc(m.mode) : ''}${emap && TAC_MAPS[emap] ? ' · ' + esc(TAC_MAPS[emap].name) : ''}${badge ? ' ' + badge : ''}${m.place ? ' <span class="chip" style="color:var(--warn);border-color:var(--warn)">#' + m.place + '</span>' : ''}${(m.extra&&m.extra.mvp)?' · <span style="color:#fbbf24">★ MVP: '+esc(m.extra.mvp.nick)+'</span>':''}
       <span class="mut">· явилось ${present.length} из ${present.length + absent.length}</span></summary>
-      ${m.team_score != null ? `<p class="mut">Очки клана: ${m.team_score}</p>` : ''}
+      ${m.team_score != null ? `<p class="mut">Очки клана: <b style="color:var(--tx)">${esc(String(m.team_score))}</b></p>` : ''}
       ${opp.length ? `<p class="mut" style="margin-bottom:2px">Противники:</p><div>${opp.map(t => `<span class="chip">${esc(t.name)} · ${nv(t.score)}${t.place ? ' (' + t.place + ' место)' : ''}</span>`).join('')}</div>` : ''}
       <div class="wrap"><table><tr><th>Игрок</th><th>K</th><th>D</th><th>П</th><th>Счёт</th></tr>${rows}</table></div>
       ${canEdit() ? `<div class="row" style="margin-top:8px"><select id="em_${m.id}">${selOpts(MATCH_MODES, m.mode || '', 'Режим')}</select>
@@ -6050,10 +6094,10 @@ async function viewHistory() {
       (canEdit() ? '<button class="ghost" id="h_add">Добавить бой</button>' : '') + '<button class="ghost" id="history_layout_reset" title="Сбросить расположение плиток">⟲ Плитки</button>')
     + `<div class="db-tiles" id="history_tiles">
       <section class="db-tile" data-tile="kpis" draggable="true" style="grid-column:span 12">${tileBar()}<div class="pg-kpis" style="margin-bottom:0">
-        <div class="pg-kpi"><span>Боёв</span><b>${mr.data.length}</b></div>
-        <div class="pg-kpi"><span>Побед</span><b style="color:var(--ok)">${hwins}</b></div>
-        <div class="pg-kpi"><span>Винрейт</span><b style="color:#38bdf8">${hwr}%</b></div>
-        <div class="pg-kpi"><span>Убийств</span><b>${hkills}</b></div></div>${tileResize()}</section>
+        <div class="pg-kpi" style="border-bottom:2px solid var(--ac)"><span>Боёв</span><b>${mr.data.length}</b></div>
+        <div class="pg-kpi" style="border-bottom:2px solid var(--ok)"><span>Побед</span><b style="color:var(--ok)">${hwins}</b></div>
+        <div class="pg-kpi" style="border-bottom:2px solid var(--warn)"><span>Винрейт</span><b style="color:var(--warn)">${hwr}%</b></div>
+        <div class="pg-kpi" style="border-bottom:2px solid #f87171"><span>Убийств</span><b style="color:#f87171">${hkills}</b></div></div>${tileResize()}</section>
       <section class="db-tile" data-tile="list" draggable="true" style="grid-column:span 12">${tileBar()}<div class="db-tile-inner">${mr.data.map((m, i) => card(m, i === 0)).join('')}</div>${tileResize()}</section>
     </div>`;
   const hadd = document.getElementById('h_add');
