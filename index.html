@@ -5041,7 +5041,7 @@ async function viewStats() {
     const k = ss.reduce((a, s) => a + (s.kills || 0), 0), dd = ss.reduce((a, s) => a + (s.deaths || 0), 0), aa = ss.reduce((a, s) => a + (s.assists || 0), 0);
     return `<tr><td>${mode}</td><td>${list.length}</td><td>${w}</td><td>${list.length ? Math.round(w / list.length * 100) + '%' : '—'}</td><td>${k}</td><td>${dd}</td><td>${dd ? (k / dd).toFixed(2) : '—'}</td><td>${dd ? ((k + aa) / dd).toFixed(2) : '—'}</td></tr>`;
   }).join('');
-  const modeCard = `<div class="card wrap"><h2>По режимам</h2><table><tr><th>Режим</th><th>Боёв</th><th>Побед</th><th>Винрейт</th><th>K</th><th>D</th><th>K/D</th><th>KDA</th></tr>${modeRows}</table></div>`;
+  const modeCard = `<section class="db-tile card wrap" data-tile="modes" draggable="true" style="grid-column:span 12">${tileBar()}<h2>По режимам</h2><table><tr><th>Режим</th><th>Боёв</th><th>Побед</th><th>Винрейт</th><th>K</th><th>D</th><th>K/D</th><th>KDA</th></tr>${modeRows}</table>${tileResize()}</section>`;
   const mapNames = [...new Set(ms.data.map(m => m.extra && m.extra.map).filter(Boolean))];
   const mapRows = mapNames.length ? mapNames.map(map => {
     const list = ms.data.filter(m => m.extra && m.extra.map === map);
@@ -5051,7 +5051,7 @@ async function viewStats() {
     const k = ss.reduce((a, s) => a + (s.kills || 0), 0), dd = ss.reduce((a, s) => a + (s.deaths || 0), 0), aa = ss.reduce((a, s) => a + (s.assists || 0), 0);
     return `<tr><td>${esc(map)}</td><td>${list.length}</td><td>${w}</td><td>${list.length ? Math.round(w / list.length * 100) + '%' : '—'}</td><td>${dd ? (k / dd).toFixed(2) : '—'}</td><td>${dd ? ((k + aa) / dd).toFixed(2) : '—'}</td></tr>`;
   }).join('') : '';
-  const mapCard = mapNames.length ? `<div class="card wrap"><h2>По картам</h2><table><tr><th>Карта</th><th>Боёв</th><th>Побед</th><th>Винрейт</th><th>K/D</th><th>KDA</th></tr>${mapRows}</table></div>` : '';
+  const mapCard = mapNames.length ? `<section class="db-tile card wrap" data-tile="maps" draggable="true" style="grid-column:span 12">${tileBar()}<h2>По картам</h2><table><tr><th>Карта</th><th>Боёв</th><th>Побед</th><th>Винрейт</th><th>K/D</th><th>KDA</th></tr>${mapRows}</table>${tileResize()}</section>` : '';
   const agg = {};
   pl.data.forEach(p => agg[p.id] = { id: p.id, nick: p.nick, joined: p.joined_at, n: 0, k: 0, d: 0, ast: 0, sc: 0, tot: 0 });
   st.data.forEach(s => { const a = agg[s.player_id]; if (!a || idleStat(s)) return; a.n++; a.k += s.kills || 0; a.d += s.deaths || 0; a.ast += s.assists || 0; a.sc += s.score || 0; });
@@ -5101,28 +5101,36 @@ async function viewStats() {
   while (clanLevel < 4 && seasonPoints >= LEVEL_STEPS[clanLevel]) clanLevel++;
   const nextStep = LEVEL_STEPS[clanLevel];
   const levelPct = nextStep ? Math.min(100, Math.round((seasonPoints - LEVEL_STEPS[clanLevel - 1]) / (nextStep - LEVEL_STEPS[clanLevel - 1]) * 100)) : 100;
-  const levelCard = `<div class="card" style="margin-top:14px"><div class="top"><h2>Уровень клана</h2><span class="chip">LVL ${clanLevel}</span></div>
+  const levelCard = `<section class="db-tile card" data-tile="level" draggable="true" style="grid-column:span 12">${tileBar()}<div class="top"><h2>Уровень клана</h2><span class="chip">LVL ${clanLevel}</span></div>
     <p class="mut">Сезон ${esc(season.name)} · ${seasonPoints} очков. Уровень косметический и считается только из очков сезона — права и роли не меняются.</p>
-    <div class="poll-bar"><i style="width:${levelPct}%"></i></div><p class="mut">${nextStep ? 'До уровня ' + (clanLevel + 1) + ': ' + (nextStep - seasonPoints) + ' очков' : 'Максимальный уровень'}</p></div>`;
+    <div class="poll-bar"><i style="width:${levelPct}%"></i></div><p class="mut">${nextStep ? 'До уровня ' + (clanLevel + 1) + ': ' + (nextStep - seasonPoints) + ' очков' : 'Максимальный уровень'}</p>${tileResize()}</section>`;
   const seasonOpts = hall.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
   if (!cmpSeasonA && hall[0]) cmpSeasonA = hall[0].id;
   if (!cmpSeasonB && hall[1]) cmpSeasonB = hall[1].id;
-  const reportsCard = `<div class="card" style="margin-top:14px"><div class="top"><h2>Отчёты и сравнение</h2><div class="row" style="margin:0"><button class="ghost" id="csv_matches">Бои CSV</button><button class="ghost" id="csv_stats">Статистика CSV</button><button class="ghost" id="print_report">Печать / PDF</button></div></div>
+  const reportsCard = `<section class="db-tile card" data-tile="reports" draggable="true" style="grid-column:span 12">${tileBar()}<div class="top"><h2>Отчёты и сравнение</h2><div class="row" style="margin:0"><button class="ghost" id="csv_matches">Бои CSV</button><button class="ghost" id="csv_stats">Статистика CSV</button><button class="ghost" id="print_report">Печать / PDF</button></div></div>
     <div class="row"><label class="fld" style="flex:1"><span>Сезон A</span><select id="cmp_a">${seasonOpts}</select></label><label class="fld" style="flex:1"><span>Сезон B</span><select id="cmp_b">${seasonOpts}</select></label></div>
     <div id="season_compare_body" class="wrap"><p class="mut">Выбери два сезона для сравнения.</p></div>
-    <h3 style="font-size:14px;margin:14px 0 8px">Прогресс игроков (K/D: первая половина → вторая)</h3>${progressRows}</div>`;
-  const seasonCard = `<div class="card" style="margin-top:14px"><div class="top"><h3>Сезон ${esc(season.name)}</h3><div class="mut">${season.start} — ${season.end}</div></div><p class="mut">Косметические награды по итогам сезона. Роли не меняются автоматически.</p>${seasonRows.length?`<div class="wrap"><table><tr><th>#</th><th>Игрок</th><th>Очки</th><th>MVP</th><th>Награда</th></tr>${seasonRows.map(r=>`<tr><td>${r.rank||''}</td><td>${esc((r.players&&r.players.nick)||r.nick||'—')}</td><td>${r.score||0}</td><td>${r.mvp_count||0}</td><td>${esc(r.reward||'')}</td></tr>`).join('')}</table></div>`:'<p class="mut">Итоги сезона ещё не зафиксированы.</p>'}<div class="row" style="margin-top:10px">${canEdit()?'<button class="ghost" id="season_finalize">Зафиксировать сезон</button>':''}</div><h4 style="margin-top:14px">Зал славы</h4>${hall.length?hall.map(h=>`<div class="rowline"><span><b>${esc(h.name)}</b> <span class="mut">${esc(h.starts_at||'')}—${esc(h.ends_at||'')}</span></span><span class="mut">${esc(h.status||'')}</span></div>`).join(''):'<p class="mut">Пока нет закрытых сезонов.</p>'}</div>`;
+    <h3 style="font-size:14px;margin:14px 0 8px">Прогресс игроков (K/D: первая половина → вторая)</h3>${progressRows}${tileResize()}</section>`;
+  const seasonCard = `<section class="db-tile card" data-tile="season" draggable="true" style="grid-column:span 12">${tileBar()}<div class="top"><h3>Сезон ${esc(season.name)}</h3><div class="mut">${season.start} — ${season.end}</div></div><p class="mut">Косметические награды по итогам сезона. Роли не меняются автоматически.</p>${seasonRows.length?`<div class="wrap"><table><tr><th>#</th><th>Игрок</th><th>Очки</th><th>MVP</th><th>Награда</th></tr>${seasonRows.map(r=>`<tr><td>${r.rank||''}</td><td>${esc((r.players&&r.players.nick)||r.nick||'—')}</td><td>${r.score||0}</td><td>${r.mvp_count||0}</td><td>${esc(r.reward||'')}</td></tr>`).join('')}</table></div>`:'<p class="mut">Итоги сезона ещё не зафиксированы.</p>'}<div class="row" style="margin-top:10px">${canEdit()?'<button class="ghost" id="season_finalize">Зафиксировать сезон</button>':''}</div><h4 style="margin-top:14px">Зал славы</h4>${hall.length?hall.map(h=>`<div class="rowline"><span><b>${esc(h.name)}</b> <span class="mut">${esc(h.starts_at||'')}—${esc(h.ends_at||'')}</span></span><span class="mut">${esc(h.status||'')}</span></div>`).join(''):'<p class="mut">Пока нет закрытых сезонов.</p>'}<${tileResize()}</section>`;
 body.innerHTML = pgHead('Аналитика', 'Динамика боёв, винрейт и эффективность игроков.',
-      `${bp(7, '7 дней')}${bp(30, '30 дней')}${bp(0, 'Всё время')}${bg('day', 'По дням')}${bg('week', 'По неделям')}`)
-    + `<div class="card"><h2>Активность клана</h2><div class="topcard">
+      `${bp(7, '7 дней')}${bp(30, '30 дней')}${bp(0, 'Всё время')}${bg('day', 'По дням')}${bg('week', 'По неделям')}<button class="ghost" id="stats_layout_reset" title="Сбросить расположение плиток">⟲ Плитки</button>`)
+    + `<div class="db-tiles" id="stats_tiles">
+    <section class="db-tile card" data-tile="activity" draggable="true" style="grid-column:span 12">${tileBar()}<h2>Активность клана</h2><div class="topcard">
     <div class="stat"><b>${allN}</b><span>боёв</span></div><div class="stat"><b>${allW}</b><span>побед</span></div>
     <div class="stat"><b>${allN ? Math.round(allW / allN * 100) + '%' : '—'}</b><span>винрейт</span></div>
-    <div class="stat"><b>${allD ? (allK / allD).toFixed(2) : '—'}</b><span>средний K/D</span></div></div>${chart}${trend}</div>
+    <div class="stat"><b>${allD ? (allK / allD).toFixed(2) : '—'}</b><span>средний K/D</span></div></div>${chart}${trend}${tileResize()}</section>
     ${modeCard}
     ${mapCard}
-    <h2 style="margin:4px 0 12px">Топ клана</h2><div class="grid">${topBlock}</div>` + seasonCard + levelCard + reportsCard;
+    <section class="db-tile" data-tile="top" draggable="true" style="grid-column:span 12">${tileBar()}<h2 style="margin:4px 0 12px">Топ клана</h2><div class="grid">${topBlock}</div>${tileResize()}</section>
+    ${seasonCard}
+    ${levelCard}
+    ${reportsCard}
+    </div>`;
   body.querySelectorAll('[data-sp]').forEach(b => b.onclick = () => { statPeriod = Number(b.dataset.sp); viewStats(); });
   body.querySelectorAll('[data-sg]').forEach(b => b.onclick = () => { statGroup = b.dataset.sg; viewStats(); });
+  initTiles(body.querySelector('#stats_tiles'), 'stats');
+  const slr = body.querySelector('#stats_layout_reset');
+  if (slr) slr.onclick = () => { try { localStorage.removeItem(tileLayoutKey('stats')); } catch(e){} viewStats(); toast('Расположение плиток сброшено'); };
   const sf = document.getElementById('season_finalize');
   if (sf) sf.onclick = async () => {
     if (!canEdit()) return;
