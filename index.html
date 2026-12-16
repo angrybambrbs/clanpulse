@@ -3525,8 +3525,9 @@ async function viewPulse() {
   const ago = !lastAct ? 'нет сигналов' : mins < 60 ? `${mins} мин назад` : mins < 1440 ? `${Math.round(mins / 60)} ч назад` : `${Math.round(mins / 1440)} дн назад`;
   const KIND = { match: 'Матчи', win: 'Победы', rsvp: 'RSVP', checkin: 'Check-in', tactic: 'Тактики', chat: 'Чат', recruit: 'Рекрутинг', manual: 'Вручную' };
   const myByKind = Object.entries(KIND).map(([k, label]) => ({ label, pts: pointsOf(myWeek.filter(r => r.kind === k)) })).filter(x => x.pts > 0);
-  body.innerHTML = pgHead('Пульс клана', 'Живая активность клана и очки вклада. Всё считается автоматически из событий клана.', '')
-    + `<div class="card"><div class="top"><h2 style="margin:0">Пульс клана</h2><span class="pulse-live"><i></i> LIVE</span></div>
+  body.innerHTML = pgHead('Пульс клана', 'Живая активность клана и очки вклада. Всё считается автоматически из событий клана.', '<button class="ghost" id="pulse_layout_reset" title="Сбросить расположение плиток">⟲ Плитки</button>')
+    + `<div class="db-tiles" id="pulse_tiles">
+    <section class="db-tile card" data-tile="pulse" draggable="true" style="grid-column:span 12">${tileBar()}<div class="top"><h2 style="margin:0">Пульс клана</h2><span class="pulse-live"><i></i> LIVE</span></div>
       <div class="row" style="align-items:center;gap:18px;margin-top:10px">
         <svg class="pulse-heart" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-8-5.1-8-10.2C4 7.6 6 5.5 8.6 5.5c1.7 0 2.9.9 3.4 1.9.5-1 1.7-1.9 3.4-1.9C18 5.5 20 7.6 20 10.8 20 15.9 12 21 12 21z"/></svg>
         <div><div class="pulse-num">${pulseIndex}</div><div class="mut" style="font-size:12px">индекс активности · ${recent.length} событий за 24 часа</div></div>
@@ -3535,35 +3536,38 @@ async function viewPulse() {
       <svg class="pulse-ecg" viewBox="0 0 600 110" preserveAspectRatio="none" aria-label="ЭКГ активности клана за 14 дней"><polyline points="${ecgPts}"/></svg>
       <div class="pulse-days">${days.map(d => `<i style="height:${Math.max(3, Math.round(d.n / maxDay * 52))}px" title="${d.s.toLocaleDateString('ru-RU')}: ${d.n} событий"></i>`).join('')}</div>
       <div class="mut" style="font-size:11px;margin-top:6px">Активность по дням за 2 недели: бои, RSVP, чек-ины, тактика и чат.</div>
-    </div>`
-    + `<div class="card"><div class="top"><h2 style="margin:0">Командная цель недели</h2><span class="chip">${pct}%</span></div>
+    ${tileResize()}</section>
+    <section class="db-tile card" data-tile="goal" draggable="true" style="grid-column:span 12">${tileBar()}<div class="top"><h2 style="margin:0">Командная цель недели</h2><span class="chip">${pct}%</span></div>
       <p class="mut">${fmt(teamWeek)} из ${fmt(TEAM_GOAL)} очков. Цель общая, поэтому выгодно помогать друг другу, а не гнаться только за личным топом.</p>
-      <div class="poll-bar" style="height:10px"><i style="width:${pct}%"></i></div></div>`
-    + `<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:12px">
-      <div class="card"><div class="top"><h2 style="margin:0">Топ недели</h2><span class="mut">${weekRank.length} в игре</span></div>${topList(weekRank)}</div>
-      <div class="card"><div class="top"><h2 style="margin:0">Мой вклад</h2><span class="chip">${myWeekRank ? '#' + myWeekRank : '—'}</span></div>
+      <div class="poll-bar" style="height:10px"><i style="width:${pct}%"></i></div>${tileResize()}</section>
+    <section class="db-tile card" data-tile="topweek" draggable="true" style="grid-column:span 6">${tileBar()}<div class="top"><h2 style="margin:0">Топ недели</h2><span class="mut">${weekRank.length} в игре</span></div>${topList(weekRank)}${tileResize()}</section>
+    <section class="db-tile card" data-tile="my" draggable="true" style="grid-column:span 6">${tileBar()}<div class="top"><h2 style="margin:0">Мой вклад</h2><span class="chip">${myWeekRank ? '#' + myWeekRank : '—'}</span></div>
         <div class="rowline"><span>За неделю</span><b>${fmt(pointsOf(myWeek))}</b></div>
         <div class="rowline"><span>За сезон (8 недель)</span><b>${fmt(pointsOf(mySeason))}${mySeasonRank ? ' · #' + mySeasonRank : ''}</b></div>
         ${myByKind.length ? `<div style="margin-top:8px">${myByKind.map(x => `<div class="rowline"><span class="mut">${x.label}</span><span>${fmt(x.pts)}</span></div>`).join('')}</div>` : '<p class="mut" style="margin-top:8px">На этой неделе очков пока нет.</p>'}
-      </div></div>`
-    + `<div class="card" style="margin-top:12px"><h2>Динамика по неделям</h2>
+      ${tileResize()}</section>
+    <section class="db-tile card" data-tile="weeks" draggable="true" style="grid-column:span 12">${tileBar()}<h2>Динамика по неделям</h2>
       <div style="display:flex;align-items:flex-end;gap:8px;height:140px;margin-top:12px">${weeks.map((w, i) => `<div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;height:100%" title="Неделя с ${w.s.toLocaleDateString('ru-RU')}: ${fmt(w.pts)} очков">
         <span class="mut" style="font-size:11px">${fmt(w.pts)}</span>
         <div style="width:100%;max-width:46px;height:${Math.max(4, Math.round(w.pts / maxWeek * 92))}px;background:var(--ac);border-radius:6px 6px 2px 2px;opacity:${i === 7 ? 1 : 0.5}"></div>
         <span class="mut" style="font-size:10px">${w.s.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' })}</span>
-      </div>`).join('')}</div></div>`
-    + `<div class="card" style="margin-top:12px"><div class="top"><h2 style="margin:0">Сезон: топ-10</h2><span class="chip">8 недель</span></div>${topList(seasonRank)}</div>`
-    + `<div class="card" style="margin-top:12px"><div class="top"><h2 style="margin:0">Явка на сборах</h2><span class="chip">${attEvents} прошедших</span></div>
+      </div>`).join('')}</div>${tileResize()}</section>
+    <section class="db-tile card" data-tile="season" draggable="true" style="grid-column:span 6">${tileBar()}<div class="top"><h2 style="margin:0">Сезон: топ-10</h2><span class="chip">8 недель</span></div>${topList(seasonRank)}${tileResize()}</section>
+    <section class="db-tile card" data-tile="attendance" draggable="true" style="grid-column:span 6">${tileBar()}<div class="top"><h2 style="margin:0">Явка на сборах</h2><span class="chip">${attEvents} прошедших</span></div>
       ${attEvents ? `
         <div class="rowline"><span>Ты</span><b>${myAtt ? `${myAtt.came} из ${myAtt.going} · ${myAtt.pct}%` : 'нет записей'}</b></div>
         ${reliable.length ? `<h3 style="margin:14px 0 6px;font-size:14px">✅ Стабильно приходят</h3>${reliable.map(x => `<div class="rowline"><span>${esc(x.name)}</span><b>${x.came}/${x.going} · ${x.pct}%</b></div>`).join('')}` : ''}
         ${missedTop.length ? `<h3 style="margin:14px 0 6px;font-size:14px">🫥 Записались и не пришли</h3>${missedTop.map(x => `<div class="rowline"><span>${esc(x.name)}</span><b style="color:var(--bad)">${x.missed} из ${x.going}</b></div>`).join('')}` : ''}
         <p class="mut" style="margin-top:10px">Считается по прошедшим сборам сезона: запись «буду» → check-in. Прогул — записался, но check-in нет.</p>`
         : '<p class="mut">Прошедших сборов ещё нет. После первого ивента здесь появится явка.</p>'}
-    </div>`
-    + `<div class="card" style="margin-top:12px"><h2>Как заработать очки</h2><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px">
+    ${tileResize()}</section>
+    <section class="db-tile card" data-tile="how" draggable="true" style="grid-column:span 12">${tileBar()}<h2>Как заработать очки</h2><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px">
       ${[['Матч', '+5'], ['Победа', '+10'], ['RSVP «буду»', '+2'], ['Check-in на ивенте', '+10'], ['Тактика в галерею', '+5'], ['Сообщение в чат', '+0.5, до 10/день']].map(([a, b]) => `<div class="rowline"><span>${a}</span><b>${b}</b></div>`).join('')}
-    </div><p class="mut" style="margin-top:10px">Очки за матчи получают все участники, чьи ники распознаны в статистике боя. Чат-очки не начисляются за сообщения короче 3 символов.</p></div>`;
+    </div><p class="mut" style="margin-top:10px">Очки за матчи получают все участники, чьи ники распознаны в статистике боя. Чат-очки не начисляются за сообщения короче 3 символов.</p>${tileResize()}</section>
+    </div>`;
+  initTiles(body.querySelector('#pulse_tiles'), 'pulse');
+  const plr = body.querySelector('#pulse_layout_reset');
+  if (plr) plr.onclick = () => { try { localStorage.removeItem(tileLayoutKey('pulse')); } catch(e){} viewPulse(); toast('Расположение плиток сброшено'); };
 }
 
 function render() {
