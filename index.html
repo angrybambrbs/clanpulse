@@ -5045,8 +5045,9 @@ async function viewStats() {
   if (err) return body.innerHTML = failBox(err);
   const keyOf = iso => {
     const d = new Date(iso);
-    if (statGroup !== 'week') return d.toISOString().slice(0, 10);
-    const w = new Date(d); w.setDate(w.getDate() - ((w.getDay() + 6) % 7)); return w.toISOString().slice(0, 10);
+    // Всегда по неделям — долгосрочный график без дневных колонок.
+    const w = new Date(d); w.setDate(w.getDate() - ((w.getDay() + 6) % 7));
+    return w.toISOString().slice(0, 10);
   };
   const labelOf = k => new Date(k + 'T00:00:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
   const buckets = new Map();
@@ -5057,29 +5058,94 @@ async function viewStats() {
   const keys = [...buckets.keys()].sort();
   const allN = ms.data.length, allW = ms.data.filter(isWin).length;
   const allK = st.data.reduce((a, s) => a + (s.kills || 0), 0), allD = st.data.reduce((a, s) => a + (s.deaths || 0), 0);
-  const showKeys = keys.slice(-12);
+  const showKeys = keys.slice(-16);
   const maxN = Math.max(1, ...showKeys.map(k => buckets.get(k).n));
-  const W = Math.max(320, showKeys.length * 56), H = 110, step = W / Math.max(1, showKeys.length), bw = Math.min(22, step * 0.22);
+  const W = 640, H = 150, padX = 18, padY = 16;
+  const innerW = W - padX * 2, innerH = H - padY * 2;
   const every = Math.max(1, Math.ceil(showKeys.length / 8));
-  const bars = showKeys.map((k, i) => {
-    const b = buckets.get(k), h = Math.max(2, Math.round(b.n / maxN * H)), hw = Math.max(2, Math.round(b.w / maxN * H));
-    const x = i * step + (step - bw * 2 - 4) / 2;
-    const lab = i % every === 0 ? `<text x="${x + bw + 2}" y="${H + 16}" text-anchor="middle">${esc(labelOf(k))}</text>` : '';
-    return `<g><title>${esc(labelOf(k))}: боёв ${b.n}, побед ${b.w}</title><rect x="${x}" y="${H - h}" width="${bw}" height="${h}" rx="1" fill="rgba(148,163,184,.55)"/><rect x="${x + bw + 4}" y="${H - hw}" width="${bw}" height="${hw}" rx="1" fill="var(--ok)"/>${lab}</g>`;
-  }).join('');
-  const chart = keys.length ? `<div style="margin-top:18px"><div class="row" style="gap:14px;margin:0 0 8px;font-size:12px;color:var(--mut)"><span style="display:inline-flex;align-items:center;gap:6px"><i style="width:10px;height:10px;background:rgba(148,163,184,.65);display:inline-block"></i>Бои</span><span style="display:inline-flex;align-items:center;gap:6px"><i style="width:10px;height:10px;background:var(--ok);display:inline-block"></i>Победы</span></div><svg class="chart" viewBox="0 0 ${W} ${H + 22}" preserveAspectRatio="none"><line x1="0" y1="${H}" x2="${W}" y2="${H}" stroke="var(--bd)"/>${bars}</svg></div>` : '<p class="mut">За период боёв нет.</p>';
-  // Линия динамики: винрейт и KDA по периодам.
-  const maxV = Math.max(1, ...keys.map(k => Math.max(buckets.get(k).w / Math.max(1, buckets.get(k).n) * 100,
-    (buckets.get(k).k + buckets.get(k).a) / Math.max(1, buckets.get(k).d))));
-  const pts = (field) => keys.map((k, i) => {
+  const ptsXY = showKeys.map((k, i) => {
     const b = buckets.get(k);
-    const v = field === 'win' ? b.w / Math.max(1, b.n) * 100 : (b.k + b.a) / Math.max(1, b.d);
-    return `${(i * step + step / 2).toFixed(1)},${(H - v / maxV * H).toFixed(1)}`;
-  }).join(' ');
-  const trend = keys.length > 1 ? `<p class="mut" style="margin:12px 0 4px">Динамика: зелёный — винрейт, голубой — KDA</p>
-    <svg class="chart" viewBox="0 0 ${W} ${H + 20}" preserveAspectRatio="none"><line x1="0" y1="${H}" x2="${W}" y2="${H}" stroke="var(--bd)"/>
-    <polyline points="${pts('win')}" fill="none" stroke="var(--ok)" stroke-width="2"/>
-    <polyline points="${pts('kda')}" fill="none" stroke="#38bdf8" stroke-width="2"/></svg>` : '';
+    const x = padX + (showKeys.length === 1 ? innerW / 2 : (i / (showKeys.length - 1)) * innerW);
+    const yN = padY + innerH - (b.n / maxN) * innerH;
+    const yW = padY + innerH - (b.w / maxN) * innerH;
+    return { x, yN, yW, k, b };
+  });
+  const smoothPath = (arr, key) => {
+    if (!arr.length) return '';
+    if (arr.length === 1) return `M ${arr[0].x.toFixed(1)} ${arr[0][key].toFixed(1)}`;
+    let d = `M ${arr[0].x.toFixed(1)} ${arr[0][key].toFixed(1)}`;
+    for (let i = 1; i < arr.length; i++) {
+      const p0 = arr[Math.max(0, i - 2)], p1 = arr[i - 1], p2 = arr[i], p3 = arr[Math.min(arr.length - 1, i + 1)];
+      const cp1x = p1.x + (p2.x - p0.x) / 6;
+      const cp1y = p1[key] + (p2[key] - p0[key]) / 6;
+      const cp2x = p2.x - (p3.x - p1.x) / 6;
+      const cp2y = p2[key] - (p3[key] - p1[key]) / 6;
+      d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2[key].toFixed(1)}`;
+    }
+    return d;
+  };
+  const areaPath = (arr, key) => {
+    if (!arr.length) return '';
+    const base = padY + innerH;
+    return `${smoothPath(arr, key)} L ${arr[arr.length-1].x.toFixed(1)} ${base.toFixed(1)} L ${arr[0].x.toFixed(1)} ${base.toFixed(1)} Z`;
+  };
+  const labels = ptsXY.map((p, i) => i % every === 0 ? `<text x="${p.x.toFixed(1)}" y="${(H - 2).toFixed(1)}" text-anchor="middle">${esc(labelOf(p.k))}</text>` : '').join('');
+  const dots = ptsXY.map(p => `<g><circle cx="${p.x.toFixed(1)}" cy="${p.yN.toFixed(1)}" r="2.5" fill="rgba(148,163,184,.9)"/><circle cx="${p.x.toFixed(1)}" cy="${p.yW.toFixed(1)}" r="2.5" fill="var(--ok)"/><title>${esc(labelOf(p.k))}: боёв ${p.b.n}, побед ${p.b.w}</title></g>`).join('');
+  const grid = [0,.25,.5,.75,1].map(t => { const y = (padY + innerH - innerH*t).toFixed(1); return `<line x1="${padX}" y1="${y}" x2="${W-padX}" y2="${y}" stroke="var(--bd)" stroke-dasharray="4 4" opacity=".7"/>`; }).join('');
+  const chart = showKeys.length ? `<div style="margin-top:18px"><div class="row" style="gap:14px;margin:0 0 8px;font-size:12px;color:var(--mut)"><span style="display:inline-flex;align-items:center;gap:6px"><i style="width:10px;height:10px;background:rgba(148,163,184,.75);display:inline-block;border-radius:2px"></i>Бои</span><span style="display:inline-flex;align-items:center;gap:6px"><i style="width:10px;height:10px;background:var(--ok);display:inline-block;border-radius:2px"></i>Победы</span></div>
+  <svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:220px;display:block">
+    <defs>
+      <linearGradient id="gN" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="rgba(148,163,184,.28)"/><stop offset="100%" stop-color="rgba(148,163,184,0)"/></linearGradient>
+      <linearGradient id="gW" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="rgba(52,211,153,.28)"/><stop offset="100%" stop-color="rgba(52,211,153,0)"/></linearGradient>
+    </defs>
+    ${grid}
+    <path d="${areaPath(ptsXY,'yN')}" fill="url(#gN)"/>
+    <path d="${areaPath(ptsXY,'yW')}" fill="url(#gW)"/>
+    <path d="${smoothPath(ptsXY,'yN')}" fill="none" stroke="rgba(148,163,184,.95)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="${smoothPath(ptsXY,'yW')}" fill="none" stroke="var(--ok)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    ${dots}
+    ${labels}
+  </svg></div>` : '<p class="mut">За период боёв нет.</p>';
+  // Линия динамики: винрейт и KDA по неделям (плавная).
+  const trendKeys = showKeys;
+  const trendMaxV = Math.max(1, ...trendKeys.map(k => {
+    const b = buckets.get(k);
+    return Math.max(b.w / Math.max(1, b.n) * 100, (b.k + b.a) / Math.max(1, b.d));
+  }));
+  const tW = 640, tH = 140, tPadX = 18, tPadY = 16;
+  const tInnerW = tW - tPadX * 2, tInnerH = tH - tPadY * 2;
+  const tPts = trendKeys.map((k, i) => {
+    const b = buckets.get(k);
+    const x = tPadX + (trendKeys.length === 1 ? tInnerW / 2 : (i / (trendKeys.length - 1)) * tInnerW);
+    const wr = b.w / Math.max(1, b.n) * 100;
+    const kda = (b.k + b.a) / Math.max(1, b.d);
+    return { x, yWin: tPadY + tInnerH - (wr / trendMaxV) * tInnerH, yKda: tPadY + tInnerH - (kda / trendMaxV) * tInnerH, k, wr, kda };
+  });
+  const smoothPathT = (arr, key) => {
+    if (!arr.length) return '';
+    if (arr.length === 1) return `M ${arr[0].x.toFixed(1)} ${arr[0][key].toFixed(1)}`;
+    let d = `M ${arr[0].x.toFixed(1)} ${arr[0][key].toFixed(1)}`;
+    for (let i = 1; i < arr.length; i++) {
+      const p0 = arr[Math.max(0, i - 2)], p1 = arr[i - 1], p2 = arr[i], p3 = arr[Math.min(arr.length - 1, i + 1)];
+      const cp1x = p1.x + (p2.x - p0.x) / 6;
+      const cp1y = p1[key] + (p2[key] - p0[key]) / 6;
+      const cp2x = p2.x - (p3.x - p1.x) / 6;
+      const cp2y = p2[key] - (p3[key] - p1[key]) / 6;
+      d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2[key].toFixed(1)}`;
+    }
+    return d;
+  };
+  const tGrid = [0,.25,.5,.75,1].map(t => { const y = (tPadY + tInnerH - tInnerH*t).toFixed(1); return `<line x1="${tPadX}" y1="${y}" x2="${tW-tPadX}" y2="${y}" stroke="var(--bd)" stroke-dasharray="4 4" opacity=".7"/>`; }).join('');
+  const tLabels = tPts.map((p, i) => i % every === 0 ? `<text x="${p.x.toFixed(1)}" y="${(tH - 2).toFixed(1)}" text-anchor="middle">${esc(labelOf(p.k))}</text>` : '').join('');
+  const tDots = tPts.map(p => `<g><circle cx="${p.x.toFixed(1)}" cy="${p.yWin.toFixed(1)}" r="2.5" fill="var(--ok)"/><circle cx="${p.x.toFixed(1)}" cy="${p.yKda.toFixed(1)}" r="2.5" fill="#38bdf8"/><title>${esc(labelOf(p.k))}: винрейт ${p.wr.toFixed(0)}%, KDA ${p.kda.toFixed(2)}</title></g>`).join('');
+  const trend = trendKeys.length > 1 ? `<div style="margin-top:18px"><div class="row" style="gap:14px;margin:0 0 8px;font-size:12px;color:var(--mut)"><span style="display:inline-flex;align-items:center;gap:6px"><i style="width:10px;height:10px;background:var(--ok);display:inline-block;border-radius:2px"></i>Винрейт</span><span style="display:inline-flex;align-items:center;gap:6px"><i style="width:10px;height:10px;background:#38bdf8;display:inline-block;border-radius:2px"></i>KDA</span></div>
+    <svg class="chart" viewBox="0 0 ${tW} ${tH}" preserveAspectRatio="none" style="width:100%;height:220px;display:block">
+      ${tGrid}
+      <path d="${smoothPathT(tPts,'yWin')}" fill="none" stroke="var(--ok)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="${smoothPathT(tPts,'yKda')}" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      ${tDots}
+      ${tLabels}
+    </svg></div>` : '';
   const modeRows = ['Потасовка', 'Турнир', 'Захват базы', 'Другое'].map(mode => {
     const list = ms.data.filter(m => mode === 'Другое' ? !m.mode || !['Потасовка', 'Турнир', 'Захват базы'].includes(m.mode) : m.mode === mode);
     const ids = new Set(list.map(m => m.id));
@@ -5160,7 +5226,7 @@ async function viewStats() {
     <h3 style="font-size:14px;margin:14px 0 8px">Прогресс игроков (K/D: первая половина → вторая)</h3>${progressRows}${tileResize()}</section>`;
   const seasonCard = `<section class="db-tile card" data-tile="season" draggable="true" style="grid-column:span 12">${tileBar()}<div class="top"><h3>Сезон ${esc(season.name)}</h3><div class="mut">${season.start} — ${season.end}</div></div><p class="mut">Косметические награды по итогам сезона. Роли не меняются автоматически.</p>${seasonRows.length?`<div class="wrap"><table><tr><th>#</th><th>Игрок</th><th>Очки</th><th>MVP</th><th>Награда</th></tr>${seasonRows.map(r=>`<tr><td>${r.rank||''}</td><td>${esc((r.players&&r.players.nick)||r.nick||'—')}</td><td>${r.score||0}</td><td>${r.mvp_count||0}</td><td>${esc(r.reward||'')}</td></tr>`).join('')}</table></div>`:'<p class="mut">Итоги сезона ещё не зафиксированы.</p>'}<div class="row" style="margin-top:10px">${canEdit()?'<button class="ghost" id="season_finalize">Зафиксировать сезон</button>':''}</div><h4 style="margin-top:14px">Зал славы</h4>${hall.length?hall.map(h=>`<div class="rowline"><span><b>${esc(h.name)}</b> <span class="mut">${esc(h.starts_at||'')}—${esc(h.ends_at||'')}</span></span><span class="mut">${esc(h.status||'')}</span></div>`).join(''):'<p class="mut">Пока нет закрытых сезонов.</p>'}<${tileResize()}</section>`;
 body.innerHTML = pgHead('Аналитика', 'Динамика боёв, винрейт и эффективность игроков.',
-      `${bp(7, '7 дней')}${bp(30, '30 дней')}${bp(0, 'Всё время')}${bg('day', 'По дням')}${bg('week', 'По неделям')}<button class="ghost" id="stats_layout_reset" title="Сбросить расположение плиток">⟲ Плитки</button>`)
+      `${bp(7, 'Неделя')}${bp(30, 'Месяц')}${bp(90, 'Сезон')}${bp(0, 'Всё время')}<button class="ghost" id="stats_layout_reset" title="Сбросить расположение плиток">⟲ Плитки</button>`)
     + `<div class="db-tiles" id="stats_tiles">
     <section class="db-tile card" data-tile="activity" draggable="true" style="grid-column:span 12">${tileBar()}<h2>Активность клана</h2><div class="topcard">
     <div class="stat"><b>${allN}</b><span>боёв</span></div><div class="stat"><b>${allW}</b><span>побед</span></div>
@@ -5174,7 +5240,7 @@ body.innerHTML = pgHead('Аналитика', 'Динамика боёв, вин
     ${reportsCard}
     </div>`;
   body.querySelectorAll('[data-sp]').forEach(b => b.onclick = () => { statPeriod = Number(b.dataset.sp); viewStats(); });
-  body.querySelectorAll('[data-sg]').forEach(b => b.onclick = () => { statGroup = b.dataset.sg; viewStats(); });
+  // группировка всегда по неделям
   initTiles(body.querySelector('#stats_tiles'), 'stats');
   const slr = body.querySelector('#stats_layout_reset');
   if (slr) slr.onclick = () => { try { localStorage.removeItem(tileLayoutKey('stats')); } catch(e){} viewStats(); toast('Расположение плиток сброшено'); };
@@ -6785,14 +6851,14 @@ async function viewTeam() {
       ? `<select data-role="${m.user_id}" data-prev="${m.role}" aria-label="Роль участника">${Object.entries(ROLE).map(([k, l]) => `<option value="${k}" ${m.role === k ? 'selected' : ''}>${l}</option>`).join('')}</select>`
       : ROLE[m.role];
     return `<tr><td><span class="brand">${avImg(m.avatar_url, 'sm')}${esc(m.display_name || 'без имени')}${mine ? ' (ты)' : ''}</span></td><td>${rankCell}</td><td>${roleCell}</td>
-      <td>${!mine ? `<button class="ghost" data-dm="${m.user_id}">Написать</button> ` : ''}${manage ? `<button class="ghost" data-rm="${m.user_id}">Убрать</button>` : ''}</td></tr>`;
+      <td>${!mine ? `<button class="ghost" data-dm="${m.user_id}">${svg(14,'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>')} Написать</button> ` : ''}${manage ? `<button class="ghost" data-rm="${m.user_id}">${svg(14,'<path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/>')} Убрать</button>` : ''}</td></tr>`;
   }).join('');
   const link = c => location.origin + location.pathname + '?invite=' + c;
   const invRows = iv.data.map(i => `<tr><td style="white-space:normal"><input readonly style="width:100%" value="${esc(link(i.code))}"></td>
     <td>${ROLE[i.role]}</td><td>до ${new Date(i.expires_at).toLocaleDateString('ru-RU')}</td>
-    <td><button data-copy="${esc(link(i.code))}">Копировать</button> <button class="ghost" data-delinv="${esc(i.code)}">Удалить</button></td></tr>`).join('');
+    <td><button data-copy="${esc(link(i.code))}">${svg(14,'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>')} Копировать</button> <button class="ghost" data-delinv="${esc(i.code)}">${svg(14,'<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/>')} Удалить</button></td></tr>`).join('');
   body.innerHTML = pgHead('Команда клана', 'Роли, звания и приглашения участников.',
-      (owner ? `<select id="irole"><option value="officer">Офицер</option><option value="viewer">Участник</option></select><button id="inew">Создать ссылку</button>` : '') + `<button class="ghost" id="team_layout_reset" title="Сбросить расположение плиток">⟲ Плитки</button>`)
+      (owner ? `<select id="irole"><option value="officer">Офицер</option><option value="viewer">Участник</option></select><button id="inew">${svg(14,'<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>')} Создать ссылку</button>` : '') + `<button class="ghost" id="team_layout_reset" title="Сбросить расположение плиток">⟲ Плитки</button>`)
     + `<div class="db-tiles" id="team_tiles">
     <section class="db-tile" data-tile="kpis" draggable="true" style="grid-column:span 12">${tileBar()}<div class="pg-kpis" style="margin-bottom:0">
         <div class="pg-kpi"><span>Участников</span><b>${members.length}</b></div>
@@ -10139,7 +10205,7 @@ function renderCalc() {
   const statRows = stats.map(s => `<div class="calc-stat ${s.isHighlighted ? 'hi' : s.isPositive ? 'good' : s.isNeutral ? '' : 'bad'}"><span>${esc((s.name && (s.name.ru || s.name.en)) || s.key)}</span><b>${esc((s.formattedValue && (s.formattedValue.ru || s.formattedValue.en)) || s.value)}</b></div>`).join('');
   body.innerHTML = `<div class="calc-wrap">
     <div class="calc-bar">
-      <div><h2 style="margin:0 0 4px">Калькулятор сборок</h2><p class="calc-note">Соберите снаряжение и проверьте итоговые характеристики.</p></div>
+      <div><h2 style="margin:0 0 4px">Калькулятор сборки</h2><p class="calc-note">Соберите снаряжение и проверьте итоговые характеристики.</p></div>
       <div class="calc-actions"><button class="ghost" data-calc-audit>Проверить статы</button><button class="ghost" data-calc-saved>Мои сборки</button><button class="ghost" data-calc-compare>Сравнить</button><button class="ghost" data-calc-share>Ссылка</button><button class="ghost" data-calc-export title="Скачать PNG">PNG</button><button class="ghost" data-calc-settings title="Настройки" aria-label="Настройки">⚙</button><button class="ghost" data-calc-publish title="Опубликовать сборку в сообществе">Опубликовать</button><a class="ghost" href="https://sctools.tech/calc" target="_blank" rel="noopener" title="Открыть SC Tools">SC Tools ↗</a></div>
     </div>
     ${warn.length ? `<div class="calc-warn">Вы получаете урон от заражения: ${warn.map(k => esc(warnLabels[k] || k)).join(' · ')}</div>` : ''}
@@ -10480,7 +10546,7 @@ function renderTTK() {
             </div>
           </div>
           <label class="ttk-field" style="margin-top:10px"><span>Бронепластина цели</span><select data-ttk-plate>${ttkPlateOptions(ttkState.plateId)}</select></label>
-          <p class="ttk-note">Цель — активная сборка из <b>Калькулятора</b>. Пластина добавляется отдельно, как в STALZONE Wiki.</p>
+          <p class="ttk-note">Цель — активная сборка из <b>Калькулятора сборки</b>. Пластина добавляется отдельно, как в STALZONE Wiki.</p>
         </div>
       </div>
       <div class="ttk-card">
