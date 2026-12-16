@@ -5394,7 +5394,19 @@ async function viewRating() {
   const top = list.filter(a => a.n > 0).slice(0, 3);
   const periodNote = period ? 'за ' + period + ' дней' : 'за всё время';
   const podium = top.length ? `<div class="podium">${top.map((a, i) => `<button class="pod p${i + 1}" data-pl="${a.id}">
-    <span class="medal">${i + 1}</span><span class="pn"><b>${esc(a.nick)}</b><span>${a.n} боёв · ${a.tot ? Math.round(a.n / a.tot * 100) : 0}% явки</span></span></button>`).join('')}</div>` : '';
+    <span class="medal">${['🥇','🥈','🥉'][i] || (i+1)}</span><span class="pn"><b>${esc(a.nick)}</b><span>${a.n} боёв · ${a.tot ? Math.round(a.n / a.tot * 100) : 0}% явки</span></span></button>`).join('')}</div>` : '';
+  const withGames = list.filter(a => a.n > 0);
+  const bestKD = withGames.slice().sort((a,b)=> (b.k/Math.max(1,b.d)) - (a.k/Math.max(1,a.d)) || b.n-a.n)[0];
+  const bestKills = withGames.slice().sort((a,b)=> b.k-a.k || b.n-a.n)[0];
+  const bestAtt = list.filter(a=>a.tot>0).slice().sort((a,b)=> (b.n/b.tot)-(a.n/a.tot) || b.n-a.n)[0];
+  const bestAvg = withGames.slice().sort((a,b)=> (b.sc/b.n)-(a.sc/a.n) || b.n-a.n)[0];
+  const hl = (label, who, val, note) => who ? `<button class="hstat" data-pl="${who.id}" style="text-align:left;cursor:pointer"><span>${label}</span><b style="font-size:18px;line-height:1.2">${esc(who.nick)}</b><i>${esc(val)}${note ? ' · '+esc(note) : ''}</i></button>` : '';
+  const highlights = withGames.length ? `<div class="hero-stats" style="margin:0">
+      ${hl('Лучший K/D', bestKD, (bestKD.k/Math.max(1,bestKD.d)).toFixed(2), bestKD.n+' боёв')}
+      ${hl('Больше всего убийств', bestKills, String(bestKills.k), bestKills.n+' боёв')}
+      ${hl('Лучшая явка', bestAtt, (bestAtt.tot?Math.round(bestAtt.n/bestAtt.tot*100):0)+'%', bestAtt.n+' из '+bestAtt.tot)}
+      ${hl('Лучший средний счёт', bestAvg, Math.round(bestAvg.sc/bestAvg.n).toLocaleString('ru-RU'), bestAvg.n+' боёв')}
+    </div>` : '';
   const attendance = a => {
     const miss = Math.max(0, a.tot - a.n);
     if (period === 0 || !a.tot || !miss) return { cls: a.n ? '' : 'dim', note: '' };
@@ -5425,6 +5437,7 @@ async function viewRating() {
     </div>
     ${tileResize()}</section>
     ${podium ? `<section class="db-tile" data-tile="podium" draggable="true" style="grid-column:span 12">${tileBar()}${podium}${tileResize()}</section>` : ''}
+    ${highlights ? `<section class="db-tile" data-tile="highlights" draggable="true" style="grid-column:span 12">${tileBar()}<div class="card" style="margin:0"><div class="top" style="margin-bottom:10px"><h3 style="margin:0">Лидеры периода</h3><span class="mut">${esc(periodNote)}</span></div>${highlights}</div>${tileResize()}</section>` : ''}
     <section class="db-tile card wrap" data-tile="table" draggable="true" style="grid-column:span 12">${tileBar()}<h2>Рейтинг активности</h2>
     <p class="mut">Явка считается с учётом даты вступления игрока. Пропуски подсвечены: жёлтый — есть пропуски, красный — пропущено 40% и больше.</p>
     <table><tr><th>#</th><th>Игрок</th><th>Отряд</th><th>Боёв</th><th>Явка</th><th>K</th><th>D</th><th>K/D</th><th>П</th><th>Счёт</th><th>Последний бой</th></tr>${rows}</table>${tileResize()}</section>
