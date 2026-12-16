@@ -4411,6 +4411,9 @@ async function viewApps() {
   });
   decideClaim('data-ncok', true); decideClaim('data-ncno', false);
   body.querySelectorAll('[data-ncdm]').forEach(b => b.onclick = () => openDm(b.dataset.ncdm));
+  initTiles(body.querySelector('#team_tiles'), 'team');
+  const tlr = body.querySelector('#team_layout_reset');
+  if (tlr) tlr.onclick = () => { try { localStorage.removeItem(tileLayoutKey('team')); } catch(e){} viewTeam(); toast('Расположение плиток сброшено'); };
   body.querySelectorAll('[data-dm]').forEach(b => b.onclick = () => openDm(b.dataset.dm));
 }
 function setupAvatar() {
@@ -5178,16 +5181,21 @@ async function viewTreasury() {
     <td>${canEdit() ? `<button class="ghost x" data-txdel="${r.id}" aria-label="Удалить">${ICONS.x}</button>` : ''}</td></tr>`).join('')
     : '<tr><td colspan="6" class="mut">Записей пока нет.</td></tr>';
   body.innerHTML = pgHead('Казна клана', 'Доходы, расходы и штрафы. Суммы видно всем, менять записи могут лидер и офицеры.',
-      canEdit() ? '<button class="ghost" id="tx_addform">＋ Добавить запись</button>' : '')
-    + `<div class="pg-kpis">${kpi('Баланс', balance, balance >= 0 ? 'var(--ok)' : 'var(--bad)')}${kpi('Доходы', income, 'var(--ok)')}${kpi('Расходы', expense, 'var(--bad)')}${kpi('Штрафы', fine, 'var(--warn)')}</div>
-    ${canEdit() ? `<div class="card" id="tx_form" hidden><div class="grid">
+      (canEdit() ? '<button class="ghost" id="tx_addform">＋ Добавить запись</button>' : '') + '<button class="ghost" id="tx_layout_reset" title="Сбросить расположение плиток">⟲ Плитки</button>')
+    + `<div class="db-tiles" id="treasury_tiles">
+    <section class="db-tile" data-tile="kpis" draggable="true" style="grid-column:span 12">${tileBar()}<div class="pg-kpis" style="margin-bottom:0">${kpi('Баланс', balance, balance >= 0 ? 'var(--ok)' : 'var(--bad)')}${kpi('Доходы', income, 'var(--ok)')}${kpi('Расходы', expense, 'var(--bad)')}${kpi('Штрафы', fine, 'var(--warn)')}</div>${tileResize()}</section>
+    ${canEdit() ? `<section class="db-tile card" data-tile="form" draggable="true" style="grid-column:span 12" id="tx_form" hidden>${tileBar()}<div class="grid">
       ${fld('Тип', '<select id="tx_kind"><option value="income">Доход</option><option value="expense">Расход</option><option value="fine">Штраф</option></select>')}
       ${fld('Игрок', `<select id="tx_player"><option value="-1">— Клан (без игрока) —</option>${people.map((p, i) => `<option value="${i}">${esc(p.nick)}</option>`).join('')}</select>`)}
       ${fld('Сумма', '<input type="number" id="tx_amount" min="1" placeholder="Сумма">')}
       ${fld('Причина', '<input id="tx_reason" maxlength="200" placeholder="За что">')}</div>
-      <div class="row" style="margin-top:8px"><button id="tx_save">Сохранить</button></div></div>` : ''}
-    <div class="card wrap"><h2>Движение средств</h2><div class="wrap"><table class="t-table">
-      <tr><th>Дата</th><th>Тип</th><th>Игрок</th><th>Сумма</th><th>Причина</th><th></th></tr>${list}</table></div></div>`;
+      <div class="row" style="margin-top:8px"><button id="tx_save">Сохранить</button></div>${tileResize()}</section>` : ''}
+    <section class="db-tile card wrap" data-tile="list" draggable="true" style="grid-column:span 12">${tileBar()}<h2>Движение средств</h2><div class="wrap"><table class="t-table">
+      <tr><th>Дата</th><th>Тип</th><th>Игрок</th><th>Сумма</th><th>Причина</th><th></th></tr>${list}</table></div>${tileResize()}</section>
+    </div>`;
+  initTiles(body.querySelector('#treasury_tiles'), 'treasury');
+  const txr = body.querySelector('#tx_layout_reset');
+  if (txr) txr.onclick = () => { try { localStorage.removeItem(tileLayoutKey('treasury')); } catch(e){} viewTreasury(); toast('Расположение плиток сброшено'); };
   const formBtn = document.getElementById('tx_addform'), form = document.getElementById('tx_form');
   if (formBtn && form) formBtn.onclick = () => { form.hidden = !form.hidden; if (!form.hidden) form.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
   const again = async () => { const y = scrollY; await viewTreasury(); scrollTo(0, y); };
@@ -5234,11 +5242,16 @@ async function viewAudit() {
   const rows = filtered.map(n => `<tr><td>${fmtTime(n.created_at)}</td><td>${esc(n.actor_name || 'система')}</td>
     <td>${esc(AUDIT[n.action] || n.action)}</td><td>${esc(n.target_name || '—')}</td><td>${esc(detail(n))}</td></tr>`).join('');
   const actionOpts = Object.entries(AUDIT).map(([k, v]) => `<option value="${k}" ${auditAction === k ? 'selected' : ''}>${esc(v)}</option>`).join('');
-  body.innerHTML = `<div class="card wrap"><h2>Журнал клана</h2>
+  body.innerHTML = `<div class="db-tiles" id="audit_tiles">
+    <section class="db-tile card wrap" data-tile="filters" draggable="true" style="grid-column:span 12">${tileBar()}<div class="top" style="margin-bottom:8px"><h2 style="margin:0">Журнал клана</h2><button class="ghost" id="audit_layout_reset" title="Сбросить расположение плиток">⟲ Плитки</button></div>
     <p class="mut">Кто и когда менял звания и роли, принимал заявки и убирал игроков. Последние 100 действий.</p>
     <div class="row"><select id="audit_action"><option value="all">Все действия</option>${actionOpts}</select><input id="audit_q" value="${escAttr(auditQuery)}" placeholder="Кто или кого"></div>
-    <p class="mut">Найдено: ${filtered.length} из ${data.length}</p>
-    ${filtered.length ? `<table><tr><th>Когда</th><th>Кто</th><th>Действие</th><th>Игрок</th><th>Подробности</th></tr>${rows}</table>` : '<p class="mut">По этим фильтрам записей нет.</p>'}</div>`;
+    <p class="mut">Найдено: ${filtered.length} из ${data.length}</p>${tileResize()}</section>
+    <section class="db-tile card wrap" data-tile="table" draggable="true" style="grid-column:span 12">${tileBar()}${filtered.length ? `<table><tr><th>Когда</th><th>Кто</th><th>Действие</th><th>Игрок</th><th>Подробности</th></tr>${rows}</table>` : '<p class="mut">По этим фильтрам записей нет.</p>'}${tileResize()}</section>
+  </div>`;
+  initTiles(body.querySelector('#audit_tiles'), 'audit');
+  const alr = body.querySelector('#audit_layout_reset');
+  if (alr) alr.onclick = () => { try { localStorage.removeItem(tileLayoutKey('audit')); } catch(e){} viewAudit(); toast('Расположение плиток сброшено'); };
   document.getElementById('audit_action').onchange = e => { auditAction = e.target.value; viewAudit(); };
   const qi = document.getElementById('audit_q');
   qi.oninput = e => { auditQuery = e.target.value; clearTimeout(qi._t); qi._t = setTimeout(() => { const pos = e.target.selectionStart; viewAudit(); const again = document.getElementById('audit_q'); if (again) { again.focus(); again.setSelectionRange(pos, pos); } }, 250); };
@@ -5317,12 +5330,16 @@ async function viewRating() {
     <td>${a.n}</td><td>${a.tot ? Math.round(a.n / a.tot * 100) + '%' : '—'}${at.note ? '<br>' + at.note : ''}</td>
     <td>${a.k}</td><td>${a.d}</td><td>${a.d ? (a.k / a.d).toFixed(2) : '—'}</td><td>${a.ast}</td><td>${a.sc}</td>
     <td>${a.last ? new Date(a.last).toLocaleDateString('ru-RU') : 'не был'}</td></tr>`; }).join('');
-  body.innerHTML = `<div class="dash-hero">
+  body.innerHTML = `<div class="db-tiles" id="rating_tiles">
+    <section class="db-tile" data-tile="summary" draggable="true" style="grid-column:span 12">
+      ${tileBar()}
+      <div class="dash-hero" style="margin-bottom:0">
       <div class="dh-top">
         <div><span class="dh-kicker">${esc(clan.name)} · штаб</span><h2>Боевая сводка</h2>
           <p class="mut">${periodNote} · боёв клана: ${total}</p></div>
         <div class="pg-actions">${pb(7, '7 дней')}${pb(30, '30 дней')}${pb(0, 'Всё время')}
-          <select id="fsq">${fopt('', 'Все отряды')}${sq.data.map(x => fopt(x.id, x.name)).join('')}${fopt('none', 'Без отряда')}</select></div>
+          <select id="fsq">${fopt('', 'Все отряды')}${sq.data.map(x => fopt(x.id, x.name)).join('')}${fopt('none', 'Без отряда')}</select>
+          <button class="ghost" id="rating_layout_reset" title="Сбросить расположение плиток">⟲ Плитки</button></div>
       </div>
       <div class="hero-stats">
         <div class="hstat"><span>Состав</span><b>${list.length}</b><i>игроков в выборке</i></div>
@@ -5331,14 +5348,19 @@ async function viewRating() {
         <div class="hstat"><span>Активность</span><b>${actPct}%</b><i>${activeN} из ${list.length} играли</i></div>
       </div>
     </div>
-    ${podium}
-    <div class="card wrap"><h2>Рейтинг активности</h2>
+    ${tileResize()}</section>
+    ${podium ? `<section class="db-tile" data-tile="podium" draggable="true" style="grid-column:span 12">${tileBar()}${podium}${tileResize()}</section>` : ''}
+    <section class="db-tile card wrap" data-tile="table" draggable="true" style="grid-column:span 12">${tileBar()}<h2>Рейтинг активности</h2>
     <p class="mut">Явка считается с учётом даты вступления игрока. Пропуски подсвечены: жёлтый — есть пропуски, красный — пропущено 40% и больше.</p>
-    <table><tr><th>#</th><th>Игрок</th><th>Отряд</th><th>Боёв</th><th>Явка</th><th>K</th><th>D</th><th>K/D</th><th>П</th><th>Счёт</th><th>Последний бой</th></tr>${rows}</table></div>`;
+    <table><tr><th>#</th><th>Игрок</th><th>Отряд</th><th>Боёв</th><th>Явка</th><th>K</th><th>D</th><th>K/D</th><th>П</th><th>Счёт</th><th>Последний бой</th></tr>${rows}</table>${tileResize()}</section>
+  </div>`;
   const jump = body.querySelector('[data-jump]');
   if (jump) jump.onclick = () => { tab = 'roster'; render(); };
   body.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { period = Number(b.dataset.p); viewRating(); });
   const fsq = document.getElementById('fsq'); if (fsq) fsq.onchange = e => { ratingSquad = e.target.value; viewRating(); };
+  initTiles(body.querySelector('#rating_tiles'), 'rating');
+  const rr = body.querySelector('#rating_layout_reset');
+  if (rr) rr.onclick = () => { try { localStorage.removeItem(tileLayoutKey('rating')); } catch(e){} viewRating(); toast('Расположение плиток сброшено'); };
   wirePl(body);
 }
 
@@ -5669,33 +5691,36 @@ async function ensureWeeklyQuests(clanId){
 function seasonRange(d=new Date()){ const y=d.getUTCFullYear(); const q=Math.floor(d.getUTCMonth()/3)+1; const sm=(q-1)*3; const start=new Date(Date.UTC(y,sm,1)); const end=new Date(Date.UTC(y,sm+3,0)); return {name:`S${y}-Q${q}`, start:start.toISOString().slice(0,10), end:end.toISOString().slice(0,10)}; }
 
 const DASH_LAYOUT_KEY = 'cp_dash_layout';
-function getDashLayout(){ try { return JSON.parse(localStorage.getItem(DASH_LAYOUT_KEY) || 'null'); } catch(e){ return null; } }
-function saveDashLayout(wrap){
-  if(!wrap) return;
+const tileLayoutKey = key => key === 'dash' ? DASH_LAYOUT_KEY : 'cp_layout_' + key;
+function getTileLayout(key){ try { return JSON.parse(localStorage.getItem(tileLayoutKey(key)) || 'null'); } catch(e){ return null; } }
+function saveTileLayout(wrap, key){
+  if(!wrap || !key) return;
   const order=[...wrap.children].filter(e=>e.dataset.tile).map(e=>e.dataset.tile);
   const sizes={}; [...wrap.children].forEach(e=>{ if(e.dataset.tile) sizes[e.dataset.tile]=e.style.gridColumn||'span 6'; });
-  try { localStorage.setItem(DASH_LAYOUT_KEY, JSON.stringify({order, sizes})); } catch(e){}
+  try { localStorage.setItem(tileLayoutKey(key), JSON.stringify({order, sizes})); } catch(e){}
 }
-function applyDashLayout(wrap){
-  const lay=getDashLayout(); if(!lay||!wrap) return;
+function applyTileLayout(wrap, key){
+  const lay=getTileLayout(key); if(!lay||!wrap) return;
   const map={}; [...wrap.children].forEach(e=>{ if(e.dataset.tile) map[e.dataset.tile]=e; });
   (lay.order||[]).forEach(id=>{ if(map[id]) wrap.appendChild(map[id]); });
   Object.entries(lay.sizes||{}).forEach(([id,v])=>{ const el=map[id]; if(el) el.style.gridColumn=v; });
 }
-function initDashTiles(wrap){
+const tileBar = () => `<div class="db-tile-bar"><button class="db-grip" title="?????????? ??????" aria-label="?????????? ??????">${svg(14, '<circle cx="9" cy="6" r=".6"/><circle cx="15" cy="6" r=".6"/><circle cx="9" cy="12" r=".6"/><circle cx="15" cy="12" r=".6"/><circle cx="9" cy="18" r=".6"/><circle cx="15" cy="18" r=".6"/>')}</button></div>`;
+const tileResize = () => `<div class="db-resize" title="???????? ?????, ????? ???????? ??????" aria-label="???????? ?????? ??????">${svg(16, '<path d="M14 10v10H4M20 4v10H10"/>')}</div>`;
+function initTiles(wrap, key){
   if(!wrap) return;
-  applyDashLayout(wrap);
+  applyTileLayout(wrap, key);
   let dragging=null;
   wrap.querySelectorAll('.db-tile').forEach(tile=>{
     tile.addEventListener('dragstart', e=>{
-      if(e.target.closest('button,a,input,select') && !e.target.closest('.db-grip')){ e.preventDefault(); return; }
+      if(e.target.closest('button,a,input,select,textarea,label,[contenteditable="true"]') && !e.target.closest('.db-grip')){ e.preventDefault(); return; }
       dragging=tile; tile.classList.add('dragging');
-      try { e.dataTransfer.effectAllowed='move'; e.dataTransfer.setData('text/plain', tile.dataset.tile); } catch(err){}
+      try { e.dataTransfer.effectAllowed='move'; e.dataTransfer.setData('text/plain', tile.dataset.tile || ''); } catch(err){}
     });
     tile.addEventListener('dragend', ()=>{
       tile.classList.remove('dragging');
       wrap.querySelectorAll('.db-tile').forEach(x=>x.classList.remove('drop-target'));
-      dragging=null; saveDashLayout(wrap);
+      dragging=null; saveTileLayout(wrap, key);
     });
     tile.addEventListener('dragover', e=>{
       if(!dragging || dragging===tile) return;
@@ -5724,14 +5749,19 @@ function initDashTiles(wrap){
         document.removeEventListener('pointermove',move);
         document.removeEventListener('pointerup',up);
         tile.classList.remove('resizing');
-        saveDashLayout(wrap);
-        toast('Размер плитки сохранён');
+        saveTileLayout(wrap, key);
+        toast('?????? ?????? ????????');
       };
       document.addEventListener('pointermove',move);
       document.addEventListener('pointerup',up);
     });
   });
 }
+function initDashTiles(wrap){ return initTiles(wrap, 'dash'); }
+function getDashLayout(){ return getTileLayout('dash'); }
+function saveDashLayout(wrap){ return saveTileLayout(wrap, 'dash'); }
+function applyDashLayout(wrap){ return applyTileLayout(wrap, 'dash'); }
+
 async function viewDashboard() {
   const body = document.getElementById('body');
   const since = dashRange ? new Date(Date.now() - dashRange * 864e5).toISOString() : '1970-01-01T00:00:00Z';
@@ -6607,18 +6637,20 @@ async function viewTeam() {
     <td>${ROLE[i.role]}</td><td>до ${new Date(i.expires_at).toLocaleDateString('ru-RU')}</td>
     <td><button data-copy="${esc(link(i.code))}">Копировать</button> <button class="ghost" data-delinv="${esc(i.code)}">Удалить</button></td></tr>`).join('');
   body.innerHTML = pgHead('Команда клана', 'Роли, звания и приглашения участников.',
-      owner ? `<select id="irole"><option value="officer">Офицер</option><option value="viewer">Участник</option></select><button id="inew">Создать ссылку</button>` : '')
-    + `<div class="pg-kpis">
+      (owner ? `<select id="irole"><option value="officer">Офицер</option><option value="viewer">Участник</option></select><button id="inew">Создать ссылку</button>` : '') + `<button class="ghost" id="team_layout_reset" title="Сбросить расположение плиток">⟲ Плитки</button>`)
+    + `<div class="db-tiles" id="team_tiles">
+    <section class="db-tile" data-tile="kpis" draggable="true" style="grid-column:span 12">${tileBar()}<div class="pg-kpis" style="margin-bottom:0">
         <div class="pg-kpi"><span>Участников</span><b>${members.length}</b></div>
         <div class="pg-kpi"><span>Офицеров</span><b style="color:var(--ok)">${members.filter(m => m.role === 'officer').length}</b></div>
         <div class="pg-kpi"><span>Приглашений</span><b style="color:#38bdf8">${iv.data.length}</b></div>
-        <div class="pg-kpi"><span>Твоя роль</span><b style="font-size:16px">${esc(ROLE[myRole] || myRole)}</b></div></div>
-    <div class="card wrap"><h2>Участники</h2>
+        <div class="pg-kpi"><span>Твоя роль</span><b style="font-size:16px">${esc(ROLE[myRole] || myRole)}</b></div></div>${tileResize()}</section>
+    <section class="db-tile card wrap" data-tile="members" draggable="true" style="grid-column:span 12">${tileBar()}<h2>Участники</h2>
     <table><tr><th>Участник</th><th>Звание</th><th>Роль</th><th></th></tr>${rows}</table>
-    <p class="mut">Офицеры вносят бои и управляют составом, участники только смотрят рейтинг и историю.</p></div>
-    ${owner ? `<div class="card wrap"><h2>Приглашения</h2>
+    <p class="mut">Офицеры вносят бои и управляют составом, участники только смотрят рейтинг и историю.</p>${tileResize()}</section>
+    ${owner ? `<section class="db-tile card wrap" data-tile="invites" draggable="true" style="grid-column:span 12">${tileBar()}<h2>Приглашения</h2>
     ${iv.data.length ? `<table>${invRows}</table>` : '<p class="mut">Активных приглашений нет.</p>'}
-    <p class="mut">Ссылка действует 7 дней и подходит для нескольких человек. Чтобы по ней могли зайти другие, сайт должен быть доступен из интернета, а не только на твоём компьютере.</p></div>` : ''}`;
+    <p class="mut">Ссылка действует 7 дней и подходит для нескольких человек. Чтобы по ней могли зайти другие, сайт должен быть доступен из интернета, а не только на твоём компьютере.</p>${tileResize()}</section>` : ''}
+    </div>`;
   body.querySelectorAll('[data-dm]').forEach(b => b.onclick = () => openDm(b.dataset.dm));
   body.querySelectorAll('[data-rank]').forEach(sel => sel.onchange = async () => {
     const { error } = await sb.from('clan_members').update({ rank: sel.value }).eq('clan_id', clan.id).eq('user_id', sel.dataset.rank);
