@@ -4023,23 +4023,90 @@ async function viewClanCard(cid, backFn) {
   }
   if (error || !c) { body.innerHTML = '<div class="card mut">Клан не найден.</div>'; return; }
   // У своего клана нет roster_size в join'е — считаем живые цифры из базы.
+  let leaderName = '';
+  let memberCount = null;
+  let matchesCount = null;
   if (clan && cid === clan.id) {
-    const [cnt, full] = await Promise.all([
+    const [cnt, full, mem, mt] = await Promise.all([
       sb.from('players').select('id', { count: 'exact', head: true }).eq('clan_id', cid).eq('active', true),
-      sb.from('clans').select('open_slots,about,links,contact,faction,tier,verified_tier').eq('id', cid).maybeSingle()
+      sb.from('clans').select('open_slots,about,links,contact,faction,tier,verified_tier,owner_id').eq('id', cid).maybeSingle(),
+      sb.from('clan_members').select('display_name,role,user_id').eq('clan_id', cid),
+      sb.from('matches').select('id', { count: 'exact', head: true }).eq('clan_id', cid)
     ]);
-    if (!cnt.error && cnt.count != null) c.roster_size = cnt.count;
+    if (!cnt.error && cnt.count != null) { c.roster_size = cnt.count; memberCount = cnt.count; }
     const fd = Array.isArray(full.data) ? full.data[0] : full.data;
     if (fd && !full.error) Object.assign(c, fd);
+    const mems = mem.data || [];
+    const owner = mems.find(m => m.role === 'owner') || mems.find(m => m.user_id === c.owner_id);
+    leaderName = owner ? (owner.display_name || '') : '';
+    if (!mt.error && mt.count != null) matchesCount = mt.count;
+  } else {
+    const cnt = await sb.from('players').select('id', { count: 'exact', head: true }).eq('clan_id', cid).eq('active', true);
+    if (!cnt.error && cnt.count != null) { c.roster_size = cnt.count; memberCount = cnt.count; }
   }
   const slots = Number(c.open_slots || 0);
-  body.innerHTML = `<button class="ghost" id="ccback">← Назад</button>
-    <div class="card" style="margin-top:12px"><div class="brand" style="align-items:flex-start;gap:14px">${clanAv(c, 'lg')}
-      <div><h2 style="margin:0 0 8px">${esc(c.name)}</h2>${tierBadge(c)}${factionChip(c.faction, 'Фракция не указана')}</div></div>
-      <p class="mut" style="margin-top:10px">В составе ${esc(String(c.roster_size ?? 0))}${slots ? ' · свободных мест: ' + esc(String(slots)) : ' · свободных мест нет'}</p>
-      ${c.about ? `<p>${esc(c.about)}</p>` : ''}${linksHtml(c.links)}${c.contact ? `<p class="mut">Контакт: ${esc(c.contact)}</p>` : ''}
-      ${canEdit() && clan && cid === clan.id ? `<div class="row" style="margin-top:10px"><button id="ccranks">Звания игроков →</button>${myRole === 'owner' ? '<button id="ccedit">Редактировать клан</button>' : ''}</div><p class="mut" style="font-size:12px">Звания и фракции меняются в разделе «Состав» — у игроков с привязкой к Discord.</p>` : ''}
-      ${c.owner_id && c.owner_id !== user.id ? `<div class="row" style="margin-top:10px"><button class="ghost" id="ccdm">Написать лидеру</button></div>` : ''}</div>`;
+  const roster = Number(c.roster_size ?? memberCount ?? 0);
+  const fact = c.faction ? esc(c.faction) : 'Не указана';
+  const ver = c.verified_tier ? 'Подтверждён' : 'Без верификации';
+  const own = clan && cid === clan.id;
+  const actions = [];
+  if (canEdit() && own) actions.push('<button id="ccranks">Состав и звания →</button>');
+  if (canEdit() && own && myRole === 'owner') actions.push('<button class="ghost" id="ccedit">Настройки клана</button>');
+  if (c.owner_id && c.owner_id !== user.id) actions.push('<button class="ghost" id="ccdm">Написать лидеру</button>');
+  body.innerHTML = `
+    <div class="db-tiles" id="clan_tiles">
+      <section class="db-tile" data-tile="hero" draggable="true" style="grid-column:span 12">
+        ${tileBar()}
+        <div class="card" style="margin:0;overflow:hidden">
+          <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap">
+            <button class="ghost" id="ccback">← Назад</button>
+            <button class="ghost" id="clan_layout_reset" title="Сбросить расположение плиток">⟲ Плитки</button>
+          </div>
+          <div class="brand" style="align-items:flex-start;gap:16px;margin-top:14px">
+            ${clanAv(c, 'lg')}
+            <div style="min-width:0">
+              <span class="db-kicker" style="display:block;margin-bottom:6px">КАРТОЧКА КЛАНА</span>
+              <h2 style="margin:0 0 10px;font-size:clamp(24px,4vw,34px);line-height:1.1">${esc(c.name)}</h2>
+              <div class="row" style="gap:8px;margin:0">
+                ${tierBadge(c)}
+                ${factionChip(c.faction, 'Фракция не указана')}
+                ${leaderName ? `<span class="chip">Лидер: ${esc(leaderName)}</span>` : ''}
+              </div>
+            </div>
+          </div>
+          ${actions.length ? `<div class="row" style="margin-top:16px">${actions.join('')}</div>` : ''}
+        </div>
+        ${tileResize()}
+      </section>
+
+      <section class="db-tile" data-tile="stats" draggable="true" style="grid-column:span 12">
+        ${tileBar()}
+        <div class="pg-kpis" style="margin:0">
+          <div class="pg-kpi"><span>В составе</span><b>${esc(String(roster))}</b></div>
+          <div class="pg-kpi"><span>Свободных мест</span><b style="color:${slots ? 'var(--ok)' : 'var(--mut)'}">${esc(String(slots))}</b></div>
+          <div class="pg-kpi"><span>Фракция</span><b style="font-size:18px">${fact}</b></div>
+          <div class="pg-kpi"><span>Статус</span><b style="font-size:18px">${esc(ver)}</b></div>
+          ${matchesCount != null ? `<div class="pg-kpi"><span>Боёв в базе</span><b>${esc(String(matchesCount))}</b></div>` : ''}
+        </div>
+        ${tileResize()}
+      </section>
+
+      <section class="db-tile card" data-tile="about" draggable="true" style="grid-column:span 7">
+        ${tileBar()}
+        <h3 style="margin:0 0 10px">О клане</h3>
+        ${c.about ? `<p style="margin:0;white-space:pre-wrap">${esc(c.about)}</p>` : '<p class="mut" style="margin:0">Описание пока не заполнено.</p>'}
+        ${tileResize()}
+      </section>
+
+      <section class="db-tile card" data-tile="contacts" draggable="true" style="grid-column:span 5">
+        ${tileBar()}
+        <h3 style="margin:0 0 10px">Контакты и ссылки</h3>
+        ${c.contact ? `<p style="margin:0 0 10px"><span class="mut">Контакт:</span> ${esc(c.contact)}</p>` : '<p class="mut" style="margin:0 0 10px">Контакт не указан.</p>'}
+        ${linksHtml(c.links) || '<p class="mut" style="margin:0">Ссылки не добавлены.</p>'}
+        ${own && canEdit() ? '<p class="mut" style="margin-top:12px;font-size:12px">Звания и фракции игроков меняются в разделе «Состав» (для игроков с привязкой Discord).</p>' : ''}
+        ${tileResize()}
+      </section>
+    </div>`;
   document.getElementById('ccback').onclick = backFn || (() => render());
   const editBtn = document.getElementById('ccedit');
   if (editBtn) editBtn.onclick = () => { tab = 'settings'; render(); };
@@ -4047,6 +4114,9 @@ async function viewClanCard(cid, backFn) {
   if (rankBtn) rankBtn.onclick = () => { tab = 'roster'; render(); };
   const dm = document.getElementById('ccdm');
   if (dm) dm.onclick = () => openDm(c.owner_id);
+  initTiles(body.querySelector('#clan_tiles'), 'clan');
+  const clr = body.querySelector('#clan_layout_reset');
+  if (clr) clr.onclick = () => { try { localStorage.removeItem(tileLayoutKey('clan')); } catch(e){} viewClanCard(cid, backFn); toast('Расположение плиток сброшено'); };
 }
 
 async function viewUserCard(uid, backFn, guest) {
