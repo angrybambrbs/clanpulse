@@ -3369,14 +3369,19 @@ async function viewPolls() {
       <p class="mut">${fmtTime(p.created_at)}${p.closes_at ? ' · до ' + fmtTime(p.closes_at) : ''} · ${total} голос(ов)</p>${rows}
       ${actions.length ? `<div class="row" style="margin-top:10px">${actions.join('')}</div>` : ''}</div>`;
   }).join('');
-  const createCard = can('polls') ? `<div class="card"><h2>Новый опрос</h2>
+  const createCard = can('polls') ? `<section class="db-tile card" data-tile="create" draggable="true" style="grid-column:span 12">${tileBar()}<h2>Новый опрос</h2>
     <label class="fld"><span>Вопрос</span><input id="poll_q" maxlength="300" placeholder="Например, какой режим добавить в календарь?"></label>
     <label class="fld"><span>Варианты — по одному на строку, от 2 до 10</span><textarea id="poll_opts" placeholder="Потасовка&#10;Турнир&#10;Захват базы"></textarea></label>
     <label class="fld"><span>Автоматическое закрытие (необязательно)</span><input id="poll_close" type="datetime-local"></label>
-    <button id="poll_create">Создать опрос</button></div>` : '';
-  body.innerHTML = pgHead('Опросы клана', 'Один голос на участника. Решения принимаются сообществом, права не меняются.', '')
+    <button id="poll_create">Создать опрос</button>${tileResize()}</section>` : '';
+  body.innerHTML = pgHead('Опросы клана', 'Один голос на участника. Решения принимаются сообществом, права не меняются.', '<button class="ghost" id="polls_layout_reset" title="Сбросить расположение плиток">⟲ Плитки</button>')
+    + `<div class="db-tiles" id="polls_tiles">`
     + createCard
-    + (cards || `<div class="card empty"><div class="eico">${ICONS.chart}</div><h3>Опросов пока нет</h3><p>${canEdit() ? 'Создай первый опрос выше.' : 'Лидер или офицер ещё не создал ни одного опроса.'}</p></div>`);
+    + `<section class="db-tile" data-tile="list" draggable="true" style="grid-column:span 12">${tileBar()}<div>${cards || `<div class="card empty"><div class="eico">${ICONS.chart}</div><h3>Опросов пока нет</h3><p>${canEdit() ? 'Создай первый опрос выше.' : 'Лидер или офицер ещё не создал ни одного опроса.'}</p></div>`}</div>${tileResize()}</section>`
+    + `</div>`;
+  initTiles(body.querySelector('#polls_tiles'), 'polls');
+  const plr = body.querySelector('#polls_layout_reset');
+  if (plr) plr.onclick = () => { try { localStorage.removeItem(tileLayoutKey('polls')); } catch(e){} viewPolls(); toast('Расположение плиток сброшено'); };
   body.querySelectorAll('[data-vote]').forEach(b => b.onclick = async () => {
     const [id, idx] = b.dataset.vote.split(':');
     const { error } = await sb.from('clan_poll_votes').insert({ poll_id: id, clan_id: clan.id, user_id: user.id, option_index: Number(idx) });
@@ -6014,15 +6019,20 @@ async function viewHistory() {
         <button class="ghost" data-del="${m.id}">Удалить бой</button></div>` : ''}</details></div>`;
   };
   body.innerHTML = pgHead('История боёв', 'Последние 30 боёв клана: результаты, явка и статистика игроков.',
-      canEdit() ? '<button class="ghost" id="h_add">Добавить бой</button>' : '')
-    + `<div class="pg-kpis">
+      (canEdit() ? '<button class="ghost" id="h_add">Добавить бой</button>' : '') + '<button class="ghost" id="history_layout_reset" title="Сбросить расположение плиток">⟲ Плитки</button>')
+    + `<div class="db-tiles" id="history_tiles">
+      <section class="db-tile" data-tile="kpis" draggable="true" style="grid-column:span 12">${tileBar()}<div class="pg-kpis" style="margin-bottom:0">
         <div class="pg-kpi"><span>Боёв</span><b>${mr.data.length}</b></div>
         <div class="pg-kpi"><span>Побед</span><b style="color:var(--ok)">${hwins}</b></div>
         <div class="pg-kpi"><span>Винрейт</span><b style="color:#38bdf8">${hwr}%</b></div>
-        <div class="pg-kpi"><span>Убийств</span><b>${hkills}</b></div></div>`
-    + mr.data.map((m, i) => card(m, i === 0)).join('');
+        <div class="pg-kpi"><span>Убийств</span><b>${hkills}</b></div></div>${tileResize()}</section>
+      <section class="db-tile" data-tile="list" draggable="true" style="grid-column:span 12">${tileBar()}<div class="db-tile-inner">${mr.data.map((m, i) => card(m, i === 0)).join('')}</div>${tileResize()}</section>
+    </div>`;
   const hadd = document.getElementById('h_add');
   if (hadd) hadd.onclick = () => { tab = 'match'; render(); };
+  initTiles(body.querySelector('#history_tiles'), 'history');
+  const hlr = body.querySelector('#history_layout_reset');
+  if (hlr) hlr.onclick = () => { try { localStorage.removeItem(tileLayoutKey('history')); } catch(e){} viewHistory(); toast('Расположение плиток сброшено'); };
   wirePl(body);
   body.querySelectorAll('[data-editmeta]').forEach(b => b.onclick = async () => {
     const id = b.dataset.editmeta, m = mr.data.find(x => x.id === id);
