@@ -1597,39 +1597,32 @@ body.map-lock{overflow:hidden}
 .qreward b{color:var(--tx);font-weight:600}
 @media(max-width:760px){.qsum{grid-template-columns:1fr}}
 /* Перетаскиваемые плитки дашборда */
-.db-tiles{display:flex;flex-wrap:wrap;align-items:flex-start;gap:14px;margin-bottom:14px;width:100%}
-.db-tile{position:relative;min-width:0;flex:0 0 auto;cursor:grab;transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .22s ease,box-shadow .22s ease,border-color .22s ease}
+.db-tiles{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-flow:dense;gap:14px;align-items:stretch;margin-bottom:14px;width:100%}
+.db-tile{position:relative;min-width:0;cursor:grab;transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .22s ease,box-shadow .22s ease,border-color .22s ease}
 .db-tile[hidden]{display:none!important}
 .db-tile:active{cursor:grabbing}
 .db-tile.dragging{opacity:.3;transform:scale(.97);box-shadow:none}
 .db-tile.drop-target{border-color:var(--ac);box-shadow:0 0 0 2px rgba(var(--ac-rgb),.35);transform:translateY(3px)}
-.db-tile-bar{position:absolute;top:9px;right:9px;z-index:3;display:flex;gap:4px;opacity:.35;transition:opacity .18s}
+.db-tile-bar{position:absolute;top:9px;right:9px;z-index:6;display:flex;gap:4px;opacity:.35;transition:opacity .18s}
 .db-tile:hover .db-tile-bar{opacity:1}
 .db-tile-bar button{width:26px;height:26px;min-height:0;padding:0;display:grid;place-items:center;border:1px solid var(--bd);border-radius:6px;background:var(--in);color:var(--mut)}
 .db-tile-bar button:hover{color:var(--tx);border-color:var(--ac);background:rgba(var(--ac-rgb),.12)}
 .db-grip{cursor:grab}.db-grip:active{cursor:grabbing}
-/* Ручки ресайза: все 4 края и 4 угла — тянуть можно с любой стороны */
-.db-rz{position:absolute;z-index:4;touch-action:none}
-.db-rz-e,.db-rz-w{top:0;bottom:0;width:10px;cursor:ew-resize}
-.db-rz-e{right:-5px}.db-rz-w{left:-5px}
-.db-rz-n,.db-rz-s{left:0;right:0;height:10px;cursor:ns-resize}
-.db-rz-n{top:-5px}.db-rz-s{bottom:-5px}
-.db-rz-ne,.db-rz-nw,.db-rz-se,.db-rz-sw{width:18px;height:18px;z-index:5}
-.db-rz-ne{top:-7px;right:-7px;cursor:nesw-resize}
-.db-rz-nw{top:-7px;left:-7px;cursor:nwse-resize}
-.db-rz-se{bottom:-7px;right:-7px;cursor:nwse-resize}
-.db-rz-sw{bottom:-7px;left:-7px;cursor:nesw-resize}
-.db-rz:after{content:"";position:absolute;inset:0;border-radius:3px;background:transparent;transition:background .15s,box-shadow .15s}
-.db-rz-n:after,.db-rz-s:after{left:14px;right:14px;height:2px;top:4px;bottom:auto}
-.db-rz-e:after,.db-rz-w:after{top:14px;bottom:14px;width:2px;left:4px;right:auto}
-.db-rz-ne:after,.db-rz-nw:after,.db-rz-se:after,.db-rz-sw:after{inset:4px;width:10px;height:10px;border:2px solid var(--ac);border-radius:2px;background:var(--card)}
-.db-tile:hover .db-rz:after,.db-tile.resizing .db-rz:after{background:rgba(var(--ac-rgb),.75);box-shadow:0 0 8px rgba(var(--ac-rgb),.45)}
-.db-tile:hover .db-rz-ne:after,.db-tile:hover .db-rz-nw:after,.db-tile:hover .db-rz-se:after,.db-tile:hover .db-rz-sw:after,.db-tile.resizing .db-rz-ne:after,.db-tile.resizing .db-rz-nw:after,.db-tile.resizing .db-rz-se:after,.db-tile.resizing .db-rz-sw:after{background:var(--ac)}
-.db-tile.resizing{transition:none!important;user-select:none;z-index:6}
+/* Ручки ресайза: невидимые зоны по краям/углам, тянуть можно с любой стороны */
+.db-rz{position:absolute;z-index:5;touch-action:none;background:transparent}
+.db-rz-e,.db-rz-w{top:10px;bottom:10px;width:12px}
+.db-rz-e{right:-4px;cursor:ew-resize}.db-rz-w{left:-4px;cursor:ew-resize}
+.db-rz-n,.db-rz-s{left:10px;right:10px;height:12px}
+.db-rz-n{top:-4px;cursor:ns-resize}.db-rz-s{bottom:-4px;cursor:ns-resize}
+.db-rz-ne,.db-rz-nw,.db-rz-se,.db-rz-sw{width:18px;height:18px;z-index:6}
+.db-rz-ne{top:-5px;right:-5px;cursor:nesw-resize}
+.db-rz-nw{top:-5px;left:-5px;cursor:nwse-resize}
+.db-rz-se{bottom:-5px;right:-5px;cursor:nwse-resize}
+.db-rz-sw{bottom:-5px;left:-5px;cursor:nesw-resize}
+.db-tile.resizing{transition:none!important;user-select:none;z-index:6;box-shadow:0 0 0 2px rgba(var(--ac-rgb),.35)}
 .db-tile .db-card-head{padding-right:62px}
-.db-layout-side .db-tiles{display:block}
-.db-layout-side .db-tile{width:100%!important;margin-left:0!important;margin-top:0!important}
-@media(max-width:760px){.db-tiles .db-tile{width:100%!important;margin-left:0!important;margin-top:0!important}.db-tile-bar{opacity:1}.db-rz:after{background:rgba(var(--ac-rgb),.65)!important}}
+.db-layout-side .db-tiles{grid-template-columns:1fr}
+@media(max-width:760px){.db-tiles .db-tile{grid-column:span 12!important;width:auto!important;height:auto!important;margin:0!important}.db-tile-bar{opacity:1}}
 /* Декор внутри кабинета */
 .main{position:relative;isolation:isolate}
 .main:before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
@@ -5973,26 +5966,21 @@ function applyTileLayout(wrap, key){
     const el = map[id]; if(!el) return;
     if(typeof v === 'string'){
       const m = /span\s+(\d+)/.exec(v);
-      el.style.width = tileSpanPx(wrap, m ? Math.min(12, Math.max(1, +m[1])) : 6) + 'px';
-    } else {
-      if(v.w) el.style.width = Math.max(180, Math.min(v.w, wrap.clientWidth)) + 'px';
+      if(m) el.style.gridColumn = 'span ' + Math.min(12, Math.max(1, +m[1]));
+      return;
+    }
+    if(v && typeof v === 'object'){
+      if(v.w) { el.style.width = Math.max(180, Math.min(v.w, wrap.clientWidth || v.w)) + 'px'; el.style.gridColumn = 'auto'; }
       if(v.h) el.style.height = Math.max(80, v.h) + 'px';
       if(v.ml) el.style.marginLeft = v.ml + 'px';
       if(v.mt) el.style.marginTop = v.mt + 'px';
     }
-    el.style.gridColumn = '';
   });
 }
 const tileBar = () => `<div class="db-tile-bar"><button class="db-grip" title="Переместить плитку" aria-label="Переместить плитку">${svg(14, '<circle cx="9" cy="6" r=".6"/><circle cx="15" cy="6" r=".6"/><circle cx="9" cy="12" r=".6"/><circle cx="15" cy="12" r=".6"/>')}</button></div>`;
 const tileResize = () => ['n','s','e','w','ne','nw','se','sw'].map(d => `<div class="db-rz db-rz-${d}" data-rz="${d}" title="Тяни край или угол — размер меняется плавно"></div>`).join('');
 function initTiles(wrap, key){
   if(!wrap) return;
-  // Переводим стартовые span'ы в пиксели — так ресайз идёт по пикселям, без шагов сетки.
-  [...wrap.children].forEach(t => {
-    if(!t.dataset.tile) return;
-    const m = /span\s+(\d+)/.exec(t.style.gridColumn || '');
-    if(m){ t.style.width = tileSpanPx(wrap, Math.min(12, Math.max(1, +m[1]))) + 'px'; t.style.gridColumn = ''; }
-  });
   applyTileLayout(wrap, key);
   let dragging = null;
   wrap.querySelectorAll('.db-tile').forEach(tile => {
@@ -6030,6 +6018,7 @@ function initTiles(wrap, key){
       try { h.setPointerCapture(e.pointerId); } catch(err){}
       const move = ev => {
         const dx = ev.clientX - startX, dy = ev.clientY - startY;
+        tile.style.gridColumn = 'auto';
         if(dir.includes('e')) tile.style.width = Math.max(180, Math.min(maxW, startW + dx)) + 'px';
         if(dir.includes('w')){
           const w = Math.max(180, Math.min(maxW + ml, startW - dx));
