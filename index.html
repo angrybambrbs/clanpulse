@@ -3810,31 +3810,38 @@ async function viewProfile() {
       </div>
     </div>`;
   })();
-  body.innerHTML = `<div class="card"><div class="brand">${avImg((user.user_metadata || {}).avatar_url)}<h2 style="margin:0">Мой игровой профиль</h2></div>
+  body.innerHTML = `<div class="pg-head"><div><h1>Профиль</h1><p>Твой игровой профиль, снаряга и настройки аккаунта.</p></div>
+    <div class="pg-head-actions"><button class="ghost" id="profile_layout_reset" title="Сбросить расположение плиток">⟲ Плитки</button></div></div>
+    <div class="db-tiles" id="profile_tiles">
+    <section class="db-tile card" data-tile="main" draggable="true" style="grid-column:span 7">${tileBar()}<div class="brand">${avImg((user.user_metadata || {}).avatar_url)}<h2 style="margin:0">Мой игровой профиль</h2></div>
     <p class="mut">Его увидят лидеры кланов, в которые ты подашь заявку, и участники твоего клана. Аватарка подтягивается из Discord или Google автоматически.</p><div class="grid">
     ${fld('Игровой ник', `<input id="p_nick" value="${esc(v.nickname)}">`)}
     ${fld('Фракция', `<select id="p_faction">${selOpts(FACTIONS, v.faction, '—')}</select>`)}
     ${fld('Лучшая снаряга', `<select id="p_gear">${selOpts(GEAR, v.gear_level || 1)}</select>`)}
     ${fld('Турниров в неделю могу играть', `<select id="p_tpw">${selOpts(WEEK, v.tournaments_per_week || 0)}</select>`)}
     ${fld('Discord для связи', `<input id="p_contact" value="${esc(v.contact)}">`)}</div>
-    <label class="chk"><input type="checkbox" id="p_mic" ${v.mic ? 'checked' : ''}> Есть микрофон</label></div>
-    ${authMethodsCard}
-    ${nicksCard}
-    <div class="card"><h2>Мои настройки бота</h2>
+    <label class="chk"><input type="checkbox" id="p_mic" ${v.mic ? 'checked' : ''}> Есть микрофон</label>${tileResize()}</section>
+    <section class="db-tile" data-tile="auth" draggable="true" style="grid-column:span 5">${tileBar()}${authMethodsCard}${tileResize()}</section>
+    ${nicksCard ? `<section class="db-tile" data-tile="nicks" draggable="true" style="grid-column:span 6">${tileBar()}${nicksCard}${tileResize()}</section>` : ''}
+    <section class="db-tile" data-tile="bot" draggable="true" style="grid-column:span ${nicksCard ? 6 : 12}">${tileBar()}<div class="card"><h2>Мои настройки бота</h2>
       <p class="mut">Личные настройки — видят только вы. Управляют дайджестом в Discord и тихими часами.</p>
       <label class="chk"><input type="checkbox" id="bp_dm" ${botPrefs.dm_digest ? 'checked' : ''}> Личный дайджест в Discord</label>
       ${fld('Тихие часы', `<input id="bp_quiet" placeholder="23-8" value="${esc(botPrefs.quiet_hours || '')}">`)}
       <button id="bp_save" style="margin-top:10px">Сохранить настройки бота</button>
-    </div>
-    ${cosmeticCard}
-    ${autoCard}
-    <div class="card"><h2>Снаряга</h2>
+    </div>${tileResize()}</section>
+    <section class="db-tile" data-tile="cosmetic" draggable="true" style="grid-column:span 6">${tileBar()}${cosmeticCard}${tileResize()}</section>
+    <section class="db-tile" data-tile="stats" draggable="true" style="grid-column:span 6">${tileBar()}${autoCard}${tileResize()}</section>
+    <section class="db-tile card" data-tile="gear" draggable="true" style="grid-column:span 12">${tileBar()}<h2>Снаряга</h2>
     <p class="mut">В каждой карточке можно хранить до 6 сетов и переключать их цифрами. Первый сет считается основным.</p>
     <div id="gear_edit"></div>
     ${fld('Заметки о снаряге', `<textarea id="p_notes">${esc(v.gear_notes)}</textarea>`)}
     ${fld('О себе', `<textarea id="p_about">${esc(v.about)}</textarea>`)}
-    <button id="p_save">Сохранить профиль</button></div>`;
+    <button id="p_save">Сохранить профиль</button>${tileResize()}</section>
+    </div>`;
   gearEditor(document.getElementById('gear_edit'), G, byIdOf(cat));
+  initTiles(body.querySelector('#profile_tiles'), 'profile');
+  const prReset = body.querySelector('#profile_layout_reset');
+  if (prReset) prReset.onclick = () => { try { localStorage.removeItem(tileLayoutKey('profile')); } catch (e) {} viewProfile(); toast('Расположение плиток сброшено'); };
   const ld = document.getElementById('link_discord');
   if (ld) ld.onclick = () => cpLinkDiscord();
   const lg = document.getElementById('link_google');
@@ -5669,6 +5676,20 @@ async function viewCatalog() {
 
 const GEAR_KINDS = { armor: 'Броня', weapon: 'Основной ган', secondary: 'Вторичка', container: 'Рюкзак / контейнер' };
 const byIdOf = cat => cat ? Object.fromEntries(cat.map(x => [x.i, x])) : {};
+
+const RARITY_COLOR = { NEWBIE:'#9aa3ad', STALKER:'#7bd97b', VETERAN:'#6cb8ff', MASTER:'#d28bff', LEGEND:'#ffbf5f' };
+const rarityOf = (it, byId) => {
+  if (!it) return '';
+  const id = typeof it === 'object' ? (it.id || it.i || '') : it;
+  const fromCat = byId && id && byId[id] && (byId[id].r || byId[id].rarity || '');
+  const direct = typeof it === 'object' ? (it.r || it.rarity || '') : '';
+  return String(fromCat || direct || '').toUpperCase();
+};
+const rarityColor = (r) => RARITY_COLOR[String(r||'').toUpperCase()] || '';
+const rarityName = (name, r) => {
+  const c = rarityColor(r);
+  return c ? `<span style="color:${c}">${esc(name)}</span>` : esc(name);
+};
 function gearOf(p) {
   const g = p && p.gear && typeof p.gear === 'object' ? p.gear : {};
   const out = { armor: [], weapon: [], secondary: [], container: [] };
@@ -5716,14 +5737,16 @@ function gearEditor(host, G, byId) {
     const i = cur[k], it = list[i];
     const chips = `<div class="gsets"><span class="mut">Сет</span>${list.map((_, j) => `<button class="ghost sm ${j === i ? 'on' : ''}" data-set="${k}|${j}">${j + 1}</button>`).join('')}${list.length < 6 ? `<button class="ghost sm" data-add="${k}">+</button>` : ''}</div>`;
     if (!it) return `<div class="gcard"><b>${GEAR_KINDS[k]}</b>${chips}<p class="mut">Сетов пока нет. Нажми «+».</p></div>`;
-    const tile = `<div class="gtile">${iconImg(it.p)}<div style="min-width:0"><b>${it.n ? esc(it.n) : '<span class="mut">Не выбрано</span>'}</b></div></div>`;
+    const _rr = rarityOf(it, byId);
+    const tile = `<div class="gtile">${iconImg(it.p)}<div style="min-width:0"><b>${it.n ? rarityName(it.n, _rr) : '<span class="mut">Не выбрано</span>'}</b>${_rr ? ` <span class="mut" style="font-size:11px;color:${esc(rarityColor(_rr))}">●</span>` : ''}</div></div>`;
     const acts = `<div class="row" style="margin-top:8px"><button class="ghost sm" data-pick="${k}">${it.n ? 'Сменить' : 'Выбрать из каталога'}</button>${i > 0 ? `<button class="ghost sm" data-main="${k}">Сделать основным</button>` : ''}<button class="ghost sm" data-gdel="${k}">Удалить сет</button></div>`;
     let more;
     if (k === 'container') {
       const n = slotsFor(it, byId);
       more = contStatsHtml(it, byId) + (n
         ? `<p class="mut" style="margin:10px 0 0">Сборка (артефакты в слотах)</p><div class="slots">${Array.from({ length: n }, (_, s) => { const a = (it.b || [])[s];
-          return `<div class="slot edit" data-slot="${s}">${a ? `${iconImg(a.p, 'sm')}<span>${esc(a.n)}</span><button class="ghost x" data-clr="${s}">×</button>` : '<span class="mut">+</span>'}</div>`; }).join('')}</div>`
+          const ar = a ? rarityOf(a, byId) : '';
+          return `<div class="slot edit" data-slot="${s}">${a ? `${iconImg(a.p, 'sm')}<span style="${ar ? `color:${rarityColor(ar)}` : ''}">${esc(a.n)}</span><button class="ghost x" data-clr="${s}">×</button>` : '<span class="mut">+</span>'}</div>`; }).join('')}</div>`
         : `<p class="mut" style="margin:8px 0 0">Это рюкзак — ячеек для артефактов у него нет.</p>`);
     } else {
       more = `<div class="row" style="margin-top:8px">${k === 'armor' ? `<select data-atype="1">${selOpts(ARMOR, it.t, 'Тип брони')}</select>` : ''}<input type="number" min="0" max="15" data-ench="${k}" placeholder="Заточка 0–15" value="${esc(it.e)}" style="width:140px"></div>`;
