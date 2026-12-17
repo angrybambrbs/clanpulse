@@ -6391,7 +6391,11 @@ async function viewRoster() {
           <input class="lsearch" id="lsearch" placeholder="Поиск игрока…" aria-label="Поиск по лавке">
           <div id="llist">${lobby.length ? lobby.map(lrow).join('') : '<p class="mut">Все в отрядах.</p>'}</div></aside></div>${tileResize()}</section>
     <section class="db-tile card" data-tile="add" data-sqmode="all" draggable="true" style="grid-column:span 6">${tileBar()}<h2>Добавить игроков</h2>
-      <textarea id="nicks" aria-label="Ники игроков, по одному на строку" placeholder="По одному нику на строку"></textarea>
+      <div class="row" style="margin-bottom:8px"><input id="nick_one" class="sq" style="flex:1 1 180px;min-width:0" placeholder="Ник игрока" aria-label="Ник игрока">
+        <button class="ghost" id="nick_plus" title="Добавить ник в список">+</button>
+        <button class="ghost" id="bulk_toggle">Вставить список</button></div>
+      <div id="nick_chips" class="row" style="min-height:34px;margin-bottom:8px"></div>
+      <textarea id="nicks" aria-label="Ники игроков, по одному на строку" placeholder="По одному нику на строку" hidden style="min-height:90px"></textarea>
       <div class="row" style="margin-top:8px"><select id="nsq">${opts('')}</select><button id="add">Добавить</button></div>${tileResize()}</section>
     <section class="db-tile card" data-tile="search" data-sqmode="all" draggable="true" style="grid-column:span 6">${tileBar()}<h2>Поиск по составу</h2>
       <div class="sbar"><input id="r_q" class="sq" placeholder="Ник игрока" aria-label="Поиск по нику" value="${esc(RS.q)}">
@@ -6717,13 +6721,37 @@ async function viewRoster() {
     if (error) return alert(error.message);
     again();
   });
+  const nickBuf = [];
+  const nickChips = body.querySelector('#nick_chips');
+  const nickInput = body.querySelector('#nick_one');
+  const nicksBox = body.querySelector('#nicks');
+  const renderNickChips = () => {
+    nickChips.innerHTML = nickBuf.length
+      ? nickBuf.map((n, i) => `<span class="chip">${esc(n)} <button class="ico x" data-rmnick="${i}" title="Убрать ${esc(n)}" aria-label="Убрать ${esc(n)}">×</button></span>`).join('')
+      : '<span class="mut" style="font-size:12px">Список пуст — введи ник и нажми +</span>';
+    nickChips.querySelectorAll('[data-rmnick]').forEach(b => b.onclick = () => { nickBuf.splice(+b.dataset.rmnick, 1); renderNickChips(); });
+  };
+  const pushNick = raw => {
+    (raw || '').split(/[\n,;]+/).map(x => x.trim()).filter(Boolean).forEach(n => { if (!nickBuf.includes(n)) nickBuf.push(n); });
+    renderNickChips();
+  };
+  renderNickChips();
+  nickInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); pushNick(nickInput.value); nickInput.value = ''; nickInput.focus(); } });
+  body.querySelector('#nick_plus').onclick = () => { pushNick(nickInput.value); nickInput.value = ''; nickInput.focus(); };
+  body.querySelector('#bulk_toggle').onclick = e => {
+    const show = nicksBox.hidden; nicksBox.hidden = !show;
+    e.currentTarget.textContent = show ? 'Скрыть список' : 'Вставить список';
+    if (show) nicksBox.focus();
+  };
   document.getElementById('add').onclick = async () => {
-    const nicks = [...new Set(document.getElementById('nicks').value.split('\n').map(x => x.trim()).filter(Boolean))];
-    if (!nicks.length) return;
+    const bulk = nicksBox.value.split(/[\n,;]+/).map(x => x.trim()).filter(Boolean);
+    const nicks = [...new Set([...nickBuf, ...bulk])];
+    if (!nicks.length) return toast('Введи хотя бы один ник', 'err');
     const sid = document.getElementById('nsq').value || null;
     const { error } = await sb.from('players').upsert(nicks.map(nick => ({ clan_id: clan.id, nick, squad_id: sid })),
       { onConflict: 'clan_id,nick', ignoreDuplicates: true });
     if (error) return alert(error.message);
+    nickBuf.length = 0; nicksBox.value = ''; renderNickChips();
     again();
   };
   initTiles(body.querySelector('#roster_tiles'), 'roster');
