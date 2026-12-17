@@ -1597,10 +1597,9 @@ body.map-lock{overflow:hidden}
 .qreward b{color:var(--tx);font-weight:600}
 @media(max-width:760px){.qsum{grid-template-columns:1fr}}
 /* Перетаскиваемые плитки дашборда */
-.db-tiles{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;align-items:start;margin-bottom:14px}
-.db-tile{position:relative;min-width:0;transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .22s ease,box-shadow .22s ease,border-color .22s ease}
-.db-tile{cursor:grab}
-.db-tile[hidden]{display:none}
+.db-tiles{display:flex;flex-wrap:wrap;align-items:flex-start;gap:14px;margin-bottom:14px;width:100%}
+.db-tile{position:relative;min-width:0;flex:0 0 auto;cursor:grab;transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .22s ease,box-shadow .22s ease,border-color .22s ease}
+.db-tile[hidden]{display:none!important}
 .db-tile:active{cursor:grabbing}
 .db-tile.dragging{opacity:.3;transform:scale(.97);box-shadow:none}
 .db-tile.drop-target{border-color:var(--ac);box-shadow:0 0 0 2px rgba(var(--ac-rgb),.35);transform:translateY(3px)}
@@ -1609,14 +1608,28 @@ body.map-lock{overflow:hidden}
 .db-tile-bar button{width:26px;height:26px;min-height:0;padding:0;display:grid;place-items:center;border:1px solid var(--bd);border-radius:6px;background:var(--in);color:var(--mut)}
 .db-tile-bar button:hover{color:var(--tx);border-color:var(--ac);background:rgba(var(--ac-rgb),.12)}
 .db-grip{cursor:grab}.db-grip:active{cursor:grabbing}
-.db-resize{position:absolute;right:5px;bottom:5px;z-index:3;width:26px;height:26px;display:grid;place-items:center;color:var(--mut);opacity:.3;cursor:nwse-resize;touch-action:none;transition:opacity .18s,color .18s}
-.db-tile:hover .db-resize{opacity:1}
-.db-resize:hover{color:var(--ac)}
-.db-tile.resizing{transition:none!important;user-select:none}
-.db-tile.resizing .db-resize{opacity:1;color:var(--ac)}
+/* Ручки ресайза: все 4 края и 4 угла — тянуть можно с любой стороны */
+.db-rz{position:absolute;z-index:4;touch-action:none}
+.db-rz-e,.db-rz-w{top:0;bottom:0;width:10px;cursor:ew-resize}
+.db-rz-e{right:-5px}.db-rz-w{left:-5px}
+.db-rz-n,.db-rz-s{left:0;right:0;height:10px;cursor:ns-resize}
+.db-rz-n{top:-5px}.db-rz-s{bottom:-5px}
+.db-rz-ne,.db-rz-nw,.db-rz-se,.db-rz-sw{width:18px;height:18px;z-index:5}
+.db-rz-ne{top:-7px;right:-7px;cursor:nesw-resize}
+.db-rz-nw{top:-7px;left:-7px;cursor:nwse-resize}
+.db-rz-se{bottom:-7px;right:-7px;cursor:nwse-resize}
+.db-rz-sw{bottom:-7px;left:-7px;cursor:nesw-resize}
+.db-rz:after{content:"";position:absolute;inset:0;border-radius:3px;background:transparent;transition:background .15s,box-shadow .15s}
+.db-rz-n:after,.db-rz-s:after{left:14px;right:14px;height:2px;top:4px;bottom:auto}
+.db-rz-e:after,.db-rz-w:after{top:14px;bottom:14px;width:2px;left:4px;right:auto}
+.db-rz-ne:after,.db-rz-nw:after,.db-rz-se:after,.db-rz-sw:after{inset:4px;width:10px;height:10px;border:2px solid var(--ac);border-radius:2px;background:var(--card)}
+.db-tile:hover .db-rz:after,.db-tile.resizing .db-rz:after{background:rgba(var(--ac-rgb),.75);box-shadow:0 0 8px rgba(var(--ac-rgb),.45)}
+.db-tile:hover .db-rz-ne:after,.db-tile:hover .db-rz-nw:after,.db-tile:hover .db-rz-se:after,.db-tile:hover .db-rz-sw:after,.db-tile.resizing .db-rz-ne:after,.db-tile.resizing .db-rz-nw:after,.db-tile.resizing .db-rz-se:after,.db-tile.resizing .db-rz-sw:after{background:var(--ac)}
+.db-tile.resizing{transition:none!important;user-select:none;z-index:6}
 .db-tile .db-card-head{padding-right:62px}
-.db-layout-side .db-tiles{grid-template-columns:1fr}
-@media(max-width:760px){.db-tiles .db-tile{grid-column:span 12!important}.db-tile-bar,.db-resize{opacity:1}}
+.db-layout-side .db-tiles{display:block}
+.db-layout-side .db-tile{width:100%!important;margin-left:0!important;margin-top:0!important}
+@media(max-width:760px){.db-tiles .db-tile{width:100%!important;margin-left:0!important;margin-top:0!important}.db-tile-bar{opacity:1}.db-rz:after{background:rgba(var(--ac-rgb),.65)!important}}
 /* Декор внутри кабинета */
 .main{position:relative;isolation:isolate}
 .main:before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
@@ -5929,67 +5942,112 @@ function seasonRange(d=new Date()){ const y=d.getUTCFullYear(); const q=Math.flo
 const DASH_LAYOUT_KEY = 'cp_dash_layout';
 const tileLayoutKey = key => key === 'dash' ? DASH_LAYOUT_KEY : 'cp_layout_' + key;
 function getTileLayout(key){ try { return JSON.parse(localStorage.getItem(tileLayoutKey(key)) || 'null'); } catch(e){ return null; } }
+function tileSpanPx(wrap, span){
+  const cols = 12, gap = 14, cw = Math.max(0, wrap.clientWidth - (cols - 1) * gap) / cols;
+  return Math.max(180, Math.round(cw * span + (span - 1) * gap));
+}
 function saveTileLayout(wrap, key){
   if(!wrap || !key) return;
-  const order=[...wrap.children].filter(e=>e.dataset.tile).map(e=>e.dataset.tile);
-  const sizes={}; [...wrap.children].forEach(e=>{ if(e.dataset.tile) sizes[e.dataset.tile]=e.style.gridColumn||'span 6'; });
-  try { localStorage.setItem(tileLayoutKey(key), JSON.stringify({order, sizes})); } catch(e){}
+  const order = [...wrap.children].filter(e => e.dataset.tile).map(e => e.dataset.tile);
+  const sizes = {};
+  [...wrap.children].forEach(e => {
+    if(!e.dataset.tile) return;
+    sizes[e.dataset.tile] = {
+      w: Math.round(e.getBoundingClientRect().width),
+      h: Math.round(e.getBoundingClientRect().height),
+      ml: parseFloat(e.style.marginLeft) || 0,
+      mt: parseFloat(e.style.marginTop) || 0
+    };
+  });
+  try { localStorage.setItem(tileLayoutKey(key), JSON.stringify({ order, sizes })); } catch(e){}
 }
 function applyTileLayout(wrap, key){
-  const lay=getTileLayout(key); if(!lay||!wrap) return;
-  const map={}; [...wrap.children].forEach(e=>{ if(e.dataset.tile) map[e.dataset.tile]=e; });
-  (lay.order||[]).forEach(id=>{ if(map[id]) wrap.appendChild(map[id]); });
-  Object.entries(lay.sizes||{}).forEach(([id,v])=>{ const el=map[id]; if(el) el.style.gridColumn=v; });
+  const lay = getTileLayout(key); if(!lay || !wrap) return;
+  const map = {}; [...wrap.children].forEach(e => { if(e.dataset.tile) map[e.dataset.tile] = e; });
+  (lay.order || []).forEach(id => { if(map[id]) wrap.appendChild(map[id]); });
+  Object.entries(lay.sizes || {}).forEach(([id, v]) => {
+    const el = map[id]; if(!el) return;
+    if(typeof v === 'string'){
+      const m = /span\s+(\d+)/.exec(v);
+      el.style.width = tileSpanPx(wrap, m ? Math.min(12, Math.max(1, +m[1])) : 6) + 'px';
+    } else {
+      if(v.w) el.style.width = Math.max(180, Math.min(v.w, wrap.clientWidth)) + 'px';
+      if(v.h) el.style.height = Math.max(80, v.h) + 'px';
+      if(v.ml) el.style.marginLeft = v.ml + 'px';
+      if(v.mt) el.style.marginTop = v.mt + 'px';
+    }
+    el.style.gridColumn = '';
+  });
 }
-const tileBar = () => `<div class="db-tile-bar"><button class="db-grip" title="?????????? ??????" aria-label="?????????? ??????">${svg(14, '<circle cx="9" cy="6" r=".6"/><circle cx="15" cy="6" r=".6"/><circle cx="9" cy="12" r=".6"/><circle cx="15" cy="12" r=".6"/><circle cx="9" cy="18" r=".6"/><circle cx="15" cy="18" r=".6"/>')}</button></div>`;
-const tileResize = () => `<div class="db-resize" title="???????? ?????, ????? ???????? ??????" aria-label="???????? ?????? ??????">${svg(16, '<path d="M14 10v10H4M20 4v10H10"/>')}</div>`;
+const tileBar = () => `<div class="db-tile-bar"><button class="db-grip" title="Переместить плитку" aria-label="Переместить плитку">${svg(14, '<circle cx="9" cy="6" r=".6"/><circle cx="15" cy="6" r=".6"/><circle cx="9" cy="12" r=".6"/><circle cx="15" cy="12" r=".6"/>')}</button></div>`;
+const tileResize = () => ['n','s','e','w','ne','nw','se','sw'].map(d => `<div class="db-rz db-rz-${d}" data-rz="${d}" title="Тяни край или угол — размер меняется плавно"></div>`).join('');
 function initTiles(wrap, key){
   if(!wrap) return;
-  applyTileLayout(wrap, key);
-  let dragging=null;
-  wrap.querySelectorAll('.db-tile').forEach(tile=>{
-    tile.addEventListener('dragstart', e=>{
-      if(e.target.closest('button,a,input,select,textarea,label,[contenteditable="true"],[data-drag-pid]') && !e.target.closest('.db-grip')){ e.preventDefault(); return; }
-      dragging=tile; tile.classList.add('dragging');
-      try { e.dataTransfer.effectAllowed='move'; e.dataTransfer.setData('text/plain', tile.dataset.tile || ''); } catch(err){}
-    });
-    tile.addEventListener('dragend', ()=>{
-      tile.classList.remove('dragging');
-      wrap.querySelectorAll('.db-tile').forEach(x=>x.classList.remove('drop-target'));
-      dragging=null; saveTileLayout(wrap, key);
-    });
-    tile.addEventListener('dragover', e=>{
-      if(!dragging || dragging===tile) return;
-      e.preventDefault(); e.dataTransfer.dropEffect='move';
-      wrap.querySelectorAll('.db-tile').forEach(x=>x.classList.remove('drop-target'));
-      tile.classList.add('drop-target');
-      const r=tile.getBoundingClientRect();
-      const after=(e.clientX-r.left)>r.width/2;
-      wrap.insertBefore(dragging, after?tile.nextSibling:tile);
-    });
-    tile.addEventListener('drop', e=>{ e.preventDefault(); tile.classList.remove('drop-target'); });
+  // Переводим стартовые span'ы в пиксели — так ресайз идёт по пикселям, без шагов сетки.
+  [...wrap.children].forEach(t => {
+    if(!t.dataset.tile) return;
+    const m = /span\s+(\d+)/.exec(t.style.gridColumn || '');
+    if(m){ t.style.width = tileSpanPx(wrap, Math.min(12, Math.max(1, +m[1]))) + 'px'; t.style.gridColumn = ''; }
   });
-  wrap.querySelectorAll('.db-resize').forEach(h=>{
-    h.addEventListener('pointerdown', e=>{
+  applyTileLayout(wrap, key);
+  let dragging = null;
+  wrap.querySelectorAll('.db-tile').forEach(tile => {
+    tile.addEventListener('dragstart', e => {
+      if(e.target.closest('button,a,input,select,textarea,label,[contenteditable="true"],[data-drag-pid],[data-rz]') && !e.target.closest('.db-grip')){ e.preventDefault(); return; }
+      dragging = tile; tile.classList.add('dragging');
+      try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', tile.dataset.tile || ''); } catch(err){}
+    });
+    tile.addEventListener('dragend', () => {
+      tile.classList.remove('dragging');
+      wrap.querySelectorAll('.db-tile').forEach(x => x.classList.remove('drop-target'));
+      dragging = null; saveTileLayout(wrap, key);
+    });
+    tile.addEventListener('dragover', e => {
+      if(!dragging || dragging === tile) return;
+      e.preventDefault(); e.dataTransfer.dropEffect = 'move';
+      wrap.querySelectorAll('.db-tile').forEach(x => x.classList.remove('drop-target'));
+      tile.classList.add('drop-target');
+      const r = tile.getBoundingClientRect();
+      const after = (e.clientX - r.left) > r.width / 2;
+      wrap.insertBefore(dragging, after ? tile.nextSibling : tile);
+    });
+    tile.addEventListener('drop', e => { e.preventDefault(); tile.classList.remove('drop-target'); });
+  });
+  wrap.querySelectorAll('.db-rz').forEach(h => {
+    h.addEventListener('pointerdown', e => {
       e.preventDefault(); e.stopPropagation();
-      const tile=h.closest('.db-tile');
-      const startX=e.clientX;
-      const startSpan=parseInt((tile.style.gridColumn||'span 6').replace('span','').trim())||6;
-      const step=Math.max(40,(wrap.clientWidth-154)/12+14);
+      const tile = h.closest('.db-tile'); if(!tile) return;
+      const dir = h.dataset.rz || '';
+      const startX = e.clientX, startY = e.clientY;
+      const startW = tile.offsetWidth, startH = tile.offsetHeight;
+      const ml = parseFloat(tile.style.marginLeft) || 0, mt = parseFloat(tile.style.marginTop) || 0;
+      const maxW = Math.max(180, wrap.clientWidth);
       tile.classList.add('resizing');
-      const move=ev=>{
-        const span=Math.max(3,Math.min(12,startSpan+Math.round((ev.clientX-startX)/step)));
-        tile.style.gridColumn='span '+span;
+      try { h.setPointerCapture(e.pointerId); } catch(err){}
+      const move = ev => {
+        const dx = ev.clientX - startX, dy = ev.clientY - startY;
+        if(dir.includes('e')) tile.style.width = Math.max(180, Math.min(maxW, startW + dx)) + 'px';
+        if(dir.includes('w')){
+          const w = Math.max(180, Math.min(maxW + ml, startW - dx));
+          tile.style.width = w + 'px';
+          tile.style.marginLeft = (ml + startW - w) + 'px';
+        }
+        if(dir.includes('s')) tile.style.height = Math.max(80, startH + dy) + 'px';
+        if(dir.includes('n')){
+          const nh = Math.max(80, startH - dy);
+          tile.style.height = nh + 'px';
+          tile.style.marginTop = (mt + startH - nh) + 'px';
+        }
       };
-      const up=()=>{
-        document.removeEventListener('pointermove',move);
-        document.removeEventListener('pointerup',up);
+      const up = () => {
+        document.removeEventListener('pointermove', move);
+        document.removeEventListener('pointerup', up);
         tile.classList.remove('resizing');
         saveTileLayout(wrap, key);
-        toast('?????? ?????? ????????');
+        toast('Расположение плиток сохранено');
       };
-      document.addEventListener('pointermove',move);
-      document.addEventListener('pointerup',up);
+      document.addEventListener('pointermove', move);
+      document.addEventListener('pointerup', up);
     });
   });
 }
