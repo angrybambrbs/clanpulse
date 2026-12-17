@@ -4002,9 +4002,19 @@ async function viewSearch() {
       <div class="row" style="margin-top:12px"><input id="onb_invite" placeholder="Код или ссылка приглашения"><button id="onb_join">Вступить</button></div>
       <p class="mut" id="onb_note" style="margin-top:6px"></p>
     </div>`;
+  const _totalClans = dir.data.length;
+  const _openClans = dir.data.filter(c => (c.open_slots||0) > 0).length;
+  const _verClans = dir.data.filter(c => c.verified_tier && c.verified_tier !== 'none').length;
+  const _avgRoster = _totalClans ? Math.round(dir.data.reduce((a,c)=>a+(c.roster_size||0),0)/_totalClans) : 0;
   body.innerHTML = `<div class="pg-head"><div><h1>Поиск клана</h1><p>Найди команду по требованиям, составу и активности.</p></div><div class="pg-head-actions"><button class="ghost" id="search_layout_reset" title="Сбросить расположение плиток">⟲ Плитки</button></div></div>
     <div class="db-tiles" id="search_tiles">
     ${welcome ? `<section class="db-tile" data-tile="welcome" draggable="true" style="grid-column:span 12">${tileBar()}${welcome}${tileResize()}</section>` : ''}
+    <section class="db-tile" data-tile="kpis" draggable="true" style="grid-column:span 12">${tileBar()}<div class="pg-kpis" style="margin:0">
+      <div class="pg-kpi b-blue"><span>Кланов в поиске</span><b style="color:var(--ac)">${_totalClans}</b></div>
+      <div class="pg-kpi b-green"><span>Есть свободные места</span><b style="color:var(--ok)">${_openClans}</b></div>
+      <div class="pg-kpi b-amber"><span>Проверенные</span><b style="color:var(--warn)">${_verClans}</b></div>
+      <div class="pg-kpi b-cyan"><span>Средний состав</span><b style="color:#06b6d4">${_avgRoster}</b></div>
+    </div>${tileResize()}</section>
     <section class="db-tile card" data-tile="search" draggable="true" style="grid-column:span 12">${tileBar()}<div class="sbar" style="margin:0">
       <input class="sq" data-f="q" placeholder="Поиск по названию" value="${esc(F.q)}">
       <button class="ghost" id="fbtn">${ICONS.gear} Фильтры <span class="badge" id="fcnt"></span></button>
