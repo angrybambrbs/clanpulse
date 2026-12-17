@@ -3725,6 +3725,10 @@ async function viewSiteSettings() {
   body.querySelectorAll('[data-newyear-toggle]').forEach(b => b.onclick = () => { localStorage.setItem('ny_theme_enabled', nyOn ? 'off' : 'on'); location.reload(); });
   const color = body.querySelector('[data-custom-color]');
   if (color) color.oninput = e => { applyCustom(e.target.value); body.querySelectorAll('[data-accent]').forEach(x => x.classList.toggle('on', false)); };
+
+  initTiles(body.querySelector('#site_tiles'), 'siteprefs');
+  const sr = body.querySelector('#site_layout_reset');
+  if (sr) sr.onclick = () => { try { localStorage.removeItem(tileLayoutKey('siteprefs')); } catch (e) {} viewSiteSettings(); toast('???????????? ?????? ????????'); };
 }
 async function viewProfile() {
   const body = document.getElementById('body');
