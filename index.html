@@ -10860,7 +10860,10 @@ async function viewEvents() {
       ${resultBlock}
       ${canEdit() ? `<div class="row"><button class="ghost" data-delev="${e.id}">Удалить</button>${e.series_id ? `<button class="ghost" data-delseries="${e.series_id}">Удалить серию</button>` : ''}</div>` : ''}</div>`;
   };
-  body.innerHTML = `<div class="card"><div class="top"><h2>Календарь</h2><div class="row">
+  body.innerHTML = `<div class="pg-head"><div><h1>События и турниры</h1><p>Календарь клана, дропы, турниры и RSVP.</p></div>
+    <div class="pg-head-actions"><button class="ghost" id="events_layout_reset" title="Сбросить расположение плиток">⟲ Плитки</button></div></div>
+    <div class="db-tiles" id="events_tiles">
+    <section class="db-tile card" data-tile="calendar" draggable="true" style="grid-column:span 12">${tileBar()}<div class="top"><h2>Календарь</h2><div class="row">
     <button class="ghost" id="cal_prev">←</button><b>${esc(title)}</b><button class="ghost" id="cal_next">→</button>
     <button class="ghost ${calMode==='week'?'on':''}" id="cal_week">Неделя</button><button class="ghost ${calMode==='month'?'on':''}" id="cal_month">Месяц</button>
     <button class="ghost" id="evn_new" ${canEdit() ? '' : 'disabled'}>+ Событие</button><button class="ghost" id="tour_new_btn" ${canEdit() ? '' : 'disabled'}>+ Турнир</button><button class="ghost" id="zone_new" ${canEdit() ? '' : 'disabled'}>+ Зона</button></div></div>
@@ -10868,9 +10871,14 @@ async function viewEvents() {
       <select id="cal_kind"><option value="all">Все типы</option>${Object.entries(EV_KIND).map(([k,v])=>`<option value="${k}" ${calKindFilter===k?'selected':''}>${esc(v)}</option>`).join('')}</select>
       <select id="cal_rsvp"><option value="all">Любой RSVP</option>${Object.entries(RSVP).map(([k,v])=>`<option value="${k}" ${calRsvpFilter===k?'selected':''}>Мой RSVP: ${esc(v)}</option>`).join('')}</select>
     </div>
-    <div class="calgrid ${calMode==='month'?'month':''}">${cells}</div></div>
-    ${dropsScheduleCard}${dropCard}${form}${tourCard}${zoneCard}
-    ${filtered.length ? filtered.map(card).join('') : `<div class="card empty"><div class="eico">${ICONS.cal}</div><h3>Событий нет</h3><p>Измени фильтры или создай новое событие.</p></div>`}`;
+    <div class="calgrid ${calMode==='month'?'month':''}">${cells}</div>${tileResize()}</section>
+    <section class="db-tile" data-tile="drops" draggable="true" style="grid-column:span 6">${tileBar()}${dropsScheduleCard}${tileResize()}</section>
+    <section class="db-tile" data-tile="dropmap" draggable="true" style="grid-column:span 6">${tileBar()}${dropCard}${tileResize()}</section>
+    ${form ? `<section class="db-tile" data-tile="event_form" draggable="true" style="grid-column:span 12">${tileBar()}${form}${tileResize()}</section>` : ''}
+    <section class="db-tile" data-tile="tournaments" draggable="true" style="grid-column:span 12">${tileBar()}${tourCard}${tileResize()}</section>
+    <section class="db-tile" data-tile="zone" draggable="true" style="grid-column:span 12">${tileBar()}${zoneCard}${tileResize()}</section>
+    <section class="db-tile" data-tile="list" draggable="true" style="grid-column:span 12">${tileBar()}${filtered.length ? filtered.map(card).join('') : `<div class="card empty"><div class="eico">${ICONS.cal}</div><h3>Событий нет</h3><p>Измени фильтры или создай новое событие.</p></div>`}${tileResize()}</section>
+    </div>`;
   document.getElementById('cal_prev').onclick = () => { calOffset--; viewEvents(); };
   document.getElementById('cal_next').onclick = () => { calOffset++; viewEvents(); };
   document.getElementById('cal_week').onclick = () => { calMode='week'; calOffset=0; viewEvents(); };
@@ -10954,6 +10962,9 @@ async function viewEvents() {
   const tadd=document.getElementById('t_add');
   if(tadd) tadd.onclick=async()=>{ const title=val('t_title').trim(); if(!title) return alert('Укажи название турнира'); const roster=[...body.querySelectorAll('[data-tp]:checked')].map(x=>({player_id:x.dataset.tp,nick:x.dataset.nick})); const rounds=val('t_rounds').split('\n').map(s=>s.trim()).filter(Boolean).map(text=>({text})); const mvpSelect=document.getElementById('t_mvp'); const mvpOpt=mvpSelect ? mvpSelect.selectedOptions[0] : null; const rec={text:val('t_recap').trim(),link:safeExternalURL(val('t_link').trim())}; const row={clan_id:clan.id,title,starts_at:val('t_dt')?new Date(val('t_dt')).toISOString():null,status:val('t_status')||'planned',format:val('t_format').trim(),roster,rounds,placement:numv('t_place'),result:val('t_result').trim(),mvp_player_id:mvpSelect && mvpSelect.value ? mvpSelect.value : null,mvp_nick:mvpOpt?.dataset.nick||null,recap:rec,created_by:user.id,updated_at:new Date().toISOString()}; const {error}=await sb.from('clan_tournaments').insert(row); if(error) return alert(error.message); auditLog('турнир сохранён',title); viewEvents(); };
   body.querySelectorAll('[data-tdel]').forEach(b=>b.onclick=async()=>{ if(!confirm('Удалить запись турнира?')) return; const {error}=await sb.from('clan_tournaments').delete().eq('id',b.dataset.tdel).eq('clan_id',clan.id); if(error) return alert(error.message); viewEvents(); });
+  initTiles(body.querySelector('#events_tiles'), 'events');
+  const evReset = body.querySelector('#events_layout_reset');
+  if (evReset) evReset.onclick = () => { try { localStorage.removeItem(tileLayoutKey('events')); } catch (e) {} viewEvents(); toast('???????????? ?????? ????????'); };
 }
 
 function openEventModal(e, by, mine, matches, slots = [], signups = [], names = {}){
