@@ -4002,12 +4002,16 @@ async function viewSearch() {
       <div class="row" style="margin-top:12px"><input id="onb_invite" placeholder="Код или ссылка приглашения"><button id="onb_join">Вступить</button></div>
       <p class="mut" id="onb_note" style="margin-top:6px"></p>
     </div>`;
-  body.innerHTML = welcome + `<div class="sbar">
+  body.innerHTML = `<div class="pg-head"><div><h1>Поиск клана</h1><p>Найди команду по требованиям, составу и активности.</p></div><div class="pg-head-actions"><button class="ghost" id="search_layout_reset" title="Сбросить расположение плиток">⟲ Плитки</button></div></div>
+    <div class="db-tiles" id="search_tiles">
+    ${welcome ? `<section class="db-tile" data-tile="welcome" draggable="true" style="grid-column:span 12">${tileBar()}${welcome}${tileResize()}</section>` : ''}
+    <section class="db-tile card" data-tile="search" draggable="true" style="grid-column:span 12">${tileBar()}<div class="sbar" style="margin:0">
       <input class="sq" data-f="q" placeholder="Поиск по названию" value="${esc(F.q)}">
       <button class="ghost" id="fbtn">${ICONS.gear} Фильтры <span class="badge" id="fcnt"></span></button>
       <div class="sbasic">${sel('tier', TIER_OPTS, 'Любой тир')}${sel('tpw', TPW_OPTS, 'Турниры')}${sel('faction', FACTIONS, 'Фракция')}</div>
     </div>
-    <p class="mut" id="rcount"></p><div class="clist" id="res"></div>
+    <p class="mut" id="rcount" style="margin-top:10px"></p><div class="clist" id="res"></div>${tileResize()}</section>
+    </div>
     <div class="scrim" id="fscrim" style="z-index:25"></div>
     <div class="sheet" id="sheet">
       <div class="row" style="justify-content:space-between;align-items:center;margin:0"><h2 style="margin:0">Фильтры</h2><button class="ghost" id="fclose">Закрыть</button></div>
@@ -4058,6 +4062,9 @@ async function viewSearch() {
   fscrim.onclick = () => toggle(false);
   document.getElementById('freset').onclick = () => { Object.assign(F, F0); viewSearch(); };
   paint();
+  initTiles(body.querySelector('#search_tiles'), 'search');
+  const sr = body.querySelector('#search_layout_reset');
+  if (sr) sr.onclick = () => { try { localStorage.removeItem(tileLayoutKey('search')); } catch (e) {} viewSearch(); toast('Расположение плиток сброшено'); };
 }
 
 function viewClanProfile(body, c, prof, applied) {
