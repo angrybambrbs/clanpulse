@@ -1600,6 +1600,7 @@ body.map-lock{overflow:hidden}
 .db-tiles{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;align-items:start;margin-bottom:14px}
 .db-tile{position:relative;min-width:0;transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .22s ease,box-shadow .22s ease,border-color .22s ease}
 .db-tile{cursor:grab}
+.db-tile[hidden]{display:none}
 .db-tile:active{cursor:grabbing}
 .db-tile.dragging{opacity:.3;transform:scale(.97);box-shadow:none}
 .db-tile.drop-target{border-color:var(--ac);box-shadow:0 0 0 2px rgba(var(--ac-rgb),.35);transform:translateY(3px)}
@@ -5925,7 +5926,7 @@ function initTiles(wrap, key){
   let dragging=null;
   wrap.querySelectorAll('.db-tile').forEach(tile=>{
     tile.addEventListener('dragstart', e=>{
-      if(e.target.closest('button,a,input,select,textarea,label,[contenteditable="true"]') && !e.target.closest('.db-grip')){ e.preventDefault(); return; }
+      if(e.target.closest('button,a,input,select,textarea,label,[contenteditable="true"],[data-drag-pid]') && !e.target.closest('.db-grip')){ e.preventDefault(); return; }
       dragging=tile; tile.classList.add('dragging');
       try { e.dataTransfer.effectAllowed='move'; e.dataTransfer.setData('text/plain', tile.dataset.tile || ''); } catch(err){}
     });
@@ -6326,12 +6327,13 @@ async function viewRoster() {
     <div class="row" style="margin-bottom:0">${orphan.map(m => `<span class="chip">${esc(m.display_name || memberNick(m, profiles) || 'без имени')}</span>`).join('')}</div>
     ${canEdit() ? '<button id="rsync" style="margin-top:10px">Добавить в состав</button>' : ''}
     ${sync.error ? `<p class="err" style="margin-top:8px">${esc(sync.error)}</p>` : ''}</div>` : '';
+  const tileReset = '<button class="ghost roster-reset" title="Сбросить расположение плиток">⟲ Плитки</button>';
   const viewHead = pgHead('Отряды', canEdit() ? 'Перетаскивай игроков между отрядами и лавкой. Крестик ✕ в строке — убрать игрока из отряда.' : 'Расстановка игроков по отрядам на каждой карте, со статистикой и баррикадами.',
-      canEdit() ? `<button class="ghost" id="sq_mode">${ICONS.gear} Управление</button>` : '');
+      (canEdit() ? `<button class="ghost" id="sq_mode">${ICONS.gear} Управление</button>` : '') + tileReset);
   const manageHead = pgHead('Управление отрядами', `Перетаскивай игроков между отрядами и лавкой. Максимум ${SQ_CAP} отрядов на карте.`,
       `<button class="ghost" id="sq_new">${ICONS.plus} Новый отряд</button><button class="ghost" id="sq_copy">${ICONS.file} Копировать</button>
        <button class="ghost" id="sq_clear">${ICONS.x} Очистить</button><button class="ghost" id="sq_all">${ICONS.x} Очистить всё</button>
-       <button class="ghost" id="sq_back">${ICONS.list} К отрядам</button>`);
+       <button class="ghost" id="sq_back">${ICONS.list} К отрядам</button>` + tileReset);
   const sqCards = squads.map((x, i) => {
     const color = SQ_COLORS[i % SQ_COLORS.length], mem = active.filter(p => p.squad_id === x.id), s = sqStats(x.id);
     return `<div class="sq2" data-drop-squad="${x.id}" style="--sq:${color}"><div class="sq2-top">
@@ -6363,41 +6365,44 @@ async function viewRoster() {
   const barrCard = `<div class="card"><h2 style="font-size:12px;margin:0 0 8px;color:var(--mut);text-transform:uppercase;letter-spacing:.12em">Баррикады по карте</h2>
     <div class="pg-bar" style="margin:0">${barricades.map((b, i) => `<span class="chip">${esc(b)}: ${i === 4 ? squads.filter(s => (s.name || '').toLowerCase().includes('ралик')).length : 0}</span>`).join('')}</div></div>`;
   body.innerHTML = `<div id="sq_head_view">${viewHead}</div><div id="sq_head_manage" hidden>${manageHead}</div>
-    <div class="pg-bar"><button class="chip on" data-sqtab="view">Отряды</button><span class="spacer"></span>
-      <button class="ghost" id="sq_png">${ICONS.file} PNG</button></div>
-    <div id="sq_view">
-      <div class="pg-kpis">
+    <div class="db-tiles" id="roster_tiles">
+    <section class="db-tile card" data-tile="bar" data-sqmode="all" draggable="true" style="grid-column:span 12">${tileBar()}
+      <div class="pg-bar"><button class="chip on" data-sqtab="view">Отряды</button><span class="spacer"></span>
+        <button class="ghost" id="sq_png">${ICONS.file} PNG</button></div>${tileResize()}</section>
+    <section class="db-tile" data-tile="kpis" data-sqmode="view" draggable="true" style="grid-column:span 12">${tileBar()}
+      <div class="pg-kpis" style="margin-bottom:0">
         <div class="pg-kpi b-blue"><span>Игроков всего</span><b style="color:var(--ac)">${active.length}</b></div>
         <div class="pg-kpi b-green"><span>Назначено в отряды</span><b style="color:var(--ok)">${assigned}</b></div>
         <div class="pg-kpi b-red"><span>На лавке</span><b style="color:var(--bad)">${bench}</b></div>
-        <div class="pg-kpi b-cyan"><span>Заполнение</span><b style="color:#06b6d4">${fill}%</b></div></div>
-      ${barrCard}
-      ${syncCard}
+        <div class="pg-kpi b-cyan"><span>Заполнение</span><b style="color:#06b6d4">${fill}%</b></div></div>${tileResize()}</section>
+    <section class="db-tile" data-tile="barricades" data-sqmode="view" draggable="true" style="grid-column:span 6">${tileBar()}${barrCard}${tileResize()}</section>
+    ${syncCard ? `<section class="db-tile" data-tile="sync" data-sqmode="view" draggable="true" style="grid-column:span 6">${tileBar()}${syncCard}${tileResize()}</section>` : ''}
+    <section class="db-tile card" data-tile="squads" data-sqmode="view" draggable="true" style="grid-column:span 12">${tileBar()}
       <div class="pg-main"><div class="sq2-grid">${squads.length ? sqCards : '<p class="mut">Отрядов пока нет.</p>'}</div>
         <aside class="lobby2" data-drop-squad="none"><h3><span>Лавка</span><span>${lobby.length} игроков</span></h3>
-          ${lobby.length ? lobby.map(lrow).join('') : '<p class="mut">Все в отрядах.</p>'}</aside></div>
-    </div>
-    <div id="sq_manage" hidden>
-      <div class="pg-bar"><span class="chip on">Отряды</span><span class="spacer"></span><span class="chip">Отрядов: ${squads.length} / ${SQ_CAP}</span></div>
-      <div class="card" id="sq_newform" hidden><div class="row"><input id="sqn" placeholder="Название отряда" aria-label="Название отряда"><button id="sqa">Создать</button></div></div>
+          ${lobby.length ? lobby.map(lrow).join('') : '<p class="mut">Все в отрядах.</p>'}</aside></div>${tileResize()}</section>
+    <section class="db-tile card" data-tile="manage_form" data-sqmode="edit" draggable="true" style="grid-column:span 12" hidden>${tileBar()}
+      <div id="sq_newform" hidden><div class="row"><input id="sqn" placeholder="Название отряда" aria-label="Название отряда"><button id="sqa">Создать</button></div></div>${tileResize()}</section>
+    <section class="db-tile card" data-tile="manage_squads" data-sqmode="edit" draggable="true" style="grid-column:span 12" hidden>${tileBar()}
+      <div class="pg-bar" style="margin-top:0"><span class="chip on">Отряды</span><span class="spacer"></span><span class="chip">Отрядов: ${squads.length} / ${SQ_CAP}</span></div>
       <div class="pg-main"><div class="sq2-grid">${squads.length ? manageCards : '<p class="mut">Отрядов пока нет.</p>'}
         ${squads.length < SQ_CAP ? `<div class="sq-new" id="sq_newcard"><span>＋</span><span>Новый отряд</span><span class="mut">Слот ${squads.length + 1} / ${SQ_CAP}</span></div>` : ''}</div>
         <aside class="lobby2"><h3><span>Свободные игроки (лавка)</span><span>${lobby.length} игроков</span></h3>
           <input class="lsearch" id="lsearch" placeholder="Поиск игрока…" aria-label="Поиск по лавке">
-          <div id="llist">${lobby.length ? lobby.map(lrow).join('') : '<p class="mut">Все в отрядах.</p>'}</div></aside></div>
-    </div>
-    <div class="card"><h2>Добавить игроков</h2>
+          <div id="llist">${lobby.length ? lobby.map(lrow).join('') : '<p class="mut">Все в отрядах.</p>'}</div></aside></div>${tileResize()}</section>
+    <section class="db-tile card" data-tile="add" data-sqmode="all" draggable="true" style="grid-column:span 6">${tileBar()}<h2>Добавить игроков</h2>
       <textarea id="nicks" aria-label="Ники игроков, по одному на строку" placeholder="По одному нику на строку"></textarea>
-      <div class="row" style="margin-top:8px"><select id="nsq">${opts('')}</select><button id="add">Добавить</button></div></div>
-    <div class="card"><h2>Поиск по составу</h2>
+      <div class="row" style="margin-top:8px"><select id="nsq">${opts('')}</select><button id="add">Добавить</button></div>${tileResize()}</section>
+    <section class="db-tile card" data-tile="search" data-sqmode="all" draggable="true" style="grid-column:span 6">${tileBar()}<h2>Поиск по составу</h2>
       <div class="sbar"><input id="r_q" class="sq" placeholder="Ник игрока" aria-label="Поиск по нику" value="${esc(RS.q)}">
       <select id="r_rank">${selOpts(CLAN_RANKS, RS.rank, 'Любое звание')}</select>
       <select id="r_squad">${sqFilter}</select>
       <select id="r_faction">${selOpts(FACTIONS, RS.faction, 'Все фракции')}</select>
       <button class="chip ${RS.inactive ? 'on' : ''}" id="r_inactive">Убранные</button></div>
-      <p class="mut" id="r_count"></p></div>
-    <div class="card wrap"><h2>Состав (${active.length})</h2>${canEdit() ? '<p class="mut" style="font-size:12px">Звание и фракцию можно поменять в одноимённых столбцах таблицы — у игроков, привязавших Discord.</p>' : ''}<table>
-    <tr><th>Игрок</th><th>Звание</th><th>Фракция</th><th>Отряд</th><th>Статус</th><th>Снаряга</th><th></th></tr><tbody id="r_rows"></tbody></table></div>`;
+      <p class="mut" id="r_count"></p>${tileResize()}</section>
+    <section class="db-tile card wrap" data-tile="table" data-sqmode="all" draggable="true" style="grid-column:span 12">${tileBar()}<h2>Состав (${active.length})</h2>${canEdit() ? '<p class="mut" style="font-size:12px">Звание и фракцию можно поменять в одноимённых столбцах таблицы — у игроков, привязавших Discord.</p>' : ''}<table>
+    <tr><th>Игрок</th><th>Звание</th><th>Фракция</th><th>Отряд</th><th>Статус</th><th>Снаряга</th><th></th></tr><tbody id="r_rows"></tbody></table>${tileResize()}</section>
+    </div>`;
   const rowsHost = document.getElementById('r_rows');
   wirePl(body); // клики по никам в карточках отрядов и лавке
   const paint = () => {
@@ -6477,8 +6482,7 @@ async function viewRoster() {
   paint();
   const again = async () => { const y = scrollY; await viewRoster(); scrollTo(0, y); };
   const setSqTab = mode => {
-    document.getElementById('sq_view').hidden = mode !== 'view';
-    document.getElementById('sq_manage').hidden = mode !== 'edit';
+    body.querySelectorAll('#roster_tiles [data-sqmode]').forEach(t => { t.hidden = t.dataset.sqmode !== 'all' && t.dataset.sqmode !== mode; });
     document.getElementById('sq_head_view').hidden = mode !== 'view';
     document.getElementById('sq_head_manage').hidden = mode !== 'edit';
     body.querySelectorAll('[data-sqtab]').forEach(b => b.classList.toggle('on', b.dataset.sqtab === mode));
@@ -6629,8 +6633,7 @@ async function viewRoster() {
     });
   };
   if (canEdit()) {
-    wireDrag(document.getElementById('sq_view'));
-    wireDrag(document.getElementById('sq_manage'));
+    wireDrag(body.querySelector('#roster_tiles'));
     body.querySelectorAll('[data-drop-slot]').forEach(z => {
       z.addEventListener('dragover', e => { e.preventDefault(); z.classList.add('slot-target'); });
       z.addEventListener('dragleave', () => z.classList.remove('slot-target'));
@@ -6723,6 +6726,11 @@ async function viewRoster() {
     if (error) return alert(error.message);
     again();
   };
+  initTiles(body.querySelector('#roster_tiles'), 'roster');
+  body.querySelectorAll('.roster-reset').forEach(r => r.onclick = () => {
+    try { localStorage.removeItem(tileLayoutKey('roster')); } catch (e) {}
+    viewRoster(); toast('Расположение плиток сброшено');
+  });
 }
 async function viewMatch() {
   const body = document.getElementById('body');
