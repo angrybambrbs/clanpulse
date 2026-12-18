@@ -808,18 +808,18 @@ button.danger:hover{box-shadow:0 0 18px rgba(225,29,72,.45)}
 .land-foot a{color:var(--mut);text-decoration:none;border-bottom:1px dotted var(--bd2);margin:0 3px}
 .land-foot a:hover{color:var(--ac2);border-color:var(--ac2)}
 /* Окно предпросмотра темы */
-.theme-intro{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(4,8,18,.72);backdrop-filter:blur(10px)}
+.theme-intro{position:fixed;inset:0;z-index:120;display:flex;align-items:stretch;justify-content:stretch;padding:0;background:rgba(4,8,18,.92);backdrop-filter:blur(10px)}
 .theme-intro[hidden]{display:none}
-.theme-intro-box{width:min(1280px,100%);max-height:88vh;overflow:auto;border:1px solid var(--bd2);border-radius:24px;background:linear-gradient(180deg,rgba(var(--ac-rgb),.10),transparent 28%),var(--card);box-shadow:0 24px 70px rgba(0,0,0,.45);padding:18px clamp(14px,2.5vw,22px)}
+.theme-intro-box{width:100%;max-width:none;min-height:100dvh;max-height:100dvh;overflow:auto;border:0;border-radius:0;background:linear-gradient(180deg,rgba(var(--ac-rgb),.10),transparent 28%),var(--card);box-shadow:none;padding:24px clamp(18px,4vw,48px);display:flex;flex-direction:column}
 .theme-intro-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:14px}
 .theme-intro-kicker{font:700 11px 'Exo 2';letter-spacing:.16em;text-transform:uppercase;color:var(--ac2)}
 .theme-intro h2{margin:4px 0 6px;font:400 clamp(24px,4vw,36px) 'Russo One','Exo 2',sans-serif;line-height:1.1}
 .theme-intro .sub{margin:0;color:var(--mut);font-size:14px;line-height:1.6}
-.theme-intro-layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,.7fr);gap:16px;align-items:start}
+.theme-intro-layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,.7fr);gap:16px;align-items:start;flex:1;min-height:0}
 .theme-intro-preview{border:1px solid var(--bd2);border-radius:18px;overflow:hidden;background:var(--bg);min-height:420px;position:relative;box-shadow:inset 0 0 0 1px rgba(255,255,255,.03)}
 .theme-intro-preview-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-bottom:1px solid var(--bd);background:rgba(var(--ac-rgb),.06);font-size:11px;color:var(--mut)}
 .theme-intro-preview-head b{color:var(--tx)}
-.theme-intro-viewport{position:relative;height:min(60vh,600px);overflow:hidden;background:var(--bg);pointer-events:none;user-select:none}
+.theme-intro-viewport{position:relative;height:calc(100dvh - 210px);min-height:600px;overflow:hidden;background:var(--bg);pointer-events:none;user-select:none}
 .theme-intro-viewport .theme-intro-scale{position:absolute;left:0;top:0;width:1280px;transform-origin:top left}
 .theme-intro-viewport .land{min-height:100%;max-width:none;width:100%}
 .theme-intro-viewport *{pointer-events:none!important}
@@ -847,7 +847,7 @@ button.danger:hover{box-shadow:0 0 18px rgba(225,29,72,.45)}
 .theme-intro-note{margin-top:10px;font-size:12px;color:var(--mut);line-height:1.5}
 .theme-intro-winter{margin:10px 0 0;display:flex;gap:8px;align-items:center}
 .theme-intro-winter button{width:100%}
-@media(max-width:900px){.theme-intro-layout{grid-template-columns:1fr}.theme-intro-viewport{height:min(48vh,420px)}}
+@media(max-width:900px){.theme-intro-layout{grid-template-columns:1fr}.theme-intro-viewport{height:min(56vh,520px)}}
 /* Окно предпросмотра на главной (полный экран) */
 .cp-demo{position:fixed;inset:0;z-index:80;display:flex;align-items:stretch;justify-content:stretch;padding:0;background:rgba(5,4,18,.92);backdrop-filter:blur(8px)}
 .cp-demo[hidden]{display:none}
@@ -2956,8 +2956,7 @@ function showLanding(errText, invited) {
       const markers = [
         clone.querySelector('.land-bento'),
         clone.querySelector('[data-stat="events"]'),
-        clone.querySelector('.cp-pulse'),
-        clone.querySelector('.land-cta-sec')
+        clone.querySelector('.cp-pulse')
       ].filter(Boolean);
       if (markers.length) {
         const baseTop = clone.getBoundingClientRect().top;
@@ -2967,13 +2966,14 @@ function showLanding(errText, invited) {
       } else {
         h = Math.max(900, Math.ceil(vh / (vw / 1280)));
       }
-      // Заполняем область превью по ширине; показываем верх страницы (герой + статистика).
-      const scale = vw / 1280;
+      // Показываем герой + реальную статистику целиком, без сильного сжатия.
+      const scale = Math.min(vw / 1280, vh / h);
       scaleHost.style.transform = `scale(${scale})`;
       scaleHost.style.height = h + 'px';
       const scaledW = 1280 * scale;
+      const scaledH = h * scale;
       scaleHost.style.left = Math.max(0, (vw - scaledW) / 2) + 'px';
-      scaleHost.style.top = '0px';
+      scaleHost.style.top = Math.max(0, (vh - scaledH) / 2) + 'px';
       viewport.scrollTop = 0;
     };
     syncScale(); window.addEventListener('resize', syncScale);
