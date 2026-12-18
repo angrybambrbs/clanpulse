@@ -819,9 +819,9 @@ button.danger:hover{box-shadow:0 0 18px rgba(225,29,72,.45)}
 .theme-intro-preview{border:1px solid var(--bd2);border-radius:18px;overflow:hidden;background:var(--bg);min-height:420px;position:relative;box-shadow:inset 0 0 0 1px rgba(255,255,255,.03)}
 .theme-intro-preview-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-bottom:1px solid var(--bd);background:rgba(var(--ac-rgb),.06);font-size:11px;color:var(--mut)}
 .theme-intro-preview-head b{color:var(--tx)}
-.theme-intro-viewport{position:relative;height:min(42vh,420px);overflow:hidden;background:var(--bg);pointer-events:none;user-select:none}
+.theme-intro-viewport{position:relative;height:min(60vh,600px);overflow:hidden;background:var(--bg);pointer-events:none;user-select:none}
 .theme-intro-viewport .theme-intro-scale{position:absolute;left:0;top:0;width:1280px;transform-origin:top left}
-.theme-intro-viewport .land{min-height:100%}
+.theme-intro-viewport .land{min-height:100%;max-width:none;width:100%}
 .theme-intro-viewport *{pointer-events:none!important}
 .theme-sweep{position:absolute;inset:0;z-index:30;pointer-events:none;overflow:hidden}
 .theme-sweep .old{position:absolute;inset:0;background:var(--sweep-old-bg, var(--bg));}
@@ -847,7 +847,7 @@ button.danger:hover{box-shadow:0 0 18px rgba(225,29,72,.45)}
 .theme-intro-note{margin-top:10px;font-size:12px;color:var(--mut);line-height:1.5}
 .theme-intro-winter{margin:10px 0 0;display:flex;gap:8px;align-items:center}
 .theme-intro-winter button{width:100%}
-@media(max-width:900px){.theme-intro-layout{grid-template-columns:1fr}.theme-intro-viewport{height:min(34vh,300px)}}
+@media(max-width:900px){.theme-intro-layout{grid-template-columns:1fr}.theme-intro-viewport{height:min(48vh,420px)}}
 /* Окно предпросмотра на главной (полный экран) */
 .cp-demo{position:fixed;inset:0;z-index:80;display:flex;align-items:stretch;justify-content:stretch;padding:0;background:rgba(5,4,18,.92);backdrop-filter:blur(8px)}
 .cp-demo[hidden]{display:none}
@@ -2967,14 +2967,13 @@ function showLanding(errText, invited) {
       } else {
         h = Math.max(900, Math.ceil(vh / (vw / 1280)));
       }
-      // Вписываем весь выбранный блок в область превью (без обрезки низа).
-      const scale = Math.min(vw / 1280, vh / h);
+      // Заполняем область превью по ширине; показываем верх страницы (герой + статистика).
+      const scale = vw / 1280;
       scaleHost.style.transform = `scale(${scale})`;
       scaleHost.style.height = h + 'px';
       const scaledW = 1280 * scale;
-      const scaledH = h * scale;
       scaleHost.style.left = Math.max(0, (vw - scaledW) / 2) + 'px';
-      scaleHost.style.top = Math.max(0, (vh - scaledH) / 2) + 'px';
+      scaleHost.style.top = '0px';
       viewport.scrollTop = 0;
     };
     syncScale(); window.addEventListener('resize', syncScale);
