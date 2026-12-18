@@ -808,47 +808,35 @@ button.danger:hover{box-shadow:0 0 18px rgba(225,29,72,.45)}
 .land-foot a{color:var(--mut);text-decoration:none;border-bottom:1px dotted var(--bd2);margin:0 3px}
 .land-foot a:hover{color:var(--ac2);border-color:var(--ac2)}
 /* Первое знакомство с темами */
-.theme-intro{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(4,8,18,.72);backdrop-filter:blur(10px)}
+.theme-intro{position:fixed;right:18px;bottom:18px;z-index:120;width:min(420px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;border:1px solid var(--bd2);border-radius:22px;background:linear-gradient(180deg,rgba(var(--ac-rgb),.12),transparent 30%),rgba(10,16,32,.88);backdrop-filter:blur(14px);box-shadow:0 24px 70px rgba(0,0,0,.45);padding:18px}
 .theme-intro[hidden]{display:none}
-.theme-intro-box{width:min(920px,100%);max-height:92vh;overflow:auto;border:1px solid var(--bd2);border-radius:24px;background:linear-gradient(180deg,rgba(var(--ac-rgb),.10),transparent 28%),var(--card);box-shadow:0 24px 70px rgba(0,0,0,.45);padding:22px clamp(16px,4vw,28px)}
-.theme-intro-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:14px}
+.theme-intro-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:10px}
 .theme-intro-kicker{font:700 11px 'Exo 2';letter-spacing:.16em;text-transform:uppercase;color:var(--ac2)}
-.theme-intro h2{margin:4px 0 6px;font:400 clamp(24px,4vw,38px) 'Russo One','Exo 2',sans-serif;line-height:1.1}
-.theme-intro .sub{margin:0;color:var(--mut);font-size:14px;line-height:1.6}
-.theme-intro-layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(260px,.8fr);gap:16px;align-items:stretch}
-.theme-intro-preview{border:1px solid var(--bd2);border-radius:18px;overflow:hidden;background:var(--bg);min-height:320px;position:relative;box-shadow:inset 0 0 0 1px rgba(255,255,255,.03)}
-.theme-intro-preview .tip{position:absolute;left:14px;top:14px;z-index:2;padding:7px 10px;border-radius:999px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.12);color:#fff;font-size:11px;font-weight:700;letter-spacing:.04em;backdrop-filter:blur(6px)}
-.theme-intro-mock{padding:18px;display:grid;gap:12px;min-height:320px;align-content:start;background:radial-gradient(700px 260px at 90% -40px,rgba(var(--ac-rgb),.28),transparent 60%),radial-gradient(500px 220px at -60px 100%,rgba(244,63,94,.10),transparent 60%),var(--bg);transition:background .45s ease,color .45s ease}
-.theme-intro-mock .mock-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.theme-intro-mock .mock-brand{display:flex;align-items:center;gap:10px;font:400 18px 'Russo One','Exo 2',sans-serif}
-.theme-intro-mock .mock-brand i{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,var(--btn1),var(--btn2));color:#fff;box-shadow:var(--glow)}
-.theme-intro-mock .mock-pill{padding:7px 10px;border-radius:999px;background:rgba(var(--ac-rgb),.14);border:1px solid rgba(var(--ac-rgb),.3);color:var(--ac2);font-size:11px;font-weight:700}
-.theme-intro-mock .mock-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.theme-intro-mock .mock-kpi{padding:14px;border-radius:14px;background:linear-gradient(180deg,rgba(var(--ac-rgb),.10),transparent 60%),var(--card);border:1px solid var(--bd2)}
-.theme-intro-mock .mock-kpi span{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
-.theme-intro-mock .mock-kpi b{display:block;margin-top:4px;font:400 28px 'Russo One',sans-serif;color:var(--ac2)}
-.theme-intro-mock .mock-card{padding:14px;border-radius:16px;background:var(--card);border:1px solid var(--bd2)}
-.theme-intro-mock .mock-row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--bd);font-size:13px}
-.theme-intro-mock .mock-row:first-of-type{border-top:0;padding-top:0}
-.theme-intro-mock .mock-bar{height:8px;border-radius:999px;background:rgba(var(--ac-rgb),.14);overflow:hidden;margin-top:10px}
-.theme-intro-mock .mock-bar i{display:block;height:100%;width:72%;background:linear-gradient(90deg,var(--btn1),var(--ac2));border-radius:999px}
-.theme-intro-side{border:1px solid var(--bd);border-radius:18px;background:var(--in);padding:16px}
-.theme-intro-side h3{margin:0 0 8px;font:600 18px 'Exo 2',sans-serif}
-.theme-intro-side p{margin:0 0 12px;color:var(--mut);font-size:13px;line-height:1.6}
+.theme-intro h2{margin:4px 0 6px;font:400 28px 'Russo One','Exo 2',sans-serif;line-height:1.1}
+.theme-intro .sub{margin:0;color:var(--mut);font-size:13px;line-height:1.6}
+.theme-intro-name{display:inline-flex;align-items:center;gap:8px;margin:12px 0 10px;padding:8px 12px;border-radius:999px;background:rgba(var(--ac-rgb),.14);border:1px solid rgba(var(--ac-rgb),.32);color:var(--tx);font-size:13px;font-weight:700}
+.theme-intro-name i{width:10px;height:10px;border-radius:50%;background:var(--ac);box-shadow:0 0 0 4px rgba(var(--ac-rgb),.16)}
 .theme-intro-swatches{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-.theme-intro-sw{width:40px;height:40px;border-radius:12px;border:2px solid transparent;cursor:pointer;position:relative;transition:transform .15s,border-color .15s,box-shadow .15s}
+.theme-intro-sw{width:38px;height:38px;border-radius:12px;border:2px solid transparent;cursor:pointer;position:relative;transition:transform .15s,border-color .15s,box-shadow .15s}
 .theme-intro-sw:hover{transform:translateY(-2px)}
 .theme-intro-sw.on{border-color:var(--tx);box-shadow:0 0 0 3px rgba(var(--ac-rgb),.18)}
-.theme-intro-sw small{position:absolute;left:50%;top:calc(100% + 6px);transform:translateX(-50%);font-size:9px;color:var(--mut);white-space:nowrap;pointer-events:none}
-.theme-intro-custom{display:flex;gap:8px;align-items:center;margin:18px 0 12px}
+.theme-intro-custom{display:flex;gap:8px;align-items:center;margin:8px 0 12px}
 .theme-intro-custom input[type=color]{width:44px;height:40px;padding:2px;border:1px solid var(--bd);border-radius:10px;background:var(--in);cursor:pointer}
 .theme-intro-custom input[type=text]{flex:1;min-width:0;font-family:monospace}
-.theme-intro-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.theme-intro-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 .theme-intro-actions button{border-radius:10px;padding:10px 16px}
-.theme-intro-note{margin-top:10px;font-size:12px;color:var(--mut)}
-@media(max-width:860px){.theme-intro-layout{grid-template-columns:1fr}.theme-intro-preview{min-height:260px}.theme-intro-mock{min-height:260px}}
-@media(max-width:560px){.theme-intro-mock .mock-kpis{grid-template-columns:1fr}}
-/* Режим обучения на клане обучения */
+.theme-intro-note{margin-top:10px;font-size:12px;color:var(--mut);line-height:1.5}
+.theme-sweep{position:fixed;inset:-25%;z-index:115;pointer-events:none;opacity:0}
+.theme-sweep.go{animation:themeSweep .95s cubic-bezier(.4,0,.2,1) forwards}
+.theme-sweep::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.0) 46%,rgba(var(--ac-rgb),.35) 49.2%,rgba(255,255,255,.95) 50%,rgba(var(--ac-rgb),.35) 50.8%,rgba(255,255,255,0) 54%,transparent 58%);transform:translateX(-140%) skewX(-8deg)}
+.theme-sweep.go::before{animation:themeSweepLine .95s cubic-bezier(.4,0,.2,1) forwards}
+.theme-sweep .old{position:absolute;inset:25%;background:var(--sweep-old-bg, var(--bg));clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
+.theme-sweep.go .old{animation:themeSweepOld .95s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes themeSweepOld{0%{clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}100%{clip-path:polygon(140% -20%,140% -20%,120% 120%,-20% 140%)}}
+@keyframes themeSweepLine{0%{transform:translateX(-140%) skewX(-8deg);opacity:.2}15%{opacity:1}100%{transform:translateX(140%) skewX(-8deg);opacity:.8}}
+@keyframes themeSweep{0%{opacity:1}90%{opacity:1}100%{opacity:0}}
+@media(max-width:700px){.theme-intro{left:12px;right:12px;bottom:12px;width:auto}}
+/* Режим обучения на клане обучения *//* Режим обучения на клане обучения */
 .cp-demo{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(5,4,18,.82);backdrop-filter:blur(10px)}
 .cp-demo[hidden]{display:none}
 .cp-demo-box{width:min(1280px,100%);max-height:94vh;overflow:auto;background:var(--card);border:1px solid var(--bd2);border-radius:20px;padding:18px clamp(14px,3vw,24px);box-shadow:var(--shadow)}
@@ -2813,7 +2801,7 @@ function showLanding(errText, invited) {
       <svg class="dc d3" data-reveal viewBox="0 0 200 60"><path d="M0 30h40l10-20 10 40 10-40 10 40 10-20h110" fill="none" stroke="currentColor"/></svg>
       <div class="dc d4"></div><div class="dc d5"></div>
     </div>
-    <nav class="land-nav"><div class="logo"><i class="logo-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6"/><circle cx="20" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg></i><span>ClanPulse</span><b class="cp-build">v22.101</b></div>
+    <nav class="land-nav"><div class="logo"><i class="logo-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6"/><circle cx="20" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg></i><span>ClanPulse</span><b class="cp-build">v22.102</b></div>
       <div class="land-links nav-links"><a data-reveal href="#land-features">Что внутри</a><a data-reveal href="#land-systems">Системы и показатели</a><a data-reveal href="#land-flow">Как это работает</a><a data-reveal href="#land-hooks">Хуки и психология</a><a data-reveal href="#land-updates">Обновления</a></div>
       <div class="lbtns">${back}<button class="ghost feedback-btn" data-feedback-open data-feedback-kind="bug" title="Нашли баг?" aria-label="Нашли баг?">🐞<span class="lbl"> Нашли баг?</span></button><button class="ghost" data-sfx-toggle aria-label="Звуки кнопок" title="Звуки кнопок">${sfxOn ? ICONS.sound : ICONS.mute}</button><button class="ghost" data-max-toggle aria-label="Крупный текст" title="Крупный текст">[М]</button>
         <button class="ghost" data-snow-toggle aria-pressed="${(typeof cpSnowOn === 'function' ? cpSnowOn() : true) ? 'true' : 'false'}" title="Отключить снег" aria-label="Отключить снег">❄</button>
@@ -2883,7 +2871,7 @@ function showLanding(errText, invited) {
         <ul class="upd-list">${c.list.map(x => `<li>${esc(x)}</li>`).join('')}</ul></article>`).join('')}</div>
       <a class="upd-more" href="changelog.html">Смотреть все обновления →</a></section>
     <footer class="land-foot">ClanPulse · Сделано для кланов, которые играют вместе<br>
-      <a href="about.html">О проекте</a> · <a href="privacy.html">Конфиденциальность</a> · <a href="legal.html">Правовая информация</a> · <a href="terms.html">Условия</a> · <a href="changelog.html">Обновления</a> · <a href="https://discord.gg/YJPju8fydm" target="_blank" rel="noopener">Discord</a> · <button type="button" class="feedback-link" data-feedback-open data-feedback-kind="bug">Обратная связь</button><br>сборка v22.101</footer>
+      <a href="about.html">О проекте</a> · <a href="privacy.html">Конфиденциальность</a> · <a href="legal.html">Правовая информация</a> · <a href="terms.html">Условия</a> · <a href="changelog.html">Обновления</a> · <a href="https://discord.gg/YJPju8fydm" target="_blank" rel="noopener">Discord</a> · <button type="button" class="feedback-link" data-feedback-open data-feedback-kind="bug">Обратная связь</button><br>сборка v22.102</footer>
   </div>`;
   const lerrEl = app.querySelector('#lerr');
   if (lerrEl) lerrEl.style.display = (errText || invited) ? 'block' : 'none';
@@ -2976,72 +2964,94 @@ function showLanding(errText, invited) {
     if (seen) return;
     const presets = Object.entries(ACCENTS);
     let idx = 0, timer = null, chosen = curAccent() || 'ocean';
+
     const wrap = document.createElement('div');
     wrap.className = 'theme-intro';
-    wrap.innerHTML = `<div class="theme-intro-box" role="dialog" aria-modal="true" aria-label="Выбор темы">
-      <div class="theme-intro-top"><div>
+    wrap.innerHTML = `<div class="theme-intro-top"><div>
         <div class="theme-intro-kicker">ПЕРВЫЙ ЗАПУСК · ОФОРМЛЕНИЕ</div>
-        <h2>Выбери стиль ClanPulse</h2>
-        <p class="sub">Показываем все пресеты по очереди. Окно не закроется само — выбери понравившуюся тему или свой цвет.</p>
+        <h2>Выбери тему</h2>
+        <p class="sub">Главная страница показывает пресеты по очереди. Переход — диагональная линия. Окно не закроется само: выбери тему или свой цвет.</p>
       </div></div>
-      <div class="theme-intro-layout">
-        <div class="theme-intro-preview">
-          <div class="tip" id="intro_tip">Показ темы: ...</div>
-          <div class="theme-intro-mock">
-            <div class="mock-top"><div class="mock-brand"><i><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-5 4 10 2-5h6"/><circle cx="20" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg></i><span>ClanPulse</span></div><span class="mock-pill" id="intro_name">Океан</span></div>
-            <div class="mock-kpis"><div class="mock-kpi"><span>БОЁВ</span><b>12</b></div><div class="mock-kpi"><span>ПОБЕД</span><b>9</b></div><div class="mock-kpi"><span>WIN RATE</span><b>75%</b></div></div>
-            <div class="mock-card"><div style="font:600 14px 'Exo 2';margin-bottom:6px">Панель клана</div><div class="mock-row"><span>Учебник</span><span style="color:var(--ac2);font-weight:700">K/D 2.40</span></div><div class="mock-row"><span>Стажёр</span><span style="color:var(--ac2);font-weight:700">K/D 1.80</span></div><div class="mock-bar"><i></i></div></div>
-          </div>
-        </div>
-        <div class="theme-intro-side">
-          <h3>Какой вариант оставить?</h3>
-          <p>Можно выбрать пресет или указать свой цвет. Выбор сохранится и его всегда можно поменять в меню оформления.</p>
-          <div class="theme-intro-swatches" id="intro_swatches"></div>
-          <div class="theme-intro-custom"><input type="color" id="intro_pick" value="${esc(hexFromCurrent())}"><input type="text" id="intro_hex" maxlength="7" value="${esc(hexFromCurrent())}" aria-label="HEX-код цвета"><button class="ghost" id="intro_apply" type="button">OK</button></div>
-          <div class="theme-intro-actions"><button id="intro_save" type="button">Выбрать эту тему</button><button class="ghost" id="intro_custom_mode" type="button">Свой цвет</button></div>
-          <div class="theme-intro-note" id="intro_note">Сейчас показываем пресеты по очереди.</div>
-        </div>
-      </div>
-    </div>`;
+      <div class="theme-intro-name" id="intro_namewrap"><i></i><span id="intro_name">Океан</span></div>
+      <div class="theme-intro-swatches" id="intro_swatches"></div>
+      <div class="theme-intro-custom"><input type="color" id="intro_pick" value="${esc(hexFromCurrent())}"><input type="text" id="intro_hex" maxlength="7" value="${esc(hexFromCurrent())}" aria-label="HEX-код цвета"><button class="ghost" id="intro_apply" type="button">OK</button></div>
+      <div class="theme-intro-actions"><button id="intro_save" type="button">Выбрать эту тему</button><button class="ghost" id="intro_custom_mode" type="button">Свой цвет</button></div>
+      <div class="theme-intro-note" id="intro_note">Идёт показ всех пресетов на главной странице.</div>`;
     document.body.append(wrap);
-    const tip = wrap.querySelector('#intro_tip');
+
     const nameEl = wrap.querySelector('#intro_name');
     const swWrap = wrap.querySelector('#intro_swatches');
     const pick = wrap.querySelector('#intro_pick');
     const hex = wrap.querySelector('#intro_hex');
     const note = wrap.querySelector('#intro_note');
-    const previewPreset = (k) => {
-      clearCustom();
-      if (k === 'violet') delete document.documentElement.dataset.accent;
-      else document.documentElement.dataset.accent = k || 'ocean';
-      chosen = k;
-      nameEl.textContent = (ACCENTS[k]||[])[0] || k;
-      tip.textContent = 'Показ темы: ' + ((ACCENTS[k]||[])[0] || k);
-      paintSwatches(); refreshCustom();
+
+    const getOldBg = () => {
+      const cs = getComputedStyle(document.documentElement);
+      const bg = cs.getPropertyValue('--bg').trim() || '#0f0f23';
+      const card = cs.getPropertyValue('--card').trim() || '#181634';
+      return `radial-gradient(1000px 520px at 85% -140px, rgba(var(--ac-rgb),.16), transparent 60%), ${bg}`;
     };
+    const sweep = (applyFn) => {
+      const oldBg = getOldBg();
+      const ov = document.createElement('div');
+      ov.className = 'theme-sweep';
+      ov.innerHTML = '<div class="old"></div>';
+      ov.style.setProperty('--sweep-old-bg', oldBg);
+      document.body.appendChild(ov);
+      applyFn();
+      // force reflow then animate
+      ov.offsetHeight; // eslint-disable-line no-unused-expressions
+      ov.classList.add('go');
+      ov.addEventListener('animationend', () => ov.remove(), { once: true });
+    };
+
+    const previewPreset = (k, animate) => {
+      const apply = () => {
+        clearCustom();
+        if (k === 'violet') delete document.documentElement.dataset.accent;
+        else document.documentElement.dataset.accent = k || 'ocean';
+        chosen = k;
+        nameEl.textContent = (ACCENTS[k]||[])[0] || k;
+        paintSwatches();
+        const h = (ACCENTS[k]||[])[1] || '#3b82f6';
+        if (pick) pick.value = h; if (hex) hex.value = h;
+      };
+      if (animate && !REDUCED) sweep(apply); else apply();
+    };
+
     const paintSwatches = () => {
       swWrap.innerHTML = presets.map(([k,v]) => `<button type="button" class="theme-intro-sw ${chosen===k?'on':''}" data-k="${k}" style="background:${v[1]}" title="${esc(v[0])}" aria-label="${esc(v[0])}"></button>`).join('');
-      swWrap.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { stopCycle(); chosen = b.dataset.k; previewPreset(chosen); tip.textContent = 'Вы выбрали пресет: ' + ((ACCENTS[chosen]||[])[0] || chosen); note.textContent = 'Нажмите «Выбрать эту тему», чтобы сохранить.'; });
+      swWrap.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
+        stopCycle();
+        chosen = b.dataset.k;
+        previewPreset(chosen, true);
+        note.textContent = 'Нажмите «Выбрать эту тему», чтобы сохранить.';
+      });
     };
-    const refreshCustom = () => { const h = (ACCENTS[chosen]||[])[1] || hexFromCurrent(); if (pick) pick.value = h; if (hex) hex.value = h; };
+
     const stopCycle = () => { if (timer) { clearInterval(timer); timer = null; } };
-    paintSwatches(); refreshCustom(); previewPreset(presets[0] ? presets[0][0] : 'ocean');
-    const cycle = () => { idx = (idx + 1) % presets.length; previewPreset(presets[idx][0]); };
+
+    paintSwatches();
+    previewPreset(presets[0] ? presets[0][0] : 'ocean', false);
+
+    const cycle = () => { idx = (idx + 1) % presets.length; previewPreset(presets[idx][0], true); };
     if (!REDUCED && presets.length > 1) {
-      timer = setInterval(cycle, 950);
-      note.textContent = 'Идёт показ всех пресетов. Клик по цвету остановит анимацию и выберет тему.';
+      timer = setInterval(cycle, 1400);
+      note.textContent = 'Идёт показ всех пресетов на главной странице. Клик по цвету остановит показ и применит тему.';
     } else {
       note.textContent = 'Выберите тему или укажите свой цвет.';
     }
+
     wrap.querySelector('#intro_apply').onclick = () => {
       stopCycle();
       let h = (hex.value || '').trim(); if (!h.startsWith('#')) h = '#' + h;
-      if (!applyCustom(h)) { note.textContent = 'Нужен HEX-код вида #3b82f6'; return; }
-      chosen = 'custom'; tip.textContent = 'Вы выбрали свой цвет'; nameEl.textContent = 'Свой цвет'; note.textContent = 'Свой цвет применён. Нажмите «Выбрать эту тему».';
+      const ok = applyCustom(h);
+      if (!ok) { note.textContent = 'Нужен HEX-код вида #3b82f6'; return; }
+      chosen = 'custom'; nameEl.textContent = 'Свой цвет'; note.textContent = 'Свой цвет применён. Нажмите «Выбрать эту тему».';
       paintSwatches();
     };
-    if (pick) pick.oninput = () => { stopCycle(); hex.value = pick.value; applyCustom(pick.value); chosen='custom'; tip.textContent='Вы выбрали свой цвет'; nameEl.textContent='Свой цвет'; paintSwatches(); };
-    wrap.querySelector('#intro_custom_mode').onclick = () => { stopCycle(); tip.textContent = 'Настройте свой цвет'; note.textContent = 'Выберите цвет в палитре или введите HEX и нажмите OK.'; pick && pick.focus(); };
+    if (pick) pick.oninput = () => { stopCycle(); hex.value = pick.value; applyCustom(pick.value); chosen='custom'; nameEl.textContent='Свой цвет'; paintSwatches(); };
+    wrap.querySelector('#intro_custom_mode').onclick = () => { stopCycle(); note.textContent = 'Выберите цвет в палитре или введите HEX и нажмите OK.'; pick && pick.focus(); };
     wrap.querySelector('#intro_save').onclick = () => {
       stopCycle();
       if (chosen === 'custom') { applyCustom((hex && hex.value) || hexFromCurrent()); }
