@@ -701,14 +701,17 @@ button.danger:hover{box-shadow:0 0 18px rgba(225,29,72,.45)}
 @keyframes cpFloat{from{transform:translate3d(0,0,0) rotate(0)}to{transform:translate3d(10px,-14px,0) rotate(3deg)}}
 @keyframes cpGlow{from{opacity:.18;transform:translate3d(0,-40px,0)}to{opacity:.55;transform:translate3d(0,70px,0)}}
 @keyframes cpSheen{0%,100%{opacity:.35}50%{opacity:1}}
-.hero-crew{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}
-.hero-crew .hc{position:absolute;top:50%;height:auto;width:clamp(150px,20vw,320px);object-fit:contain;filter:drop-shadow(0 14px 34px rgba(0,0,0,.55)) saturate(.7) brightness(.68);opacity:.5;animation:crewFloat 9s ease-in-out infinite alternate}
-.hero-crew .hc-a{left:-2vw;margin-top:-34%;transform:rotate(-4deg)}
-.hero-crew .hc-b{right:-2vw;margin-top:-30%;transform:rotate(4deg) scaleX(-1);animation-delay:-3s;opacity:.42}
-.hero-crew .hc-c{right:10vw;margin-top:-6%;width:clamp(110px,13vw,200px);transform:rotate(2deg) scaleX(-1);animation-delay:-6s;opacity:.2;filter:drop-shadow(0 8px 22px rgba(0,0,0,.6)) saturate(.55) brightness(.55)}
-@keyframes crewFloat{0%,100%{translate:0 0}50%{translate:0 -12px}}
-@media(max-width:900px){.hero-crew .hc{width:30vw}.hero-crew .hc-c{display:none}}
-@media(max-width:560px){.hero-crew{display:none}}
+.hero-markers{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.hero-markers .hm{position:absolute;width:clamp(44px,6vw,90px);height:auto;opacity:.42;filter:drop-shadow(0 0 14px rgba(var(--ac-rgb),.35)) saturate(.85) brightness(1.15);animation:hmFloat 7s ease-in-out infinite alternate}
+.hero-markers .m1{left:5%;top:22%;transform:rotate(-12deg)}
+.hero-markers .m2{left:13%;top:64%;transform:rotate(8deg);animation-delay:-2s}
+.hero-markers .m3{left:3%;top:78%;transform:rotate(-6deg);animation-delay:-4s;width:clamp(26px,3.2vw,52px)}
+.hero-markers .m4{right:6%;top:24%;transform:rotate(10deg);animation-delay:-1s}
+.hero-markers .m5{right:13%;top:68%;transform:rotate(-8deg);animation-delay:-3s}
+.hero-markers .m6{right:4%;top:82%;transform:rotate(6deg);animation-delay:-5s;width:clamp(26px,3.2vw,52px)}
+@keyframes hmFloat{0%,100%{translate:0 0}50%{translate:0 -8px}}
+@media(max-width:900px){.hero-markers .hm{opacity:.22;width:32px}}
+@media(max-width:560px){.hero-markers{display:none}}
 .hero-glow{position:absolute;left:50%;top:-18%;width:min(1100px,95vw);height:620px;margin-left:-min(550px,47.5vw);border-radius:50%;background:radial-gradient(ellipse at center,rgba(var(--ac-rgb),.26),transparent 68%);pointer-events:none;z-index:0;animation:cpGlow linear both;animation-timeline:scroll(root)}
 .land-hero:after{content:"";position:absolute;left:50%;width:100vw;margin-left:-50vw;top:0;height:160px;background:linear-gradient(180deg,transparent,rgba(var(--ac-rgb),.08),transparent);pointer-events:none;z-index:0;animation:cpScan 9s linear infinite}
 .land-bento .bs{position:relative;overflow:hidden}
@@ -2832,10 +2835,13 @@ function showLanding(errText, invited) {
 
     <header class="land-hero">
       <div class="hero-glow" aria-hidden="true"></div>
-      <div class="hero-crew" aria-hidden="true">
-        <img class="hc hc-a" src="stalker_zarya.png" alt="">
-        <img class="hc hc-b" src="stalker_naemniki.png" alt="">
-        <img class="hc hc-c" src="stalker_dolg.png" alt="">
+      <div class="hero-markers" aria-hidden="true">
+        <img class="hm m1" src="maps/icons/boss_krovosos.png" alt="">
+        <img class="hm m2" src="maps/icons/boss_pseudogigant.png" alt="">
+        <img class="hm m3" src="maps/icons/infected_dog.png" alt="">
+        <img class="hm m4" src="maps/icons/dead_horde.png" alt="">
+        <img class="hm m5" src="maps/icons/art_device.png" alt="">
+        <img class="hm m6" src="maps/icons/waypoint_event_airdrop.png" alt="">
       </div>
       <h1 data-reveal>Пульс твоего <em>клана</em></h1>
       <p data-reveal>Вся жизнь клана в одном месте: бои, отряды, тактика, события и люди. Никаких таблиц в Excel — только то, что реально помогает играть вместе.</p>
