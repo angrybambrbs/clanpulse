@@ -4050,7 +4050,7 @@ async function viewSearch() {
     toast('Ты вступил в клан', 'ok');
   };
   const res = document.getElementById('res');
-  const row = c => `<div class="card crow" data-open="${c.id}">${clanAv(c)}
+  const row = c => `<div class="card crow${c.verified_tier ? ' verified' : ''}" data-open="${c.id}"${c.verified_tier ? ' style="border-color:rgba(52,211,153,.35);box-shadow:0 0 0 1px rgba(52,211,153,.18),var(--shadow)"' : ''}>${clanAv(c)}
     <div class="meta"><div class="rtitle"><b>${esc(c.name)}</b>${tierBadge(c)}</div>
       <div class="mut">${factionChip(c.faction, 'Фракция не указана')} · в составе ${c.roster_size}${c.open_slots ? ' · мест: ' + c.open_slots : ''}</div>
       <div style="margin-top:6px">${(c.goals || []).slice(0, 2).map(g => `<span class="chip">${esc(GOALS[g])}</span>`).join('')}<span class="chip">Турниры: ${c.tournaments_per_week}/нед</span>${applied.has(c.id) ? '<span class="chip ok">Заявка отправлена</span>' : ''}</div></div></div>`;
