@@ -11,8 +11,10 @@
 .feedback-field span{letter-spacing:.06em;text-transform:uppercase;font-size:10px;color:var(--mut)}
 .feedback-field span small{text-transform:none;letter-spacing:0;opacity:.75}
 .feedback-field input,.feedback-field select,.feedback-field textarea{width:100%;min-width:0;border:1px solid var(--bd);border-radius:8px;background:var(--in);color:var(--tx);padding:9px 10px;font:13px/1.4 inherit;outline:none}
-.feedback-field textarea{resize:vertical;min-height:96px}
+.feedback-field textarea{resize:vertical;min-height:110px}
 .feedback-field input:focus,.feedback-field select:focus,.feedback-field textarea:focus{border-color:var(--ac);outline:1px solid var(--ac);outline-offset:0}
+.feedback-auto{margin:-2px 0 10px;font-size:12px;line-height:1.45;color:var(--mut)}
+.feedback-page-pill{display:inline-block;max-width:100%;padding:2px 8px;border-radius:999px;background:rgba(var(--ac-rgb),.12);border:1px solid rgba(var(--ac-rgb),.28);color:var(--ac2);font-size:11px;vertical-align:middle;word-break:break-word}
 .feedback-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
 .feedback-actions .ghost,.feedback-submit{min-height:34px;padding:7px 13px;border-radius:8px;cursor:pointer;font-size:12px}
 .feedback-actions .ghost{border:1px solid var(--bd);background:var(--in2);color:var(--tx)}

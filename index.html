@@ -744,7 +744,7 @@ button.danger:hover{box-shadow:0 0 18px rgba(225,29,72,.45)}
 .land-nav .land-links{justify-self:center}
 .land-nav .lbtns{justify-self:end}
 .land-nav .logo{display:flex;align-items:center;gap:10px;font-family:'Russo One',sans-serif;font-size:20px;letter-spacing:.6px;color:var(--tx)}
-.land-nav .logo i{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,var(--btn1),var(--btn2));box-shadow:var(--glow);font-style:normal}
+.land-nav .logo i{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,var(--btn1),var(--btn2));box-shadow:var(--glow);font-style:normal;color:#fff}.land-nav .logo i svg{width:18px;height:18px;display:block}
 .land-nav .lbtns{display:flex;gap:8px;flex-wrap:wrap}
 .discord-fab{position:fixed;right:22px;bottom:22px;z-index:30;display:inline-flex;align-items:center;gap:10px;padding:12px 20px;border-radius:999px;background:linear-gradient(135deg,#5865F2,#4752C4);color:#fff;text-decoration:none;font:600 14px 'Exo 2',sans-serif;letter-spacing:.02em;border:1px solid rgba(255,255,255,.18);box-shadow:0 14px 34px -10px rgba(88,101,242,.75);transition:transform .2s,box-shadow .2s}
 .discord-fab:hover{transform:translateY(-3px);box-shadow:0 18px 40px -10px rgba(88,101,242,.9)}
@@ -760,11 +760,11 @@ button.danger:hover{box-shadow:0 0 18px rgba(225,29,72,.45)}
 .land-cta .sec{background:transparent;border:1px solid var(--bd2);color:var(--tx)}
 .land-cta-sec .sub a{color:var(--ac2);text-decoration:none;border-bottom:1px dotted var(--bd2)}
 .land-cta-sec .sub a:hover{color:var(--tx);border-color:var(--ac2)}
-.theme-panel{position:absolute;top:64px;right:clamp(18px,5vw,54px);z-index:40;width:290px;padding:14px;border:1px solid var(--bd2);border-radius:16px;background:var(--card);box-shadow:var(--shadow);animation:rise .2s ease-out}
+.theme-panel{position:absolute;top:64px;right:clamp(18px,5vw,54px);z-index:40;width:min(340px,calc(100vw - 24px));max-height:calc(100vh - 90px);overflow:auto;padding:14px;border:1px solid var(--bd2);border-radius:16px;background:var(--card);box-shadow:var(--shadow);animation:rise .2s ease-out}
 .theme-panel[hidden]{display:none}
 .theme-panel h4{margin:0 0 10px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
-.tp-swatches{display:flex;gap:8px;margin-bottom:14px}
-.tp-sw{width:38px;height:38px;border-radius:11px;border:2px solid transparent;cursor:pointer;position:relative;transition:transform .15s,border-color .15s}
+.tp-swatches{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.tp-sw{width:34px;height:34px;border-radius:10px;border:2px solid transparent;cursor:pointer;position:relative;transition:transform .15s,border-color .15s;flex:none}
 .tp-sw:hover{transform:translateY(-2px)}.tp-sw.on{border-color:var(--tx)}
 .tp-sw.custom{background:conic-gradient(#f43f5e,#f59e0b,#10b981,#3b82f6,#8b5cf6,#f43f5e)}
 .tp-custom{display:flex;gap:6px;align-items:center;margin-bottom:10px}
@@ -807,37 +807,119 @@ button.danger:hover{box-shadow:0 0 18px rgba(225,29,72,.45)}
 .land-foot{text-align:center;padding:36px 18px 46px;color:var(--mut);border-top:1px solid var(--bd2)}
 .land-foot a{color:var(--mut);text-decoration:none;border-bottom:1px dotted var(--bd2);margin:0 3px}
 .land-foot a:hover{color:var(--ac2);border-color:var(--ac2)}
+/* Первое знакомство с темами */
+.theme-intro{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(4,8,18,.72);backdrop-filter:blur(10px)}
+.theme-intro[hidden]{display:none}
+.theme-intro-box{width:min(920px,100%);max-height:92vh;overflow:auto;border:1px solid var(--bd2);border-radius:24px;background:linear-gradient(180deg,rgba(var(--ac-rgb),.10),transparent 28%),var(--card);box-shadow:0 24px 70px rgba(0,0,0,.45);padding:22px clamp(16px,4vw,28px)}
+.theme-intro-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:14px}
+.theme-intro-kicker{font:700 11px 'Exo 2';letter-spacing:.16em;text-transform:uppercase;color:var(--ac2)}
+.theme-intro h2{margin:4px 0 6px;font:400 clamp(24px,4vw,38px) 'Russo One','Exo 2',sans-serif;line-height:1.1}
+.theme-intro .sub{margin:0;color:var(--mut);font-size:14px;line-height:1.6}
+.theme-intro-layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(260px,.8fr);gap:16px;align-items:stretch}
+.theme-intro-preview{border:1px solid var(--bd2);border-radius:18px;overflow:hidden;background:var(--bg);min-height:320px;position:relative;box-shadow:inset 0 0 0 1px rgba(255,255,255,.03)}
+.theme-intro-preview .tip{position:absolute;left:14px;top:14px;z-index:2;padding:7px 10px;border-radius:999px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.12);color:#fff;font-size:11px;font-weight:700;letter-spacing:.04em;backdrop-filter:blur(6px)}
+.theme-intro-mock{padding:18px;display:grid;gap:12px;min-height:320px;align-content:start;background:radial-gradient(700px 260px at 90% -40px,rgba(var(--ac-rgb),.28),transparent 60%),radial-gradient(500px 220px at -60px 100%,rgba(244,63,94,.10),transparent 60%),var(--bg);transition:background .45s ease,color .45s ease}
+.theme-intro-mock .mock-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.theme-intro-mock .mock-brand{display:flex;align-items:center;gap:10px;font:400 18px 'Russo One','Exo 2',sans-serif}
+.theme-intro-mock .mock-brand i{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,var(--btn1),var(--btn2));color:#fff;box-shadow:var(--glow)}
+.theme-intro-mock .mock-pill{padding:7px 10px;border-radius:999px;background:rgba(var(--ac-rgb),.14);border:1px solid rgba(var(--ac-rgb),.3);color:var(--ac2);font-size:11px;font-weight:700}
+.theme-intro-mock .mock-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.theme-intro-mock .mock-kpi{padding:14px;border-radius:14px;background:linear-gradient(180deg,rgba(var(--ac-rgb),.10),transparent 60%),var(--card);border:1px solid var(--bd2)}
+.theme-intro-mock .mock-kpi span{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.theme-intro-mock .mock-kpi b{display:block;margin-top:4px;font:400 28px 'Russo One',sans-serif;color:var(--ac2)}
+.theme-intro-mock .mock-card{padding:14px;border-radius:16px;background:var(--card);border:1px solid var(--bd2)}
+.theme-intro-mock .mock-row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--bd);font-size:13px}
+.theme-intro-mock .mock-row:first-of-type{border-top:0;padding-top:0}
+.theme-intro-mock .mock-bar{height:8px;border-radius:999px;background:rgba(var(--ac-rgb),.14);overflow:hidden;margin-top:10px}
+.theme-intro-mock .mock-bar i{display:block;height:100%;width:72%;background:linear-gradient(90deg,var(--btn1),var(--ac2));border-radius:999px}
+.theme-intro-side{border:1px solid var(--bd);border-radius:18px;background:var(--in);padding:16px}
+.theme-intro-side h3{margin:0 0 8px;font:600 18px 'Exo 2',sans-serif}
+.theme-intro-side p{margin:0 0 12px;color:var(--mut);font-size:13px;line-height:1.6}
+.theme-intro-swatches{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.theme-intro-sw{width:40px;height:40px;border-radius:12px;border:2px solid transparent;cursor:pointer;position:relative;transition:transform .15s,border-color .15s,box-shadow .15s}
+.theme-intro-sw:hover{transform:translateY(-2px)}
+.theme-intro-sw.on{border-color:var(--tx);box-shadow:0 0 0 3px rgba(var(--ac-rgb),.18)}
+.theme-intro-sw small{position:absolute;left:50%;top:calc(100% + 6px);transform:translateX(-50%);font-size:9px;color:var(--mut);white-space:nowrap;pointer-events:none}
+.theme-intro-custom{display:flex;gap:8px;align-items:center;margin:18px 0 12px}
+.theme-intro-custom input[type=color]{width:44px;height:40px;padding:2px;border:1px solid var(--bd);border-radius:10px;background:var(--in);cursor:pointer}
+.theme-intro-custom input[type=text]{flex:1;min-width:0;font-family:monospace}
+.theme-intro-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.theme-intro-actions button{border-radius:10px;padding:10px 16px}
+.theme-intro-note{margin-top:10px;font-size:12px;color:var(--mut)}
+@media(max-width:860px){.theme-intro-layout{grid-template-columns:1fr}.theme-intro-preview{min-height:260px}.theme-intro-mock{min-height:260px}}
+@media(max-width:560px){.theme-intro-mock .mock-kpis{grid-template-columns:1fr}}
 /* Режим обучения на клане обучения */
-.cp-demo{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(5,4,18,.86);backdrop-filter:blur(8px)}
+.cp-demo{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(5,4,18,.82);backdrop-filter:blur(10px)}
 .cp-demo[hidden]{display:none}
-.cp-demo-box{width:min(920px,100%);max-height:92vh;overflow:auto;background:var(--card);border:1px solid var(--bd2);border-radius:20px;padding:24px clamp(18px,4vw,34px);box-shadow:var(--shadow)}
-.cp-demo-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:18px}
+.cp-demo-box{width:min(1280px,100%);max-height:94vh;overflow:auto;background:var(--card);border:1px solid var(--bd2);border-radius:20px;padding:18px clamp(14px,3vw,24px);box-shadow:var(--shadow)}
+.cp-demo-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
 .cp-demo-brand{display:flex;align-items:center;gap:10px}
 .cp-demo-logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--ac),var(--ac2));display:grid;place-items:center;color:#fff;font-weight:700;flex:none}
 .cp-demo-kicker{font:600 10px 'Exo 2';letter-spacing:.14em;color:var(--ac2);text-transform:uppercase}
 .cp-demo h2{margin:2px 0 0;font:600 20px 'Russo One','Exo 2'}
 .cp-demo-close{border:1px solid var(--bd);background:transparent;color:var(--mut);border-radius:9px;width:34px;height:34px;cursor:pointer;flex:none}
-.cp-demo-stage{border:1px solid var(--bd);border-radius:14px;background:var(--in);padding:18px;min-height:220px;margin-bottom:14px}
+.cp-demo-layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(260px,.9fr);gap:14px;align-items:start}
+.cp-demo-preview{border:1px solid var(--bd);border-radius:16px;overflow:hidden;background:var(--bg);min-height:420px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.02)}
+.cp-demo-preview .app{min-height:520px;grid-template-columns:220px minmax(0,1fr)}
+.cp-demo-preview .sidebar{position:relative;top:auto;height:auto;min-height:520px;padding:14px 10px}
+.cp-demo-preview .main{min-width:0}
+.cp-demo-preview .topbar{position:relative;top:auto}
+.cp-demo-preview .content{padding:14px}
+.cp-demo-preview .navbtn,.cp-demo-preview .navi,.cp-demo-preview button,.cp-demo-preview a{pointer-events:none}
+.cp-demo-preview [data-demo-focus]{position:relative;z-index:2;border-radius:12px;box-shadow:0 0 0 2px var(--ac),0 0 0 6px rgba(var(--ac-rgb),.18);animation:demoPulse 1.8s ease-in-out infinite}
+@keyframes demoPulse{0%,100%{box-shadow:0 0 0 2px var(--ac),0 0 0 6px rgba(var(--ac-rgb),.14)}50%{box-shadow:0 0 0 2px var(--ac2),0 0 0 10px rgba(var(--ac-rgb),.28)}}
+.cp-demo-side{border:1px solid var(--bd);border-radius:14px;background:linear-gradient(180deg,rgba(var(--ac-rgb),.08),transparent 30%),var(--in);padding:16px;min-height:220px}
 .cp-demo-step{font:600 11px 'Exo 2';letter-spacing:.1em;text-transform:uppercase;color:var(--ac2)}
-.cp-demo-stage h3{margin:6px 0 4px;font:600 17px 'Exo 2'}
-.cp-demo-stage p{margin:0 0 12px;color:var(--mut);font-size:13px;line-height:1.5}
-.cp-demo-mock{display:grid;gap:8px}
-.cp-demo-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;background:var(--card);border:1px solid var(--bd);font-size:12px}
-.cp-demo-row b{color:var(--tx)}.cp-demo-row span{color:var(--mut)}
-.cp-demo-pips{display:flex;gap:5px;margin-right:6px}
-.cp-demo-pips i{width:6px;height:6px;border-radius:50%;background:var(--ac);opacity:.3}
-.cp-demo-pips i.on{opacity:1}
-.cp-demo-nav{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.cp-demo-side h3{margin:6px 0 8px;font:600 20px 'Exo 2'}
+.cp-demo-side p{margin:0 0 10px;color:var(--mut);font-size:14px;line-height:1.6}
+.cp-demo-side ul{margin:0;padding-left:18px;color:var(--tx);font-size:13px;line-height:1.6}
+.cp-demo-side li{margin:6px 0}
+.cp-demo-nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px}
+.cp-demo-pips{display:flex;gap:5px;flex-wrap:wrap;margin-right:6px}
+.cp-demo-pips i{width:8px;height:8px;border-radius:50%;background:var(--ac);opacity:.28}
+.cp-demo-pips i.on{opacity:1;box-shadow:0 0 0 3px rgba(var(--ac-rgb),.16)}
 .cp-demo-nav button{border-radius:10px;padding:9px 16px;cursor:pointer;border:1px solid var(--bd);background:transparent;color:var(--tx);font-size:13px}
 .cp-demo-nav button.go{background:var(--btn1);border-color:transparent;color:#fff;font-weight:700}
 .cp-demo-nav button:disabled{opacity:.4;cursor:default}
-@media(max-width:560px){.cp-demo-box{padding:18px 14px}.cp-demo-stage h3{font-size:15px}}
+@media(max-width:980px){.cp-demo-layout{grid-template-columns:1fr}.cp-demo-preview .app{grid-template-columns:1fr}.cp-demo-preview .sidebar{min-height:auto;height:auto;border-right:0;border-bottom:1px solid var(--bd)}}
+@media(max-width:560px){.cp-demo-box{padding:14px 12px}.cp-demo-side h3{font-size:17px}}
 .land-aurora{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
-.land-aurora i{position:absolute;display:block;border-radius:50%;filter:blur(80px);opacity:.28;animation:aurora 18s ease-in-out infinite alternate}
+.land-aurora i{position:absolute;display:block;border-radius:50%;filter:blur(80px);opacity:.34;animation:aurora 18s ease-in-out infinite alternate}
 .land-aurora i:nth-child(1){width:46vw;height:46vw;left:-12vw;top:-14vw;background:var(--ac)}
 .land-aurora i:nth-child(2){width:38vw;height:38vw;right:-10vw;top:18vh;background:#f43f5e;animation-delay:-6s}
 .land-aurora i:nth-child(3){width:32vw;height:32vw;left:32vw;bottom:-14vw;background:var(--ac2);animation-delay:-12s}
 @keyframes aurora{0%{transform:translate3d(0,0,0) scale(1)}100%{transform:translate3d(6vw,5vh,0) scale(1.18)}}
+/* Ambient background: grid + floating pulse decor */
+.land{position:relative;overflow:hidden}
+.land:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(rgba(var(--ac-rgb),.045) 1px,transparent 1px),linear-gradient(90deg,rgba(var(--ac-rgb),.045) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse 70% 55% at 50% 20%,#000 0%,rgba(0,0,0,.35) 55%,transparent 100%)}
+.land:after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(600px 300px at 15% 20%,rgba(var(--ac-rgb),.12),transparent 70%),radial-gradient(500px 260px at 85% 65%,rgba(244,63,94,.08),transparent 72%);animation:ambientDrift 16s ease-in-out infinite alternate}
+@keyframes ambientDrift{0%{transform:translate3d(0,0,0) scale(1)}100%{transform:translate3d(0,-20px,0) scale(1.04)}}
+.ambient-float{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.ambient-float span{position:absolute;display:block;border:1px solid rgba(var(--ac-rgb),.22);border-radius:50%;box-shadow:0 0 24px rgba(var(--ac-rgb),.08);animation:floatY 14s ease-in-out infinite}
+.ambient-float span:before{content:"";position:absolute;inset:22%;border-radius:50%;border:1px solid rgba(var(--ac-rgb),.18)}
+.ambient-float span:nth-child(1){width:180px;height:180px;left:6%;top:18%;animation-duration:16s}
+.ambient-float span:nth-child(2){width:120px;height:120px;right:8%;top:28%;animation-duration:13s;animation-delay:-4s}
+.ambient-float span:nth-child(3){width:90px;height:90px;left:18%;top:62%;animation-duration:11s;animation-delay:-7s}
+.ambient-float span:nth-child(4){width:140px;height:140px;right:16%;top:72%;animation-duration:17s;animation-delay:-2s}
+.ambient-float span:nth-child(5){width:70px;height:70px;left:48%;top:38%;animation-duration:10s;animation-delay:-5s}
+.ambient-float .dot{width:6px;height:6px;border:0;background:var(--ac2);box-shadow:0 0 14px rgba(var(--ac-rgb),.9);border-radius:50%;animation:dotBlink 4s ease-in-out infinite}
+.ambient-float .dot:before{display:none}
+.ambient-float .dot:nth-child(6){left:12%;top:34%;animation-delay:0s}
+.ambient-float .dot:nth-child(7){left:76%;top:22%;animation-delay:1s}
+.ambient-float .dot:nth-child(8){left:68%;top:58%;animation-delay:2s}
+.ambient-float .dot:nth-child(9){left:28%;top:78%;animation-delay:1.6s}
+.ambient-float .dot:nth-child(10){left:88%;top:44%;animation-delay:.6s}
+@keyframes floatY{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-18px,0)}}
+@keyframes dotBlink{0%,100%{opacity:.25;transform:scale(1)}50%{opacity:1;transform:scale(1.8)}}
+.land-card,.ls-card,.upd-card,.bs{backdrop-filter:saturate(1.1)}
+.land-card:before,.mcard:before,.pg-head:before,.upd-card:before{opacity:.7}
+.land-sec{overflow:clip}
+.land-sec .sub{max-width:760px;margin-left:auto;margin-right:auto}
+.hero-glow{opacity:1;filter:blur(10px)}
+.land-hero .hero-pulse{width:min(520px,90vw);height:54px;margin:18px auto 0;display:block;color:var(--ac2);opacity:.95;filter:drop-shadow(0 0 12px rgba(var(--ac-rgb),.35));position:relative;z-index:1}
+.land-hero .hero-pulse path:first-child{stroke-dasharray:620;stroke-dashoffset:620;animation:pulseDraw 2.8s ease-in-out infinite}
+@keyframes pulseDraw{0%{stroke-dashoffset:620;opacity:.2}30%{stroke-dashoffset:0;opacity:1}65%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:-620;opacity:.2}}
+@media(prefers-reduced-motion:reduce){.land:after,.ambient-float span,.land-hero .hero-pulse path:first-child{animation:none!important}.land-hero .hero-pulse path:first-child{stroke-dashoffset:0;opacity:1}}
 .land-stats-head{position:relative;z-index:1;margin-top:26px}
 .land-stats-head h2{margin:0 0 8px;font-size:clamp(25px,3.8vw,42px);line-height:1.1;text-transform:uppercase;text-shadow:0 0 32px rgba(var(--ac-rgb),.25)}
 .land-stats-head p{max-width:760px;margin:0 auto;font-size:clamp(13px,1.6vw,16px);color:var(--mut)}
@@ -943,7 +1025,22 @@ button.danger:hover{box-shadow:0 0 18px rgba(225,29,72,.45)}
 .strip-icon{width:16px;height:16px}
 .strip-tile{display:flex;align-items:center;gap:4px;color:var(--ac2);font-size:11px}
 /* Максимальный текст — это просто увеличенный шрифт в заголовках и таблицах */
-:root[data-max="1"] main,:root[data-max="1"] .card,:root[data-max="1"] table th,:root[data-max="1"] table td,:root[data-max="1"] .hstat b,:root[data-max="1"] .tb-title h1,:root[data-max="1"] .dh-top h1{font-size:1.45em!important}
+html[data-max="1"]{--fs-xs:13px;--fs-sm:14px;--fs-md:15px;--fs-base:17px;--fs-lg:19px;--fs-xl:24px;--fs-2xl:30px}
+html[data-max="1"] body{font-size:18px;line-height:1.65}
+html[data-max="1"] main,html[data-max="1"] .card{font-size:16px}
+html[data-max="1"] p,html[data-max="1"] li,html[data-max="1"] label,html[data-max="1"] .mut,html[data-max="1"] .sub,html[data-max="1"] .land-card p,html[data-max="1"] .land-step p,html[data-max="1"] .ls-card p,html[data-max="1"] .upd-card p,html[data-max="1"] .upd-list,html[data-max="1"] .db-card .sub,html[data-max="1"] .qcard p,html[data-max="1"] .qstatus,html[data-max="1"] .qreward{font-size:15px!important;line-height:1.65}
+html[data-max="1"] button,html[data-max="1"] input,html[data-max="1"] select,html[data-max="1"] textarea{font-size:16px!important}
+html[data-max="1"] .tabs button,html[data-max="1"] .land-links a,html[data-max="1"] .nav-links a{font-size:14px!important}
+html[data-max="1"] th,html[data-max="1"] td{font-size:14px!important}
+html[data-max="1"] .chip,html[data-max="1"] .role-badge,html[data-max="1"] .db-metric,html[data-max="1"] .sec-kicker,html[data-max="1"] .db-kicker,html[data-max="1"] .dh-kicker{font-size:12px!important}
+html[data-max="1"] h1{font-size:28px!important}
+html[data-max="1"] h2{font-size:22px!important}
+html[data-max="1"] h3{font-size:18px!important}
+html[data-max="1"] .land-hero h1{font-size:clamp(42px,7vw,82px)!important}
+html[data-max="1"] .land-hero p{font-size:clamp(17px,2.2vw,21px)!important}
+html[data-max="1"] .land-sec>h2{font-size:clamp(30px,4.5vw,48px)!important}
+html[data-max="1"] .bsl,html[data-max="1"] .land-stats span,html[data-max="1"] .cp-pulse{font-size:13px!important}
+html[data-max="1"] .hstat b,html[data-max="1"] .pg-kpi b,html[data-max="1"] .db-kpi b,html[data-max="1"] .tb-title h1,html[data-max="1"] .dh-top h1{font-size:1.25em!important}
 .land-session{display:flex;width:max-content;align-items:center;gap:12px;max-width:100%;margin:22px auto 0;padding:10px 12px 10px 14px;border:1px solid rgba(52,211,153,.5);border-radius:14px;background:linear-gradient(100deg,rgba(52,211,153,.14),rgba(var(--ac-rgb),.10));box-shadow:0 6px 24px rgba(5,4,18,.35);text-align:left;position:relative;z-index:1}
 .land-session .ls-txt{min-width:0}
 .land-session .ls-txt b{display:block;font-size:13px;color:var(--ok)}
@@ -1660,13 +1757,13 @@ body.map-lock{overflow:hidden}
 <script src="newyear.js?v=22.97"></script>
 <link rel="stylesheet" href="ttk-tab.css?v=22.97">
 <link rel="stylesheet" href="tierlist-tab.css?v=22.97">
-<link rel="stylesheet" href="feedback.css?v=22.97">
+<link rel="stylesheet" href="feedback.css?v=22.101">
 </head>
 <body>
 <div id="tacTip" hidden></div>
 <main id="app"><div class="boot">
   <div class="boot-orb"></div><div class="boot-orb"></div>
-  <div class="boot-logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg><span>Clan<em>Pulse</em></span></div>
+  <div class="boot-logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6"/><circle cx="20" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg><span>Clan<em>Pulse</em></span></div>
   <div class="boot-sub">Подключаем клан</div>
   <div class="boot-bar"><i></i></div>
   <div class="boot-dots"><i></i><i></i><i></i></div>
@@ -2460,7 +2557,8 @@ const MAXIMIZE = {
   flag() { MAXIMIZE.set(document.documentElement.dataset.max !== '1'); },
   set(v) { const root = document.documentElement; const t = v ? '1' : '0'; if (root.dataset.max !== t) { root.dataset.max = t; try { localStorage.setItem('cp_max', t); } catch (e) {} } },
   on() { try { MAXIMIZE.set(localStorage.getItem('cp_max') === '1'); } catch (e) { MAXIMIZE.set(false); } }
-};
+};MAXIMIZE.on();
+
 const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const initReveal = () => {
   const els = [...app.querySelectorAll('[data-reveal]')].filter(el => !el.classList.contains('inview'));
@@ -2708,13 +2806,14 @@ function showLanding(errText, invited) {
   if (!document.querySelector('.cp-scroll-progress')) document.body.insertAdjacentHTML('afterbegin','<div class="cp-scroll-progress" aria-hidden="true"></div>');
   app.innerHTML = `<div class="land">
     <div class="land-aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="ambient-float" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
     <div class="land-decor" aria-hidden="true">
       <svg class="dc d1" data-reveal viewBox="0 0 200 200"><circle cx="100" cy="100" r="82" fill="none" stroke="currentColor"/><circle cx="100" cy="100" r="54" fill="none" stroke="currentColor"/><circle cx="100" cy="100" r="26" fill="none" stroke="currentColor"/><path d="M100 0v200M0 100h200" stroke="currentColor"/></svg>
       <svg class="dc d2" data-reveal viewBox="0 0 200 200"><path d="M100 8 184 56v88L100 192 16 144V56z" fill="none" stroke="currentColor"/><path d="M100 42 152 72v56l-52 30-52-30V72z" fill="none" stroke="currentColor"/></svg>
       <svg class="dc d3" data-reveal viewBox="0 0 200 60"><path d="M0 30h40l10-20 10 40 10-40 10 40 10-20h110" fill="none" stroke="currentColor"/></svg>
       <div class="dc d4"></div><div class="dc d5"></div>
     </div>
-    <nav class="land-nav"><div class="logo"><i>⚡</i><span>ClanPulse</span><b class="cp-build">v22.100</b></div>
+    <nav class="land-nav"><div class="logo"><i class="logo-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6"/><circle cx="20" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg></i><span>ClanPulse</span><b class="cp-build">v22.101</b></div>
       <div class="land-links nav-links"><a data-reveal href="#land-features">Что внутри</a><a data-reveal href="#land-systems">Системы и показатели</a><a data-reveal href="#land-flow">Как это работает</a><a data-reveal href="#land-hooks">Хуки и психология</a><a data-reveal href="#land-updates">Обновления</a></div>
       <div class="lbtns">${back}<button class="ghost feedback-btn" data-feedback-open data-feedback-kind="bug" title="Нашли баг?" aria-label="Нашли баг?">🐞<span class="lbl"> Нашли баг?</span></button><button class="ghost" data-sfx-toggle aria-label="Звуки кнопок" title="Звуки кнопок">${sfxOn ? ICONS.sound : ICONS.mute}</button><button class="ghost" data-max-toggle aria-label="Крупный текст" title="Крупный текст">[М]</button>
         <button class="ghost" data-snow-toggle aria-pressed="${(typeof cpSnowOn === 'function' ? cpSnowOn() : true) ? 'true' : 'false'}" title="Отключить снег" aria-label="Отключить снег">❄</button>
@@ -2734,6 +2833,7 @@ function showLanding(errText, invited) {
       <div class="hero-glow" aria-hidden="true"></div>
       <h1 data-reveal>Пульс твоего <em>клана</em></h1>
       <p data-reveal>Вся жизнь клана в одном месте: бои, отряды, тактика, события и люди. Никаких таблиц в Excel — только то, что реально помогает играть вместе.</p>
+      <svg class="hero-pulse" data-reveal viewBox="0 0 520 54" fill="none" aria-hidden="true"><path d="M0 27h120l18-18 22 36 18-52 18 56 14-22h70l16-10 16 20 16-10h172" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 27h120l18-18 22 36 18-52 18 56 14-22h70l16-10 16 20 16-10h172" stroke="rgba(var(--ac-rgb),.18)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <div class="land-cta"><button class="sec" data-land-scroll>Узнать подробнее</button><button class="sec" id="demo_start">Попробовать демо →</button><a class="sec" href="https://discord.gg/YJPju8fydm" target="_blank" rel="noopener">Discord сервер →</a></div>
       ${entryBar}
       ${sessionBar}
@@ -2783,7 +2883,7 @@ function showLanding(errText, invited) {
         <ul class="upd-list">${c.list.map(x => `<li>${esc(x)}</li>`).join('')}</ul></article>`).join('')}</div>
       <a class="upd-more" href="changelog.html">Смотреть все обновления →</a></section>
     <footer class="land-foot">ClanPulse · Сделано для кланов, которые играют вместе<br>
-      <a href="about.html">О проекте</a> · <a href="privacy.html">Конфиденциальность</a> · <a href="legal.html">Правовая информация</a> · <a href="terms.html">Условия</a> · <a href="changelog.html">Обновления</a> · <a href="https://discord.gg/YJPju8fydm" target="_blank" rel="noopener">Discord</a> · <button type="button" class="feedback-link" data-feedback-open data-feedback-kind="bug">Обратная связь</button><br>сборка v22.100</footer>
+      <a href="about.html">О проекте</a> · <a href="privacy.html">Конфиденциальность</a> · <a href="legal.html">Правовая информация</a> · <a href="terms.html">Условия</a> · <a href="changelog.html">Обновления</a> · <a href="https://discord.gg/YJPju8fydm" target="_blank" rel="noopener">Discord</a> · <button type="button" class="feedback-link" data-feedback-open data-feedback-kind="bug">Обратная связь</button><br>сборка v22.101</footer>
   </div>`;
   const lerrEl = app.querySelector('#lerr');
   if (lerrEl) lerrEl.style.display = (errText || invited) ? 'block' : 'none';
@@ -2869,6 +2969,90 @@ function showLanding(errText, invited) {
   });
   app.querySelectorAll('[data-land-switch]').forEach(b => b.onclick = () => openAccountSwitcher());
   app.querySelectorAll('[data-bot-invite],[data-bot-add-server]').forEach(b => b.onclick = () => openBotInvite());
+
+  const maybeShowThemeIntro = () => {
+    const KEY = 'cp_theme_intro_v1';
+    let seen = false; try { seen = localStorage.getItem(KEY) === '1'; } catch (e) {}
+    if (seen) return;
+    const presets = Object.entries(ACCENTS);
+    let idx = 0, timer = null, chosen = curAccent() || 'ocean';
+    const wrap = document.createElement('div');
+    wrap.className = 'theme-intro';
+    wrap.innerHTML = `<div class="theme-intro-box" role="dialog" aria-modal="true" aria-label="Выбор темы">
+      <div class="theme-intro-top"><div>
+        <div class="theme-intro-kicker">ПЕРВЫЙ ЗАПУСК · ОФОРМЛЕНИЕ</div>
+        <h2>Выбери стиль ClanPulse</h2>
+        <p class="sub">Показываем все пресеты по очереди. Окно не закроется само — выбери понравившуюся тему или свой цвет.</p>
+      </div></div>
+      <div class="theme-intro-layout">
+        <div class="theme-intro-preview">
+          <div class="tip" id="intro_tip">Показ темы: ...</div>
+          <div class="theme-intro-mock">
+            <div class="mock-top"><div class="mock-brand"><i><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-5 4 10 2-5h6"/><circle cx="20" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg></i><span>ClanPulse</span></div><span class="mock-pill" id="intro_name">Океан</span></div>
+            <div class="mock-kpis"><div class="mock-kpi"><span>БОЁВ</span><b>12</b></div><div class="mock-kpi"><span>ПОБЕД</span><b>9</b></div><div class="mock-kpi"><span>WIN RATE</span><b>75%</b></div></div>
+            <div class="mock-card"><div style="font:600 14px 'Exo 2';margin-bottom:6px">Панель клана</div><div class="mock-row"><span>Учебник</span><span style="color:var(--ac2);font-weight:700">K/D 2.40</span></div><div class="mock-row"><span>Стажёр</span><span style="color:var(--ac2);font-weight:700">K/D 1.80</span></div><div class="mock-bar"><i></i></div></div>
+          </div>
+        </div>
+        <div class="theme-intro-side">
+          <h3>Какой вариант оставить?</h3>
+          <p>Можно выбрать пресет или указать свой цвет. Выбор сохранится и его всегда можно поменять в меню оформления.</p>
+          <div class="theme-intro-swatches" id="intro_swatches"></div>
+          <div class="theme-intro-custom"><input type="color" id="intro_pick" value="${esc(hexFromCurrent())}"><input type="text" id="intro_hex" maxlength="7" value="${esc(hexFromCurrent())}" aria-label="HEX-код цвета"><button class="ghost" id="intro_apply" type="button">OK</button></div>
+          <div class="theme-intro-actions"><button id="intro_save" type="button">Выбрать эту тему</button><button class="ghost" id="intro_custom_mode" type="button">Свой цвет</button></div>
+          <div class="theme-intro-note" id="intro_note">Сейчас показываем пресеты по очереди.</div>
+        </div>
+      </div>
+    </div>`;
+    document.body.append(wrap);
+    const tip = wrap.querySelector('#intro_tip');
+    const nameEl = wrap.querySelector('#intro_name');
+    const swWrap = wrap.querySelector('#intro_swatches');
+    const pick = wrap.querySelector('#intro_pick');
+    const hex = wrap.querySelector('#intro_hex');
+    const note = wrap.querySelector('#intro_note');
+    const previewPreset = (k) => {
+      clearCustom();
+      if (k === 'violet') delete document.documentElement.dataset.accent;
+      else document.documentElement.dataset.accent = k || 'ocean';
+      chosen = k;
+      nameEl.textContent = (ACCENTS[k]||[])[0] || k;
+      tip.textContent = 'Показ темы: ' + ((ACCENTS[k]||[])[0] || k);
+      paintSwatches(); refreshCustom();
+    };
+    const paintSwatches = () => {
+      swWrap.innerHTML = presets.map(([k,v]) => `<button type="button" class="theme-intro-sw ${chosen===k?'on':''}" data-k="${k}" style="background:${v[1]}" title="${esc(v[0])}" aria-label="${esc(v[0])}"></button>`).join('');
+      swWrap.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { stopCycle(); chosen = b.dataset.k; previewPreset(chosen); tip.textContent = 'Вы выбрали пресет: ' + ((ACCENTS[chosen]||[])[0] || chosen); note.textContent = 'Нажмите «Выбрать эту тему», чтобы сохранить.'; });
+    };
+    const refreshCustom = () => { const h = (ACCENTS[chosen]||[])[1] || hexFromCurrent(); if (pick) pick.value = h; if (hex) hex.value = h; };
+    const stopCycle = () => { if (timer) { clearInterval(timer); timer = null; } };
+    paintSwatches(); refreshCustom(); previewPreset(presets[0] ? presets[0][0] : 'ocean');
+    const cycle = () => { idx = (idx + 1) % presets.length; previewPreset(presets[idx][0]); };
+    if (!REDUCED && presets.length > 1) {
+      timer = setInterval(cycle, 950);
+      note.textContent = 'Идёт показ всех пресетов. Клик по цвету остановит анимацию и выберет тему.';
+    } else {
+      note.textContent = 'Выберите тему или укажите свой цвет.';
+    }
+    wrap.querySelector('#intro_apply').onclick = () => {
+      stopCycle();
+      let h = (hex.value || '').trim(); if (!h.startsWith('#')) h = '#' + h;
+      if (!applyCustom(h)) { note.textContent = 'Нужен HEX-код вида #3b82f6'; return; }
+      chosen = 'custom'; tip.textContent = 'Вы выбрали свой цвет'; nameEl.textContent = 'Свой цвет'; note.textContent = 'Свой цвет применён. Нажмите «Выбрать эту тему».';
+      paintSwatches();
+    };
+    if (pick) pick.oninput = () => { stopCycle(); hex.value = pick.value; applyCustom(pick.value); chosen='custom'; tip.textContent='Вы выбрали свой цвет'; nameEl.textContent='Свой цвет'; paintSwatches(); };
+    wrap.querySelector('#intro_custom_mode').onclick = () => { stopCycle(); tip.textContent = 'Настройте свой цвет'; note.textContent = 'Выберите цвет в палитре или введите HEX и нажмите OK.'; pick && pick.focus(); };
+    wrap.querySelector('#intro_save').onclick = () => {
+      stopCycle();
+      if (chosen === 'custom') { applyCustom((hex && hex.value) || hexFromCurrent()); }
+      else { setAccent(chosen); }
+      try { localStorage.setItem(KEY, '1'); } catch (e) {}
+      wrap.remove();
+      if (typeof sfx === 'function') sfx('toggle');
+      if (typeof toast === 'function') toast('Тема сохранена. Её можно поменять в меню оформления.', 'ok');
+    };
+  };
+  maybeShowThemeIntro();
   const qe = document.getElementById('quick_edit');
   if (qe) qe.onclick = () => {
     const allTabs = (window.__cpTabsList || []).filter(t => t && t[0] && t[0] !== 'siteprefs');
@@ -2924,18 +3108,95 @@ function showLanding(errText, invited) {
     magBtn.addEventListener('pointerleave', () => { magBtn.style.transform = ''; });
   }
   const demoSteps = [
-    { t: 'Главная панель', p: 'В одном окне видно всё: бои, победы, винрейт и лучших игроков. Никаких таблиц в Excel.', mock: `<div class="cp-demo-mock">
-      <div class="cp-demo-row"><b>Игр 12</b><span>· Побед 9</span><span>· Поражений 3</span><span>· Win-rate 75%</span></div>
-      <div class="cp-demo-row"><span class="chip ok">#1 Учебник</span><span>K/D 2.40</span><span class="chip">#2 Стажёр</span><span>K/D 1.80</span></div></div>` },
-    { t: 'Отряды и лавка', p: 'Перетаскивай игроков между отрядами. Крестик в строке — убрать из отряда, лавка — свободные игроки.', mock: `<div class="cp-demo-mock">
-      <div class="cp-demo-row"><span class="chip">БОЙ 1</span><b>Учебник</b><span>K 12 · D 5</span><button class="ghost x" type="button" disabled>✕</button></div>
-      <div class="cp-demo-row"><span class="chip">ЛАВКА</span><b>Новичок</b><span>свободен</span><span class="chip ok">назначить →</span></div></div>` },
-    { t: 'Тактика на карте', p: 'Общие карты, маршруты и метки лагеря и захвата. План сохраняется и виден всему клану.', mock: `<div class="cp-demo-mock">
-      <div class="cp-demo-row"><span class="chip">Малая Бердовка</span><span class="chip">Метки: 8</span><span class="chip">Точки A–F</span></div>
-      <div class="cp-demo-row"><span class="chip ok">Палатка · свой</span><span class="chip">Захват A · нейтр.</span><span class="chip">Стрелка →</span></div></div>` },
-    { t: 'Календарь и казна', p: 'Турниры, хроноразломы и аирдропы с напоминаниями. Доходы, расходы и штрафы клана — рядом.', mock: `<div class="cp-demo-mock">
-      <div class="cp-demo-row"><span class="chip">Турнир · сб 20:00</span><span>Буду ✓</span><span class="chip">Хроно · вс 18:00</span></div>
-      <div class="cp-demo-row"><span class="chip ok">+1200 доход</span><span class="chip">−300 расход</span><b>Баланс 900</b></div></div>` }
+    {
+      t: 'Панель слева — навигация по всему клану',
+      p: 'Это главное меню сайта. Из него открываются все разделы: панель, аналитика, отряды, тактика, календарь, чат и профиль.',
+      points: ['Кнопки слева — разделы панели.', 'Активный раздел подсвечен.', 'Внизу обычно находятся быстрые действия и выход.'],
+      focus: 'nav',
+      mock: `<div class="app" style="min-height:520px">
+        <aside class="sidebar">
+          <div class="brand" style="margin-bottom:10px"><div class="av ph">CP</div><div style="min-width:0"><span>ClanPulse</span><b>Клан обучения</b></div></div>
+          <button class="navi on" data-demo-focus="nav" type="button"><span class="nlabel">📊 Панель</span></button>
+          <button class="navi" type="button"><span class="nlabel">📈 Аналитика</span></button>
+          <button class="navi" type="button"><span class="nlabel">👥 Отряды</span></button>
+          <button class="navi" type="button"><span class="nlabel">🗺️ Тактика</span></button>
+          <button class="navi" type="button"><span class="nlabel">📅 Календарь</span></button>
+          <button class="navi" type="button"><span class="nlabel">💬 Чат</span></button>
+          <button class="navi" type="button"><span class="nlabel">⚡ Пульс</span></button>
+          <div style="margin-top:auto"></div>
+          <button class="navi" type="button"><span class="nlabel">🚪 Выйти</span></button>
+        </aside>
+        <div class="main">
+          <div class="topbar"><div class="tb-left"><div class="tb-title"><span class="tb-kicker">ClanPulse · Клан обучения</span><h1>Панель</h1></div></div><div class="tb-actions"><button class="ghost" type="button">⚙️</button><button class="ghost" type="button">🔔</button></div></div>
+          <div class="content"><div class="db-kpis">
+            <div class="db-kpi"><span>БОЁВ</span><b>12</b></div>
+            <div class="db-kpi g"><span>ПОБЕД</span><b>9</b></div>
+            <div class="db-kpi r"><span>ПОРАЖЕНИЙ</span><b>3</b></div>
+            <div class="db-kpi"><span>WIN RATE</span><b>75%</b></div>
+          </div><div class="card" style="margin:0"><div class="top"><h2 style="margin:0">Лучшие игроки</h2></div><div class="db-player"><span class="db-rank p1">1</span><div class="db-who"><b>Учебник</b><small>стрелок</small></div><div class="db-kd"><span class="k">24</span> / <span class="d">10</span></div></div><div class="db-player"><span class="db-rank p2">2</span><div class="db-who"><b>Стажёр</b><small>поддержка</small></div><div class="db-kd"><span class="k">18</span> / <span class="d">10</span></div></div></div></div>
+        </div>
+      </div>`
+    },
+    {
+      t: 'Верхняя панель — где ты находишься и быстрые действия',
+      p: 'Сверху видно название раздела, клан и быстрые кнопки. Здесь же обычно находятся настройки, уведомления и контекстные действия.',
+      points: ['Название раздела показывает, где ты сейчас.', 'Справа — быстрые кнопки (настройки, уведомления и т.п.).', 'Под шапкой — содержимое выбранной вкладки.'],
+      focus: 'topbar',
+      mock: `<div class="app" style="min-height:520px">
+        <aside class="sidebar">
+          <div class="brand" style="margin-bottom:10px"><div class="av ph">CP</div><div style="min-width:0"><span>ClanPulse</span><b>Клан обучения</b></div></div>
+          <button class="navi on" type="button"><span class="nlabel">📊 Панель</span></button>
+          <button class="navi" type="button"><span class="nlabel">📈 Аналитика</span></button>
+          <button class="navi" type="button"><span class="nlabel">👥 Отряды</span></button>
+          <button class="navi" type="button"><span class="nlabel">🗺️ Тактика</span></button>
+          <button class="navi" type="button"><span class="nlabel">📅 Календарь</span></button>
+        </aside>
+        <div class="main">
+          <div class="topbar" data-demo-focus="topbar"><div class="tb-left"><div class="tb-title"><span class="tb-kicker">ClanPulse · Клан обучения</span><h1>Панель</h1></div></div><div class="tb-actions"><button class="ghost" type="button">🐞 Нашли баг?</button><button class="ghost" type="button">🔔</button><button class="ghost" type="button">⚙️</button></div></div>
+          <div class="content"><div class="db-kpis">
+            <div class="db-kpi"><span>ИГРОКОВ</span><b>18</b></div><div class="db-kpi g"><span>ЯВКА</span><b>82%</b></div><div class="db-kpi"><span>K/D</span><b>1.74</b></div><div class="db-kpi y"><span>СОБЫТИЙ</span><b>3</b></div>
+          </div><div class="card" style="margin:0"><h2 style="margin:0 0 8px">Сводка клана</h2><p class="mut" style="margin:0">Здесь быстро видно состояние клана: цифры, активность и последние результаты.</p></div></div>
+        </div>
+      </div>`
+    },
+    {
+      t: 'Панель клана — цифры, игроки и последние бои',
+      p: 'На главной панели собрана сводка: KPI-карточки, рейтинг игроков и последние матчи. Это первый экран после входа.',
+      points: ['KPI сверху показывают ключевые показатели.', 'Ниже — игроки, отряды и последние бои.', 'Данные обновляются по боям, которые вносит клан.'],
+      focus: 'kpi',
+      mock: `<div class="app" style="min-height:520px">
+        <aside class="sidebar"><div class="brand" style="margin-bottom:10px"><div class="av ph">CP</div><div style="min-width:0"><span>ClanPulse</span><b>Клан обучения</b></div></div><button class="navi on" type="button"><span class="nlabel">📊 Панель</span></button><button class="navi" type="button"><span class="nlabel">📈 Аналитика</span></button><button class="navi" type="button"><span class="nlabel">👥 Отряды</span></button><button class="navi" type="button"><span class="nlabel">🗺️ Тактика</span></button></aside>
+        <div class="main"><div class="topbar"><div class="tb-left"><div class="tb-title"><span class="tb-kicker">ClanPulse · Клан обучения</span><h1>Панель</h1></div></div></div>
+        <div class="content">
+          <div class="db-kpis" data-demo-focus="kpi">
+            <div class="db-kpi"><span>БОЁВ</span><b>12</b></div>
+            <div class="db-kpi g"><span>ПОБЕД</span><b>9</b></div>
+            <div class="db-kpi r"><span>ПОРАЖЕНИЙ</span><b>3</b></div>
+            <div class="db-kpi"><span>WIN RATE</span><b>75%</b></div>
+          </div>
+          <div class="db-grid" style="grid-template-columns:1fr 1fr;">
+            <div class="card" style="margin:0"><h2 style="margin:0 0 8px">Последние бои</h2><div class="db-player"><div class="db-who"><b>Победа · Берлога</b><small>Сегодня, 21:10</small></div><span class="chip ok">+25</span></div><div class="db-player"><div class="db-who"><b>Поражение · Завод</b><small>Вчера, 20:40</small></div><span class="chip">-12</span></div></div>
+            <div class="card" style="margin:0"><h2 style="margin:0 0 8px">Топ игроков</h2><div class="db-player"><span class="db-rank p1">1</span><div class="db-who"><b>Учебник</b><small>K/D 2.40</small></div></div><div class="db-player"><span class="db-rank p2">2</span><div class="db-who"><b>Стажёр</b><small>K/D 1.80</small></div></div></div>
+          </div>
+        </div></div></div>`
+    },
+    {
+      t: 'Отряды, тактика, календарь и чат',
+      p: 'В панели есть отдельные разделы для состава, планов на карте, событий и общения. Всё связано с одним кланом.',
+      points: ['Отряды — состав и распределение игроков.', 'Тактика — метки и планы на карте.', 'Календарь/чат — события, напоминания и общение.'],
+      focus: 'tabs',
+      mock: `<div class="app" style="min-height:520px">
+        <aside class="sidebar"><div class="brand" style="margin-bottom:10px"><div class="av ph">CP</div><div style="min-width:0"><span>ClanPulse</span><b>Клан обучения</b></div></div>
+          <button class="navi" type="button"><span class="nlabel">📊 Панель</span></button>
+          <button class="navi" type="button" data-demo-focus="tabs"><span class="nlabel">👥 Отряды</span></button>
+          <button class="navi" type="button" data-demo-focus="tabs"><span class="nlabel">🗺️ Тактика</span></button>
+          <button class="navi" type="button" data-demo-focus="tabs"><span class="nlabel">📅 Календарь</span></button>
+          <button class="navi" type="button" data-demo-focus="tabs"><span class="nlabel">💬 Чат</span></button>
+        </aside>
+        <div class="main"><div class="topbar"><div class="tb-left"><div class="tb-title"><span class="tb-kicker">ClanPulse · Клан обучения</span><h1>Отряды</h1></div></div></div>
+        <div class="content"><div class="card" style="margin-bottom:12px"><h2 style="margin:0 0 8px">Состав</h2><div class="db-player"><span class="chip">БОЙ 1</span><b>Учебник</b><span class="mut">K 12 · D 5</span></div><div class="db-player"><span class="chip">БОЙ 1</span><b>Стажёр</b><span class="mut">K 9 · D 5</span></div><div class="db-player"><span class="chip">ЛАВКА</span><b>Новичок</b><span class="mut">свободен</span></div></div>
+        <div class="card" style="margin:0"><h2 style="margin:0 0 8px">Ближайшее событие</h2><div class="db-player"><div class="db-who"><b>Турнир</b><small>Суббота, 20:00 МСК</small></div><span class="chip ok">Буду</span></div></div></div></div></div>`
+    }
   ];
   const demoBtn = app.querySelector('#demo_start');
   if (demoBtn) demoBtn.onclick = () => {
@@ -2943,18 +3204,32 @@ function showLanding(errText, invited) {
     const wrap = document.createElement('div');
     wrap.className = 'cp-demo'; wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true');
     wrap.innerHTML = `<div class="cp-demo-box">
-      <div class="cp-demo-top"><div class="cp-demo-brand"><div class="cp-demo-logo">Т</div>
-        <div><span class="cp-demo-kicker">РЕЖИМ ОБУЧЕНИЯ · ДЕМО</span><h2>Клан обучения</h2></div></div>
-        <button class="cp-demo-close" aria-label="Закрыть обучение" type="button">✕</button></div>
-      <div class="cp-demo-stage" id="dmo_stage"></div>
+      <div class="cp-demo-top"><div class="cp-demo-brand"><div class="cp-demo-logo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6"/><circle cx="20" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg></div>
+        <div><span class="cp-demo-kicker">ОБУЧЕНИЕ · КАК УСТРОЕНА ПАНЕЛЬ</span><h2>Демо ClanPulse</h2></div></div>
+        <button class="cp-demo-close" aria-label="Закрыть демо" type="button">✕</button></div>
+      <div class="cp-demo-layout">
+        <div class="cp-demo-preview" id="dmo_stage"></div>
+        <div class="cp-demo-side">
+          <span class="cp-demo-step" id="dmo_step"></span>
+          <h3 id="dmo_title"></h3>
+          <p id="dmo_text"></p>
+          <ul id="dmo_points"></ul>
+        </div>
+      </div>
       <div class="cp-demo-nav"><span class="cp-demo-pips" id="dmo_pips"></span>
         <span><button id="dmo_prev" type="button">Назад</button> <button id="dmo_next" class="go" type="button">Далее →</button></span></div></div>`;
     document.body.append(wrap);
     const stage = wrap.querySelector('#dmo_stage'), pips = wrap.querySelector('#dmo_pips');
     const prev = wrap.querySelector('#dmo_prev'), next = wrap.querySelector('#dmo_next');
+    const stepEl = wrap.querySelector('#dmo_step'), titleEl = wrap.querySelector('#dmo_title');
+    const textEl = wrap.querySelector('#dmo_text'), pointsEl = wrap.querySelector('#dmo_points');
     const paint = () => {
       const s = demoSteps[n];
-      stage.innerHTML = `<span class="cp-demo-step">Шаг ${n + 1} из ${demoSteps.length}</span><h3>${esc(s.t)}</h3><p>${esc(s.p)}</p>${s.mock}`;
+      stage.innerHTML = s.mock;
+      stepEl.textContent = `Шаг ${n + 1} из ${demoSteps.length}`;
+      titleEl.textContent = s.t;
+      textEl.textContent = s.p;
+      pointsEl.innerHTML = (s.points || []).map(x => `<li>${esc(x)}</li>`).join('');
       pips.innerHTML = demoSteps.map((_, i) => `<i class="${i === n ? 'on' : ''}"></i>`).join('');
       prev.disabled = n === 0;
       next.textContent = n === demoSteps.length - 1 ? 'Готово ✓' : 'Далее →';
@@ -6181,7 +6456,7 @@ async function viewDashboard() {
   }).join('') || '<p class="mut">Матчей за период нет.</p>';
   const seg = (items, key, cur) => `<div class="db-seg">${items.map(([v, l]) => `<button data-${key}="${v}" class="${cur === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   body.innerHTML = `<div class="db-layout-${dashMode === 'side' ? 'side' : 'tiles'}">
-    <div class="db-head"><div class="db-brand"><div class="db-logo">${svg(24, '<path d="m12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/>')}</div>
+    <div class="db-head"><div class="db-brand"><div class="db-logo">${svg(24, '<path d="M3 12h4l2-5 4 10 2-5h6"/><circle cx="20" cy="12" r="1.2" fill="currentColor" stroke="none"/>')}</div>
       <div><span class="db-kicker">ГЛАВНАЯ ПАНЕЛЬ КЛАНА</span><h2>${esc(clan.name)}</h2><p>Сводка лучших игроков, отрядов и достижений за выбранный период</p>
       ${(() => { const sd = subR.data; const plan = sd && ((sd.plans && sd.plans.title) || sd.plan_code); const st = sd && sd.status; return plan || st ? `<span class="chip" style="margin-top:6px">${esc(plan || 'Без плана')} · ${st === 'trial' ? 'пробный период' : esc(st)}</span>` : ''; })()}</div></div>
       <div class="db-ctrls">${seg([[7, 'НЕДЕЛЯ'], [30, 'МЕСЯЦ'], [90, 'СЕЗОН']], 'range', dashRange)}
@@ -11142,6 +11417,6 @@ setTimeout(() => { if (!document.querySelector('.land, .app')) showLanding('Са
 </script>
 <script src="ttk-tab.js?v=22.97"></script>
 <script src="tierlist-tab.js?v=22.97"></script>
-<script src="feedback.js?v=22.97"></script>
+<script src="feedback.js?v=22.101"></script>
 </body>
 </html>
