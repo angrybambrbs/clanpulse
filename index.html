@@ -3642,12 +3642,12 @@ function render() {
   if (can('audit')) tabs.push(['audit', 'Журнал']);
   if (can('treasury')) tabs.push(['treasury', 'Казна']);
   if (myRole === 'owner') tabs.push(['settings', 'Клан в поиске']);
-  tabs.push(['catalog', 'Каталог снаряжения'], ['global', 'Глобальный чат'], ['dm', 'Сообщения'], ['notifs', 'Уведомления'], ['badges', 'Достижения'], ['profile', 'Профиль'], ['siteprefs', 'Настройки сайта']);
+  tabs.push(['search', 'Поиск клана'], ['catalog', 'Каталог снаряжения'], ['global', 'Глобальный чат'], ['dm', 'Сообщения'], ['notifs', 'Уведомления'], ['badges', 'Достижения'], ['profile', 'Профиль'], ['siteprefs', 'Настройки сайта']);
   if (isAdmin) tabs.push(['admin', 'Модерация']);
   if (tab !== 'player' && !tabs.some(t => t[0] === tab)) tab = 'dash';
   saveTab();
   shell(clan.name, tabs, { dash: viewDashboard, quests: viewQuests, clan: () => viewClanCard(clan.id, () => { tab = 'dash'; render(); }), rating: viewRating, match: viewMatch, history: viewHistory, stats: viewStats, seasons: viewSeasons, tactics: viewTactics, roster: viewRoster, team: viewTeam, apps: viewApps, audit: viewAudit,
-    settings: viewSettings, profile: viewProfile, badges: viewBadges, admin: viewAdmin, chat: viewChat, dm: viewDm, notifs: viewNotifs, events: viewEvents, tours: viewTours, polls: viewPolls, player: viewPlayer, catalog: viewCatalog, global: viewGlobalChat, treasury: viewTreasury, pulse: viewPulse, maps: viewMaps, calc: viewCalc, ttk: (...args) => window.viewTTK(...args), builds: viewBuilds, tierlists: (...args) => window.viewTierLists(...args), siteprefs: viewSiteSettings }, render, clan.avatar_url, ['dash', 'rating', 'pulse', 'maps', 'calc', 'ttk', 'builds', 'tierlists', 'match', 'tactics', 'events', 'polls', 'chat', ...(isAdmin ? ['admin'] : [])]);
+    settings: viewSettings, profile: viewProfile, badges: viewBadges, admin: viewAdmin, chat: viewChat, dm: viewDm, notifs: viewNotifs, events: viewEvents, tours: viewTours, polls: viewPolls, player: viewPlayer, search: viewSearch, catalog: viewCatalog, global: viewGlobalChat, treasury: viewTreasury, pulse: viewPulse, maps: viewMaps, calc: viewCalc, ttk: (...args) => window.viewTTK(...args), builds: viewBuilds, tierlists: (...args) => window.viewTierLists(...args), siteprefs: viewSiteSettings }, render, clan.avatar_url, ['dash', 'rating', 'pulse', 'maps', 'calc', 'ttk', 'builds', 'tierlists', 'match', 'tactics', 'events', 'polls', 'chat', ...(isAdmin ? ['admin'] : [])]);
 }
 
 function renderHub() {
