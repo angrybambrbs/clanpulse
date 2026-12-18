@@ -808,13 +808,32 @@ button.danger:hover{box-shadow:0 0 18px rgba(225,29,72,.45)}
 .land-foot a{color:var(--mut);text-decoration:none;border-bottom:1px dotted var(--bd2);margin:0 3px}
 .land-foot a:hover{color:var(--ac2);border-color:var(--ac2)}
 /* Первое знакомство с темами */
-.theme-intro{position:fixed;right:18px;bottom:18px;z-index:120;width:min(420px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;border:1px solid var(--bd2);border-radius:22px;background:linear-gradient(180deg,rgba(var(--ac-rgb),.12),transparent 30%),rgba(10,16,32,.88);backdrop-filter:blur(14px);box-shadow:0 24px 70px rgba(0,0,0,.45);padding:18px}
+.theme-intro{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(4,8,18,.72);backdrop-filter:blur(10px)}
 .theme-intro[hidden]{display:none}
-.theme-intro-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:10px}
+.theme-intro-box{width:min(1120px,100%);max-height:94vh;overflow:auto;border:1px solid var(--bd2);border-radius:24px;background:linear-gradient(180deg,rgba(var(--ac-rgb),.10),transparent 28%),var(--card);box-shadow:0 24px 70px rgba(0,0,0,.45);padding:20px clamp(14px,3vw,24px)}
+.theme-intro-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:14px}
 .theme-intro-kicker{font:700 11px 'Exo 2';letter-spacing:.16em;text-transform:uppercase;color:var(--ac2)}
-.theme-intro h2{margin:4px 0 6px;font:400 28px 'Russo One','Exo 2',sans-serif;line-height:1.1}
-.theme-intro .sub{margin:0;color:var(--mut);font-size:13px;line-height:1.6}
-.theme-intro-name{display:inline-flex;align-items:center;gap:8px;margin:12px 0 10px;padding:8px 12px;border-radius:999px;background:rgba(var(--ac-rgb),.14);border:1px solid rgba(var(--ac-rgb),.32);color:var(--tx);font-size:13px;font-weight:700}
+.theme-intro h2{margin:4px 0 6px;font:400 clamp(24px,4vw,36px) 'Russo One','Exo 2',sans-serif;line-height:1.1}
+.theme-intro .sub{margin:0;color:var(--mut);font-size:14px;line-height:1.6}
+.theme-intro-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.75fr);gap:16px;align-items:start}
+.theme-intro-preview{border:1px solid var(--bd2);border-radius:18px;overflow:hidden;background:var(--bg);min-height:420px;position:relative;box-shadow:inset 0 0 0 1px rgba(255,255,255,.03)}
+.theme-intro-preview-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-bottom:1px solid var(--bd);background:rgba(var(--ac-rgb),.06);font-size:11px;color:var(--mut)}
+.theme-intro-preview-head b{color:var(--tx)}
+.theme-intro-viewport{position:relative;height:min(62vh,620px);overflow:hidden;background:var(--bg);pointer-events:none;user-select:none}
+.theme-intro-viewport .theme-intro-scale{position:absolute;left:0;top:0;width:1280px;transform-origin:top left}
+.theme-intro-viewport .land{min-height:100%}
+.theme-intro-viewport *{pointer-events:none!important}
+.theme-sweep{position:absolute;inset:0;z-index:30;pointer-events:none;overflow:hidden}
+.theme-sweep .old{position:absolute;inset:0;background:var(--sweep-old-bg, var(--bg));}
+.theme-sweep .line{position:absolute;top:-30%;bottom:-30%;left:-40%;width:55%;background:linear-gradient(115deg,transparent 0%,rgba(255,255,255,0) 46%,rgba(var(--ac-rgb),.35) 49.2%,rgba(255,255,255,.95) 50%,rgba(var(--ac-rgb),.35) 50.8%,rgba(255,255,255,0) 54%,transparent 100%);transform:translateX(0);filter:drop-shadow(0 0 18px rgba(var(--ac-rgb),.55))}
+.theme-sweep.go .old{animation:themeSweepOld .85s cubic-bezier(.4,0,.2,1) forwards}
+.theme-sweep.go .line{animation:themeSweepLine .85s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes themeSweepOld{0%{clip-path:polygon(0 0,100% 0,100% 100%,0 100%,0 0)}100%{clip-path:polygon(140% 0,140% 0,140% 100%,140% 100%,140% 0)}}
+@keyframes themeSweepLine{0%{transform:translateX(0)}100%{transform:translateX(240%)}}
+.theme-intro-side{border:1px solid var(--bd);border-radius:18px;background:var(--in);padding:16px}
+.theme-intro-side h3{margin:0 0 8px;font:600 18px 'Exo 2',sans-serif}
+.theme-intro-side p{margin:0 0 12px;color:var(--mut);font-size:13px;line-height:1.6}
+.theme-intro-name{display:inline-flex;align-items:center;gap:8px;margin:0 0 12px;padding:8px 12px;border-radius:999px;background:rgba(var(--ac-rgb),.14);border:1px solid rgba(var(--ac-rgb),.32);color:var(--tx);font-size:13px;font-weight:700}
 .theme-intro-name i{width:10px;height:10px;border-radius:50%;background:var(--ac);box-shadow:0 0 0 4px rgba(var(--ac-rgb),.16)}
 .theme-intro-swatches{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .theme-intro-sw{width:38px;height:38px;border-radius:12px;border:2px solid transparent;cursor:pointer;position:relative;transition:transform .15s,border-color .15s,box-shadow .15s}
@@ -826,17 +845,10 @@ button.danger:hover{box-shadow:0 0 18px rgba(225,29,72,.45)}
 .theme-intro-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 .theme-intro-actions button{border-radius:10px;padding:10px 16px}
 .theme-intro-note{margin-top:10px;font-size:12px;color:var(--mut);line-height:1.5}
-.theme-sweep{position:fixed;inset:-25%;z-index:115;pointer-events:none;opacity:0}
-.theme-sweep.go{animation:themeSweep .95s cubic-bezier(.4,0,.2,1) forwards}
-.theme-sweep::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.0) 46%,rgba(var(--ac-rgb),.35) 49.2%,rgba(255,255,255,.95) 50%,rgba(var(--ac-rgb),.35) 50.8%,rgba(255,255,255,0) 54%,transparent 58%);transform:translateX(-140%) skewX(-8deg)}
-.theme-sweep.go::before{animation:themeSweepLine .95s cubic-bezier(.4,0,.2,1) forwards}
-.theme-sweep .old{position:absolute;inset:25%;background:var(--sweep-old-bg, var(--bg));clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
-.theme-sweep.go .old{animation:themeSweepOld .95s cubic-bezier(.4,0,.2,1) forwards}
-@keyframes themeSweepOld{0%{clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}100%{clip-path:polygon(140% -20%,140% -20%,120% 120%,-20% 140%)}}
-@keyframes themeSweepLine{0%{transform:translateX(-140%) skewX(-8deg);opacity:.2}15%{opacity:1}100%{transform:translateX(140%) skewX(-8deg);opacity:.8}}
-@keyframes themeSweep{0%{opacity:1}90%{opacity:1}100%{opacity:0}}
-@media(max-width:700px){.theme-intro{left:12px;right:12px;bottom:12px;width:auto}}
-/* Режим обучения на клане обучения *//* Режим обучения на клане обучения */
+.theme-intro-winter{margin:10px 0 0;display:flex;gap:8px;align-items:center}
+.theme-intro-winter button{width:100%}
+@media(max-width:900px){.theme-intro-layout{grid-template-columns:1fr}.theme-intro-viewport{height:min(46vh,420px)}}
+/* Режим обучения на клане обучения *//* Режим обучения на клане обучения *//* Режим обучения на клане обучения */
 .cp-demo{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(5,4,18,.82);backdrop-filter:blur(10px)}
 .cp-demo[hidden]{display:none}
 .cp-demo-box{width:min(1280px,100%);max-height:94vh;overflow:auto;background:var(--card);border:1px solid var(--bd2);border-radius:20px;padding:18px clamp(14px,3vw,24px);box-shadow:var(--shadow)}
@@ -2801,7 +2813,7 @@ function showLanding(errText, invited) {
       <svg class="dc d3" data-reveal viewBox="0 0 200 60"><path d="M0 30h40l10-20 10 40 10-40 10 40 10-20h110" fill="none" stroke="currentColor"/></svg>
       <div class="dc d4"></div><div class="dc d5"></div>
     </div>
-    <nav class="land-nav"><div class="logo"><i class="logo-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6"/><circle cx="20" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg></i><span>ClanPulse</span><b class="cp-build">v22.102</b></div>
+    <nav class="land-nav"><div class="logo"><i class="logo-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6"/><circle cx="20" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg></i><span>ClanPulse</span><b class="cp-build">v22.103</b></div>
       <div class="land-links nav-links"><a data-reveal href="#land-features">Что внутри</a><a data-reveal href="#land-systems">Системы и показатели</a><a data-reveal href="#land-flow">Как это работает</a><a data-reveal href="#land-hooks">Хуки и психология</a><a data-reveal href="#land-updates">Обновления</a></div>
       <div class="lbtns">${back}<button class="ghost feedback-btn" data-feedback-open data-feedback-kind="bug" title="Нашли баг?" aria-label="Нашли баг?">🐞<span class="lbl"> Нашли баг?</span></button><button class="ghost" data-sfx-toggle aria-label="Звуки кнопок" title="Звуки кнопок">${sfxOn ? ICONS.sound : ICONS.mute}</button><button class="ghost" data-max-toggle aria-label="Крупный текст" title="Крупный текст">[М]</button>
         <button class="ghost" data-snow-toggle aria-pressed="${(typeof cpSnowOn === 'function' ? cpSnowOn() : true) ? 'true' : 'false'}" title="Отключить снег" aria-label="Отключить снег">❄</button>
@@ -2871,7 +2883,7 @@ function showLanding(errText, invited) {
         <ul class="upd-list">${c.list.map(x => `<li>${esc(x)}</li>`).join('')}</ul></article>`).join('')}</div>
       <a class="upd-more" href="changelog.html">Смотреть все обновления →</a></section>
     <footer class="land-foot">ClanPulse · Сделано для кланов, которые играют вместе<br>
-      <a href="about.html">О проекте</a> · <a href="privacy.html">Конфиденциальность</a> · <a href="legal.html">Правовая информация</a> · <a href="terms.html">Условия</a> · <a href="changelog.html">Обновления</a> · <a href="https://discord.gg/YJPju8fydm" target="_blank" rel="noopener">Discord</a> · <button type="button" class="feedback-link" data-feedback-open data-feedback-kind="bug">Обратная связь</button><br>сборка v22.102</footer>
+      <a href="about.html">О проекте</a> · <a href="privacy.html">Конфиденциальность</a> · <a href="legal.html">Правовая информация</a> · <a href="terms.html">Условия</a> · <a href="changelog.html">Обновления</a> · <a href="https://discord.gg/YJPju8fydm" target="_blank" rel="noopener">Discord</a> · <button type="button" class="feedback-link" data-feedback-open data-feedback-kind="bug">Обратная связь</button><br>сборка v22.103</footer>
   </div>`;
   const lerrEl = app.querySelector('#lerr');
   if (lerrEl) lerrEl.style.display = (errText || invited) ? 'block' : 'none';
@@ -2962,50 +2974,89 @@ function showLanding(errText, invited) {
     const KEY = 'cp_theme_intro_v1';
     let seen = false; try { seen = localStorage.getItem(KEY) === '1'; } catch (e) {}
     if (seen) return;
+    const land = app.querySelector('.land');
+    if (!land) return;
     const presets = Object.entries(ACCENTS);
-    let idx = 0, timer = null, chosen = curAccent() || 'ocean';
+    let chosen = curAccent() || 'ocean';
 
     const wrap = document.createElement('div');
     wrap.className = 'theme-intro';
-    wrap.innerHTML = `<div class="theme-intro-top"><div>
+    const winterAvail = (typeof cpNewYearAvailable === 'function') ? cpNewYearAvailable() : true;
+    wrap.innerHTML = `<div class="theme-intro-box" role="dialog" aria-modal="true" aria-label="Выбор темы">
+      <div class="theme-intro-top"><div>
         <div class="theme-intro-kicker">ПЕРВЫЙ ЗАПУСК · ОФОРМЛЕНИЕ</div>
-        <h2>Выбери тему</h2>
-        <p class="sub">Главная страница показывает пресеты по очереди. Переход — диагональная линия. Окно не закроется само: выбери тему или свой цвет.</p>
+        <h2>Выбери тему ClanPulse</h2>
+        <p class="sub">Слева — мини-версия главного экрана (только просмотр). Справа — выбор темы. Переключение показывается диагональной линией.</p>
       </div></div>
-      <div class="theme-intro-name" id="intro_namewrap"><i></i><span id="intro_name">Океан</span></div>
-      <div class="theme-intro-swatches" id="intro_swatches"></div>
-      <div class="theme-intro-custom"><input type="color" id="intro_pick" value="${esc(hexFromCurrent())}"><input type="text" id="intro_hex" maxlength="7" value="${esc(hexFromCurrent())}" aria-label="HEX-код цвета"><button class="ghost" id="intro_apply" type="button">OK</button></div>
-      <div class="theme-intro-actions"><button id="intro_save" type="button">Выбрать эту тему</button><button class="ghost" id="intro_custom_mode" type="button">Свой цвет</button></div>
-      <div class="theme-intro-note" id="intro_note">Идёт показ всех пресетов на главной странице.</div>`;
+      <div class="theme-intro-layout">
+        <div class="theme-intro-preview">
+          <div class="theme-intro-preview-head"><b>Главный экран</b><span>предпросмотр</span></div>
+          <div class="theme-intro-viewport" id="intro_viewport"><div class="theme-intro-scale" id="intro_scale"></div></div>
+        </div>
+        <div class="theme-intro-side">
+          <h3>Цвет и тема</h3>
+          <p>Выбери понравившийся пресет или задай свой цвет. Окно закроется только после выбора.</p>
+          <div class="theme-intro-name"><i></i><span id="intro_name">Океан</span></div>
+          <div class="theme-intro-swatches" id="intro_swatches"></div>
+          <div class="theme-intro-custom"><input type="color" id="intro_pick" value="${esc(hexFromCurrent())}"><input type="text" id="intro_hex" maxlength="7" value="${esc(hexFromCurrent())}" aria-label="HEX-код цвета"><button class="ghost" id="intro_apply" type="button">OK</button></div>
+          ${winterAvail ? `<div class="theme-intro-winter"><button class="ghost" id="intro_winter" type="button"></button></div>` : ''}
+          <div class="theme-intro-actions"><button id="intro_save" type="button">Выбрать эту тему</button></div>
+          <div class="theme-intro-note" id="intro_note">Нажми на цвет — тема применится к мини-экрана слева.</div>
+        </div>
+      </div>
+    </div>`;
     document.body.append(wrap);
 
+    const viewport = wrap.querySelector('#intro_viewport');
+    const scaleHost = wrap.querySelector('#intro_scale');
     const nameEl = wrap.querySelector('#intro_name');
     const swWrap = wrap.querySelector('#intro_swatches');
     const pick = wrap.querySelector('#intro_pick');
     const hex = wrap.querySelector('#intro_hex');
     const note = wrap.querySelector('#intro_note');
+    const winterBtn = wrap.querySelector('#intro_winter');
+
+    // clone main landing screen into preview (non-clickable)
+    const clone = land.cloneNode(true);
+    clone.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+    clone.querySelectorAll('.theme-intro').forEach(el => el.remove());
+    scaleHost.appendChild(clone);
+
+    const syncScale = () => {
+      const vw = viewport.clientWidth || 600;
+      const scale = vw / 1280;
+      scaleHost.style.transform = `scale(${scale})`;
+      scaleHost.style.width = '1280px';
+      // adjust height so viewport scroll not needed much
+      const h = clone.scrollHeight || 1200;
+      scaleHost.style.height = h + 'px';
+      viewport.scrollTop = 0;
+    };
+    syncScale();
+    window.addEventListener('resize', syncScale);
 
     const getOldBg = () => {
       const cs = getComputedStyle(document.documentElement);
       const bg = cs.getPropertyValue('--bg').trim() || '#0f0f23';
-      const card = cs.getPropertyValue('--card').trim() || '#181634';
-      return `radial-gradient(1000px 520px at 85% -140px, rgba(var(--ac-rgb),.16), transparent 60%), ${bg}`;
+      const acRgb = cs.getPropertyValue('--ac-rgb').trim() || '59,130,246';
+      return `radial-gradient(1000px 520px at 85% -140px, rgba(${acRgb},.16), transparent 60%), ${bg}`;
     };
     const sweep = (applyFn) => {
       const oldBg = getOldBg();
       const ov = document.createElement('div');
       ov.className = 'theme-sweep';
-      ov.innerHTML = '<div class="old"></div>';
-      ov.style.setProperty('--sweep-old-bg', oldBg);
-      document.body.appendChild(ov);
+      ov.innerHTML = '<div class="old"></div><div class="line"></div>';
+      ov.querySelector('.old').style.setProperty('--sweep-old-bg', oldBg);
+      viewport.appendChild(ov);
       applyFn();
-      // force reflow then animate
-      ov.offsetHeight; // eslint-disable-line no-unused-expressions
+      syncScale();
+      ov.offsetHeight; // reflow
       ov.classList.add('go');
       ov.addEventListener('animationend', () => ov.remove(), { once: true });
     };
 
-    const previewPreset = (k, animate) => {
+    const refreshCustom = () => { const h = (ACCENTS[chosen]||[])[1] || hexFromCurrent(); if (pick) pick.value = h; if (hex) hex.value = h; };
+    const applyPreset = (k, animate) => {
       const apply = () => {
         clearCustom();
         if (k === 'violet') delete document.documentElement.dataset.accent;
@@ -3013,8 +3064,7 @@ function showLanding(errText, invited) {
         chosen = k;
         nameEl.textContent = (ACCENTS[k]||[])[0] || k;
         paintSwatches();
-        const h = (ACCENTS[k]||[])[1] || '#3b82f6';
-        if (pick) pick.value = h; if (hex) hex.value = h;
+        refreshCustom();
       };
       if (animate && !REDUCED) sweep(apply); else apply();
     };
@@ -3022,41 +3072,42 @@ function showLanding(errText, invited) {
     const paintSwatches = () => {
       swWrap.innerHTML = presets.map(([k,v]) => `<button type="button" class="theme-intro-sw ${chosen===k?'on':''}" data-k="${k}" style="background:${v[1]}" title="${esc(v[0])}" aria-label="${esc(v[0])}"></button>`).join('');
       swWrap.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
-        stopCycle();
-        chosen = b.dataset.k;
-        previewPreset(chosen, true);
-        note.textContent = 'Нажмите «Выбрать эту тему», чтобы сохранить.';
+        applyPreset(b.dataset.k, true);
+        note.textContent = 'Нажми «Выбрать эту тему», чтобы сохранить.';
       });
     };
 
-    const stopCycle = () => { if (timer) { clearInterval(timer); timer = null; } };
+    const refreshWinter = () => {
+      if (!winterBtn) return;
+      const on = (typeof cpFestiveOn === 'function') ? cpFestiveOn() : false;
+      winterBtn.textContent = '🎄 Зимняя тема: ' + (on ? 'вкл' : 'выкл');
+      winterBtn.classList.toggle('on', on);
+    };
 
     paintSwatches();
-    previewPreset(presets[0] ? presets[0][0] : 'ocean', false);
-
-    const cycle = () => { idx = (idx + 1) % presets.length; previewPreset(presets[idx][0], true); };
-    if (!REDUCED && presets.length > 1) {
-      timer = setInterval(cycle, 1400);
-      note.textContent = 'Идёт показ всех пресетов на главной странице. Клик по цвету остановит показ и применит тему.';
-    } else {
-      note.textContent = 'Выберите тему или укажите свой цвет.';
-    }
+    refreshCustom();
+    refreshWinter();
+    nameEl.textContent = (ACCENTS[chosen]||[])[0] || 'Океан';
 
     wrap.querySelector('#intro_apply').onclick = () => {
-      stopCycle();
       let h = (hex.value || '').trim(); if (!h.startsWith('#')) h = '#' + h;
       const ok = applyCustom(h);
       if (!ok) { note.textContent = 'Нужен HEX-код вида #3b82f6'; return; }
       chosen = 'custom'; nameEl.textContent = 'Свой цвет'; note.textContent = 'Свой цвет применён. Нажмите «Выбрать эту тему».';
       paintSwatches();
     };
-    if (pick) pick.oninput = () => { stopCycle(); hex.value = pick.value; applyCustom(pick.value); chosen='custom'; nameEl.textContent='Свой цвет'; paintSwatches(); };
-    wrap.querySelector('#intro_custom_mode').onclick = () => { stopCycle(); note.textContent = 'Выберите цвет в палитре или введите HEX и нажмите OK.'; pick && pick.focus(); };
+    if (pick) pick.oninput = () => { hex.value = pick.value; applyCustom(pick.value); chosen='custom'; nameEl.textContent='Свой цвет'; paintSwatches(); };
+    if (winterBtn) winterBtn.onclick = () => {
+      if (typeof cpFestiveToggle === 'function') cpFestiveToggle();
+      refreshWinter();
+      note.textContent = 'Зимнюю тему можно включить или выключить.';
+    };
+
     wrap.querySelector('#intro_save').onclick = () => {
-      stopCycle();
       if (chosen === 'custom') { applyCustom((hex && hex.value) || hexFromCurrent()); }
       else { setAccent(chosen); }
       try { localStorage.setItem(KEY, '1'); } catch (e) {}
+      window.removeEventListener('resize', syncScale);
       wrap.remove();
       if (typeof sfx === 'function') sfx('toggle');
       if (typeof toast === 'function') toast('Тема сохранена. Её можно поменять в меню оформления.', 'ok');
