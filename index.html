@@ -810,16 +810,16 @@ button.danger:hover{box-shadow:0 0 18px rgba(225,29,72,.45)}
 /* Первое знакомство с темами */
 .theme-intro{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(4,8,18,.72);backdrop-filter:blur(10px)}
 .theme-intro[hidden]{display:none}
-.theme-intro-box{width:min(1120px,100%);max-height:94vh;overflow:auto;border:1px solid var(--bd2);border-radius:24px;background:linear-gradient(180deg,rgba(var(--ac-rgb),.10),transparent 28%),var(--card);box-shadow:0 24px 70px rgba(0,0,0,.45);padding:20px clamp(14px,3vw,24px)}
+.theme-intro-box{width:min(1280px,100%);max-height:88vh;overflow:auto;border:1px solid var(--bd2);border-radius:24px;background:linear-gradient(180deg,rgba(var(--ac-rgb),.10),transparent 28%),var(--card);box-shadow:0 24px 70px rgba(0,0,0,.45);padding:18px clamp(14px,2.5vw,22px)}
 .theme-intro-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:14px}
 .theme-intro-kicker{font:700 11px 'Exo 2';letter-spacing:.16em;text-transform:uppercase;color:var(--ac2)}
 .theme-intro h2{margin:4px 0 6px;font:400 clamp(24px,4vw,36px) 'Russo One','Exo 2',sans-serif;line-height:1.1}
 .theme-intro .sub{margin:0;color:var(--mut);font-size:14px;line-height:1.6}
-.theme-intro-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.75fr);gap:16px;align-items:start}
+.theme-intro-layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,.7fr);gap:16px;align-items:start}
 .theme-intro-preview{border:1px solid var(--bd2);border-radius:18px;overflow:hidden;background:var(--bg);min-height:420px;position:relative;box-shadow:inset 0 0 0 1px rgba(255,255,255,.03)}
 .theme-intro-preview-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-bottom:1px solid var(--bd);background:rgba(var(--ac-rgb),.06);font-size:11px;color:var(--mut)}
 .theme-intro-preview-head b{color:var(--tx)}
-.theme-intro-viewport{position:relative;height:min(62vh,620px);overflow:hidden;background:var(--bg);pointer-events:none;user-select:none}
+.theme-intro-viewport{position:relative;height:min(42vh,420px);overflow:hidden;background:var(--bg);pointer-events:none;user-select:none}
 .theme-intro-viewport .theme-intro-scale{position:absolute;left:0;top:0;width:1280px;transform-origin:top left}
 .theme-intro-viewport .land{min-height:100%}
 .theme-intro-viewport *{pointer-events:none!important}
@@ -847,7 +847,7 @@ button.danger:hover{box-shadow:0 0 18px rgba(225,29,72,.45)}
 .theme-intro-note{margin-top:10px;font-size:12px;color:var(--mut);line-height:1.5}
 .theme-intro-winter{margin:10px 0 0;display:flex;gap:8px;align-items:center}
 .theme-intro-winter button{width:100%}
-@media(max-width:900px){.theme-intro-layout{grid-template-columns:1fr}.theme-intro-viewport{height:min(46vh,420px)}}
+@media(max-width:900px){.theme-intro-layout{grid-template-columns:1fr}.theme-intro-viewport{height:min(34vh,300px)}}
 /* Режим обучения на клане обучения *//* Режим обучения на клане обучения *//* Режим обучения на клане обучения */
 .cp-demo{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(5,4,18,.82);backdrop-filter:blur(10px)}
 .cp-demo[hidden]{display:none}
@@ -917,28 +917,6 @@ button.danger:hover{box-shadow:0 0 18px rgba(225,29,72,.45)}
 .land-sec .sub{max-width:760px;margin-left:auto;margin-right:auto}
 .hero-glow{opacity:1;filter:blur(10px)}
 .land-hero .hero-pulse{width:min(520px,calc(100vw - 32px));max-width:100%;height:auto;aspect-ratio:520/54;margin:18px auto 0;display:block;color:var(--ac2);opacity:.95;filter:drop-shadow(0 0 12px rgba(var(--ac-rgb),.35));position:relative;z-index:1;overflow:visible}
-.hero-sides{position:absolute;inset:0;z-index:0;pointer-events:none}
-.hero-side{position:absolute;top:40px;width:min(24vw,280px);height:420px;color:var(--ac2)}
-.hero-side.left{left:max(-10px,calc(50% - 640px))}
-.hero-side.right{right:max(-10px,calc(50% - 640px))}
-.hs-soldier{position:absolute;left:10px;top:30px;width:min(18vw,220px);height:auto;color:var(--ac2);opacity:.9;filter:drop-shadow(0 10px 24px rgba(var(--ac-rgb),.18));animation:heroFloat 7s ease-in-out infinite}
-.hs-radar{position:absolute;right:0;top:20px;width:min(20vw,250px);height:auto;color:var(--ac2);opacity:.9;filter:drop-shadow(0 10px 24px rgba(var(--ac-rgb),.18))}
-.hs-radar circle:nth-child(1),.hs-radar circle:nth-child(2),.hs-radar circle:nth-child(3){transform-origin:110px 110px}
-.hs-radar path:nth-child(6){transform-origin:110px 110px;animation:radarSpin 8s linear infinite}
-.hs-radar path:nth-child(5){transform-origin:110px 110px;animation:radarSpin 8s linear infinite}
-.hs-cross{position:absolute;left:30px;bottom:40px;width:84px;height:84px;color:var(--ac2);opacity:.55;animation:radarSpin 18s linear infinite reverse}
-.hs-map{position:absolute;right:24px;bottom:52px;width:140px;height:auto;color:var(--ac2);opacity:.55;animation:heroFloat 9s ease-in-out infinite reverse}
-.hs-tag{position:absolute;padding:7px 10px;border-radius:999px;background:rgba(var(--card),.72);border:1px solid rgba(var(--ac-rgb),.28);color:var(--tx);font:700 10px 'Exo 2',sans-serif;letter-spacing:.08em;backdrop-filter:blur(6px);box-shadow:0 8px 20px rgba(0,0,0,.18);white-space:nowrap}
-.hs-tag .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 0 4px rgba(52,211,153,.14);margin-right:6px;vertical-align:middle}
-.hero-side.left .hs-tag.t1{left:0;top:10px;animation:heroFloat 6s ease-in-out infinite}
-.hero-side.left .hs-tag.t2{left:120px;top:240px;animation:heroFloat 7s ease-in-out infinite 1s}
-.hero-side.right .hs-tag.t1{right:0;top:14px;animation:heroFloat 6.5s ease-in-out infinite .5s}
-.hero-side.right .hs-tag.t2{right:120px;top:250px;animation:heroFloat 7.5s ease-in-out infinite 1.2s}
-@keyframes heroFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
-@keyframes radarSpin{to{transform:rotate(360deg)}}
-.land-hero h1,.land-hero p,.land-hero .hero-pulse,.land-hero .land-cta,.land-hero .land-session,.land-hero .land-entry,.land-hero .land-stats-head,.land-hero .land-bento,.land-hero .scroll-hint{position:relative;z-index:2}
-@media(max-width:1100px){.hero-side{opacity:.55;width:180px}.hero-side.left{left:-20px}.hero-side.right{right:-20px}.hs-tag{display:none}}
-@media(max-width:700px){.hero-sides{display:none}}
 .land-hero .hero-pulse path:first-child{stroke-dasharray:760;stroke-dashoffset:760;animation:pulseDraw 2.4s linear infinite}
 @keyframes pulseDraw{0%{stroke-dashoffset:760;opacity:.15}15%{opacity:1}85%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:-760;opacity:0}}
 @media(prefers-reduced-motion:reduce){.land:after,.ambient-float span,.land-hero .hero-pulse path:first-child{animation:none!important}.land-hero .hero-pulse path:first-child{stroke-dashoffset:0;opacity:1}}
@@ -2835,7 +2813,7 @@ function showLanding(errText, invited) {
       <svg class="dc d3" data-reveal viewBox="0 0 200 60"><path d="M0 30h40l10-20 10 40 10-40 10 40 10-20h110" fill="none" stroke="currentColor"/></svg>
       <div class="dc d4"></div><div class="dc d5"></div>
     </div>
-    <nav class="land-nav"><div class="logo"><i class="logo-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M4.5 12h3l1.8-3.6 3.4 7.2 1.8-3.6h5"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2" opacity=".55"/></svg></i><span>ClanPulse</span><b class="cp-build">v22.109</b></div>
+    <nav class="land-nav"><div class="logo"><i class="logo-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M4.5 12h3l1.8-3.6 3.4 7.2 1.8-3.6h5"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2" opacity=".55"/></svg></i><span>ClanPulse</span><b class="cp-build">v22.110</b></div>
       <div class="land-links nav-links"><a data-reveal href="#land-features">Что внутри</a><a data-reveal href="#land-systems">Системы и показатели</a><a data-reveal href="#land-flow">Как это работает</a><a data-reveal href="#land-hooks">Хуки и психология</a><a data-reveal href="#land-updates">Обновления</a></div>
       <div class="lbtns">${back}<button class="ghost feedback-btn" data-feedback-open data-feedback-kind="bug" title="Нашли баг?" aria-label="Нашли баг?">🐞<span class="lbl"> Нашли баг?</span></button><button class="ghost" data-sfx-toggle aria-label="Звуки кнопок" title="Звуки кнопок">${sfxOn ? ICONS.sound : ICONS.mute}</button><button class="ghost" data-max-toggle aria-label="Крупный текст" title="Крупный текст">[М]</button>
         <button class="ghost" data-snow-toggle aria-pressed="${(typeof cpSnowOn === 'function' ? cpSnowOn() : true) ? 'true' : 'false'}" title="Отключить снег" aria-label="Отключить снег">❄</button>
@@ -2846,34 +2824,6 @@ function showLanding(errText, invited) {
 
     <header class="land-hero">
       <div class="hero-glow" aria-hidden="true"></div>
-      <div class="hero-sides" aria-hidden="true">
-        <div class="hero-side left">
-          <svg class="hs-soldier" viewBox="0 0 180 260" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M88 34c18 0 30 14 30 32 0 10-4 18-10 24l2 10 18 10 14 48-10 8-10-30-10 8 8 52-14 4-10-46-10 10-2 44h-16l-2-44-10-10-10 46-14-4 8-52-10-8-10 30-10-8 14-48 18-10 2-10c-6-6-10-14-10-24 0-18 12-32 30-32Z" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-opacity=".55" stroke-width="2"/>
-            <path d="M72 52h32l-4 12H76l-4-12Z" fill="currentColor" fill-opacity=".28"/>
-            <path d="M58 150h64" stroke="currentColor" stroke-opacity=".25" stroke-width="2"/>
-          </svg>
-          <div class="hs-tag t1"><span class="dot"></span>ОТРЯД В СБОРЕ</div>
-          <div class="hs-tag t2">K/D 2.40</div>
-          <svg class="hs-cross" viewBox="0 0 80 80"><circle cx="40" cy="40" r="24" stroke="currentColor" stroke-width="1.5"/><circle cx="40" cy="40" r="4" fill="currentColor"/><path d="M40 6v16M40 58v16M6 40h16M58 40h16" stroke="currentColor" stroke-width="1.5"/></svg>
-        </div>
-        <div class="hero-side right">
-          <svg class="hs-radar" viewBox="0 0 220 220" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="110" cy="110" r="92" stroke="currentColor" stroke-opacity=".35" stroke-width="1.5"/>
-            <circle cx="110" cy="110" r="62" stroke="currentColor" stroke-opacity=".28" stroke-width="1.5"/>
-            <circle cx="110" cy="110" r="32" stroke="currentColor" stroke-opacity=".22" stroke-width="1.5"/>
-            <path d="M110 18v184M18 110h184" stroke="currentColor" stroke-opacity=".18" stroke-width="1.5"/>
-            <path d="M110 110 182 52" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-            <path d="M110 110 182 52A92 92 0 0 0 110 18Z" fill="currentColor" fill-opacity=".10"/>
-            <circle cx="152" cy="78" r="5" fill="currentColor"/><circle cx="152" cy="78" r="10" stroke="currentColor" stroke-opacity=".6"/>
-            <circle cx="78" cy="146" r="4" fill="currentColor" fill-opacity=".6"/>
-            <circle cx="136" cy="148" r="3" fill="currentColor" fill-opacity=".5"/>
-          </svg>
-          <div class="hs-tag t1"><span class="dot"></span>РАДАР АКТИВЕН</div>
-          <div class="hs-tag t2">WIN 75%</div>
-          <svg class="hs-map" viewBox="0 0 120 90"><path d="M8 18h104M8 36h104M8 54h104M8 72h104M24 8v74M48 8v74M72 8v74M96 8v74" stroke="currentColor" stroke-opacity=".18"/><path d="M24 54 48 36 72 44 96 24" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="24" cy="54" r="3" fill="currentColor"/><circle cx="48" cy="36" r="3" fill="currentColor"/><circle cx="72" cy="44" r="3" fill="currentColor"/><circle cx="96" cy="24" r="3" fill="currentColor"/></svg>
-        </div>
-      </div>
       <h1 data-reveal>Пульс твоего <em>клана</em></h1>
       <p data-reveal>Вся жизнь клана в одном месте: бои, отряды, тактика, события и люди. Никаких таблиц в Excel — только то, что реально помогает играть вместе.</p>
       <svg class="hero-pulse" data-reveal viewBox="0 0 520 54" fill="none" aria-hidden="true"><path d="M0 27h120l18-18 22 36 18-52 18 56 14-22h70l16-10 16 20 16-10h172" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 27h120l18-18 22 36 18-52 18 56 14-22h70l16-10 16 20 16-10h172" stroke="rgba(var(--ac-rgb),.18)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -2926,7 +2876,7 @@ function showLanding(errText, invited) {
         <ul class="upd-list">${c.list.map(x => `<li>${esc(x)}</li>`).join('')}</ul></article>`).join('')}</div>
       <a class="upd-more" href="changelog.html">Смотреть все обновления →</a></section>
     <footer class="land-foot">ClanPulse · Сделано для кланов, которые играют вместе<br>
-      <a href="about.html">О проекте</a> · <a href="privacy.html">Конфиденциальность</a> · <a href="legal.html">Правовая информация</a> · <a href="terms.html">Условия</a> · <a href="changelog.html">Обновления</a> · <a href="https://discord.gg/YJPju8fydm" target="_blank" rel="noopener">Discord</a> · <button type="button" class="feedback-link" data-feedback-open data-feedback-kind="bug">Обратная связь</button><br>сборка v22.109</footer>
+      <a href="about.html">О проекте</a> · <a href="privacy.html">Конфиденциальность</a> · <a href="legal.html">Правовая информация</a> · <a href="terms.html">Условия</a> · <a href="changelog.html">Обновления</a> · <a href="https://discord.gg/YJPju8fydm" target="_blank" rel="noopener">Discord</a> · <button type="button" class="feedback-link" data-feedback-open data-feedback-kind="bug">Обратная связь</button><br>сборка v22.110</footer>
   </div>`;
   const lerrEl = app.querySelector('#lerr');
   if (lerrEl) lerrEl.style.display = (errText || invited) ? 'block' : 'none';
