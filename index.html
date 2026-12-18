@@ -891,20 +891,8 @@ button.danger:hover{box-shadow:0 0 18px rgba(225,29,72,.45)}
 @keyframes aurora{0%{transform:translate3d(0,0,0) scale(1)}100%{transform:translate3d(6vw,5vh,0) scale(1.18)}}
 /* Ambient background: grid + floating pulse decor */
 .land{position:relative;overflow:hidden}
-.land:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(rgba(var(--ac-rgb),.05) 1px,transparent 1px),linear-gradient(90deg,rgba(var(--ac-rgb),.05) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse 85% 70% at 50% 20%,#000 0%,rgba(0,0,0,.45) 60%,transparent 100%)}
-.land:after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:
-  radial-gradient(700px 340px at 10% 18%,rgba(var(--ac-rgb),.16),transparent 72%),
-  radial-gradient(520px 260px at 88% 62%,rgba(244,63,94,.10),transparent 74%),
-  radial-gradient(320px 520px at 0% 55%,rgba(var(--ac-rgb),.12),transparent 72%),
-  radial-gradient(320px 520px at 100% 35%,rgba(var(--ac2),.10),transparent 72%);
-animation:ambientDrift 16s ease-in-out infinite alternate}
-.land-side-decor{position:fixed;top:0;bottom:0;width:min(10vw,140px);pointer-events:none;z-index:0;opacity:.7}
-.land-side-decor.l{left:0;background:linear-gradient(180deg,transparent,rgba(var(--ac-rgb),.06) 20%,transparent 80%),repeating-linear-gradient(180deg,transparent 0 28px,rgba(var(--ac-rgb),.10) 28px 29px)}
-.land-side-decor.r{right:0;background:linear-gradient(180deg,transparent,rgba(var(--ac-rgb),.06) 20%,transparent 80%),repeating-linear-gradient(180deg,transparent 0 28px,rgba(var(--ac-rgb),.10) 28px 29px)}
-.land-side-decor:before{content:"";position:absolute;top:12%;bottom:12%;width:1px;background:linear-gradient(180deg,transparent,rgba(var(--ac-rgb),.45),transparent)}
-.land-side-decor.l:before{right:0}.land-side-decor.r:before{left:0}
-.land-side-decor:after{content:"";position:absolute;left:50%;top:18%;width:180px;height:180px;margin-left:-90px;border-radius:50%;border:1px solid rgba(var(--ac-rgb),.16);box-shadow:0 0 0 28px rgba(var(--ac-rgb),.03)}
-.land-side-decor.r:after{top:58%}
+.land:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(rgba(var(--ac-rgb),.045) 1px,transparent 1px),linear-gradient(90deg,rgba(var(--ac-rgb),.045) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse 75% 60% at 50% 20%,#000 0%,rgba(0,0,0,.35) 55%,transparent 100%)}
+.land:after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(600px 300px at 15% 20%,rgba(var(--ac-rgb),.12),transparent 70%),radial-gradient(500px 260px at 85% 65%,rgba(244,63,94,.08),transparent 72%);animation:ambientDrift 16s ease-in-out infinite alternate}
 @keyframes ambientDrift{0%{transform:translate3d(0,0,0) scale(1)}100%{transform:translate3d(0,-20px,0) scale(1.04)}}
 .ambient-float{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}
 .ambient-float span{position:absolute;display:block;border:1px solid rgba(var(--ac-rgb),.22);border-radius:50%;box-shadow:0 0 24px rgba(var(--ac-rgb),.08);animation:floatY 14s ease-in-out infinite}
@@ -928,7 +916,7 @@ animation:ambientDrift 16s ease-in-out infinite alternate}
 .land-sec{overflow:clip}
 .land-sec .sub{max-width:760px;margin-left:auto;margin-right:auto}
 .hero-glow{opacity:1;filter:blur(10px)}
-.land-hero .hero-pulse{width:min(720px,calc(100vw - 32px));max-width:100%;height:auto;aspect-ratio:520/54;margin:18px auto 0;display:block;color:var(--ac2);opacity:.95;filter:drop-shadow(0 0 12px rgba(var(--ac-rgb),.35));position:relative;z-index:1;overflow:visible}
+.land-hero .hero-pulse{width:min(520px,calc(100vw - 32px));max-width:100%;height:auto;aspect-ratio:520/54;margin:18px auto 0;display:block;color:var(--ac2);opacity:.95;filter:drop-shadow(0 0 12px rgba(var(--ac-rgb),.35));position:relative;z-index:1;overflow:visible}
 .land-hero .hero-pulse path:first-child{stroke-dasharray:620;stroke-dashoffset:620;animation:pulseDraw 2.8s ease-in-out infinite}
 @keyframes pulseDraw{0%{stroke-dashoffset:620;opacity:.2}30%{stroke-dashoffset:0;opacity:1}65%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:-620;opacity:.2}}
 @media(prefers-reduced-motion:reduce){.land:after,.ambient-float span,.land-hero .hero-pulse path:first-child{animation:none!important}.land-hero .hero-pulse path:first-child{stroke-dashoffset:0;opacity:1}}
@@ -2819,14 +2807,13 @@ function showLanding(errText, invited) {
   app.innerHTML = `<div class="land">
     <div class="land-aurora" aria-hidden="true"><i></i><i></i><i></i></div>
     <div class="ambient-float" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
-    <div class="land-side-decor l" aria-hidden="true"></div><div class="land-side-decor r" aria-hidden="true"></div>
     <div class="land-decor" aria-hidden="true">
       <svg class="dc d1" data-reveal viewBox="0 0 200 200"><circle cx="100" cy="100" r="82" fill="none" stroke="currentColor"/><circle cx="100" cy="100" r="54" fill="none" stroke="currentColor"/><circle cx="100" cy="100" r="26" fill="none" stroke="currentColor"/><path d="M100 0v200M0 100h200" stroke="currentColor"/></svg>
       <svg class="dc d2" data-reveal viewBox="0 0 200 200"><path d="M100 8 184 56v88L100 192 16 144V56z" fill="none" stroke="currentColor"/><path d="M100 42 152 72v56l-52 30-52-30V72z" fill="none" stroke="currentColor"/></svg>
       <svg class="dc d3" data-reveal viewBox="0 0 200 60"><path d="M0 30h40l10-20 10 40 10-40 10 40 10-20h110" fill="none" stroke="currentColor"/></svg>
       <div class="dc d4"></div><div class="dc d5"></div>
     </div>
-    <nav class="land-nav"><div class="logo"><i class="logo-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6"/><circle cx="20" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg></i><span>ClanPulse</span><b class="cp-build">v22.105</b></div>
+    <nav class="land-nav"><div class="logo"><i class="logo-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6"/><circle cx="20" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg></i><span>ClanPulse</span><b class="cp-build">v22.106</b></div>
       <div class="land-links nav-links"><a data-reveal href="#land-features">Что внутри</a><a data-reveal href="#land-systems">Системы и показатели</a><a data-reveal href="#land-flow">Как это работает</a><a data-reveal href="#land-hooks">Хуки и психология</a><a data-reveal href="#land-updates">Обновления</a></div>
       <div class="lbtns">${back}<button class="ghost feedback-btn" data-feedback-open data-feedback-kind="bug" title="Нашли баг?" aria-label="Нашли баг?">🐞<span class="lbl"> Нашли баг?</span></button><button class="ghost" data-sfx-toggle aria-label="Звуки кнопок" title="Звуки кнопок">${sfxOn ? ICONS.sound : ICONS.mute}</button><button class="ghost" data-max-toggle aria-label="Крупный текст" title="Крупный текст">[М]</button>
         <button class="ghost" data-snow-toggle aria-pressed="${(typeof cpSnowOn === 'function' ? cpSnowOn() : true) ? 'true' : 'false'}" title="Отключить снег" aria-label="Отключить снег">❄</button>
@@ -2889,7 +2876,7 @@ function showLanding(errText, invited) {
         <ul class="upd-list">${c.list.map(x => `<li>${esc(x)}</li>`).join('')}</ul></article>`).join('')}</div>
       <a class="upd-more" href="changelog.html">Смотреть все обновления →</a></section>
     <footer class="land-foot">ClanPulse · Сделано для кланов, которые играют вместе<br>
-      <a href="about.html">О проекте</a> · <a href="privacy.html">Конфиденциальность</a> · <a href="legal.html">Правовая информация</a> · <a href="terms.html">Условия</a> · <a href="changelog.html">Обновления</a> · <a href="https://discord.gg/YJPju8fydm" target="_blank" rel="noopener">Discord</a> · <button type="button" class="feedback-link" data-feedback-open data-feedback-kind="bug">Обратная связь</button><br>сборка v22.105</footer>
+      <a href="about.html">О проекте</a> · <a href="privacy.html">Конфиденциальность</a> · <a href="legal.html">Правовая информация</a> · <a href="terms.html">Условия</a> · <a href="changelog.html">Обновления</a> · <a href="https://discord.gg/YJPju8fydm" target="_blank" rel="noopener">Discord</a> · <button type="button" class="feedback-link" data-feedback-open data-feedback-kind="bug">Обратная связь</button><br>сборка v22.106</footer>
   </div>`;
   const lerrEl = app.querySelector('#lerr');
   if (lerrEl) lerrEl.style.display = (errText || invited) ? 'block' : 'none';
