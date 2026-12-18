@@ -1,0 +1,16 @@
+ClanPulse — актуальные ссылки
+
+Бета (сайт):
+- https://angrybambrbs.github.io/clanpulse-beta/
+- Синяя тема (основная, без новогодней): https://angrybambrbs.github.io/clanpulse-beta/?newyear=0
+
+Репозитории GitHub:
+- Бета: https://github.com/angrybambrbs/clanpulse-beta
+- Основной проект: https://github.com/angrybambrbs/clanpulse
+
+Основной сайт (если опубликован через GitHub Pages):
+- https://angrybambrbs.github.io/clanpulse/
+
+Контакты:
+- Discord: angrybambr
+- Email: angrybambrbs@gmail.com
