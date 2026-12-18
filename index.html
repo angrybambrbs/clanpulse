@@ -2945,14 +2945,14 @@ function showLanding(errText, invited) {
     const syncScale = () => {
       const vw = viewport.clientWidth || 600;
       const vh = viewport.clientHeight || 360;
-      // Показываем верх главной страницы примерно до блока статистики/кланов.
-      const h = 980;
-      const scale = Math.min(vw / 1280, vh / h);
+      // Показываем верх главной страницы примерно до блока статистики/кланов и заполняем превью.
+      const scale = vw / 1280;
+      const h = Math.max(980, vh / scale);
       scaleHost.style.transform = `scale(${scale})`;
       scaleHost.style.width = '1280px';
       scaleHost.style.height = h + 'px';
       scaleHost.style.position = 'absolute';
-      scaleHost.style.left = Math.max(0, (vw - 1280 * scale) / 2) + 'px';
+      scaleHost.style.left = '0px';
       scaleHost.style.top = '0px';
       viewport.scrollTop = 0;
     };
