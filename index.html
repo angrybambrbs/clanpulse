@@ -2813,7 +2813,7 @@ function showLanding(errText, invited) {
       <svg class="dc d3" data-reveal viewBox="0 0 200 60"><path d="M0 30h40l10-20 10 40 10-40 10 40 10-20h110" fill="none" stroke="currentColor"/></svg>
       <div class="dc d4"></div><div class="dc d5"></div>
     </div>
-    <nav class="land-nav"><div class="logo"><i class="logo-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M4.5 12h3l1.8-3.6 3.4 7.2 1.8-3.6h5"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2" opacity=".55"/></svg></i><span>ClanPulse</span><b class="cp-build">v22.110</b></div>
+    <nav class="land-nav"><div class="logo"><i class="logo-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M4.5 12h3l1.8-3.6 3.4 7.2 1.8-3.6h5"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2" opacity=".55"/></svg></i><span>ClanPulse</span><b class="cp-build">v22.112</b></div>
       <div class="land-links nav-links"><a data-reveal href="#land-features">Что внутри</a><a data-reveal href="#land-systems">Системы и показатели</a><a data-reveal href="#land-flow">Как это работает</a><a data-reveal href="#land-hooks">Хуки и психология</a><a data-reveal href="#land-updates">Обновления</a></div>
       <div class="lbtns">${back}<button class="ghost feedback-btn" data-feedback-open data-feedback-kind="bug" title="Нашли баг?" aria-label="Нашли баг?">🐞<span class="lbl"> Нашли баг?</span></button><button class="ghost" data-sfx-toggle aria-label="Звуки кнопок" title="Звуки кнопок">${sfxOn ? ICONS.sound : ICONS.mute}</button><button class="ghost" data-max-toggle aria-label="Крупный текст" title="Крупный текст">[М]</button>
         <button class="ghost" data-snow-toggle aria-pressed="${(typeof cpSnowOn === 'function' ? cpSnowOn() : true) ? 'true' : 'false'}" title="Отключить снег" aria-label="Отключить снег">❄</button>
@@ -2876,7 +2876,7 @@ function showLanding(errText, invited) {
         <ul class="upd-list">${c.list.map(x => `<li>${esc(x)}</li>`).join('')}</ul></article>`).join('')}</div>
       <a class="upd-more" href="changelog.html">Смотреть все обновления →</a></section>
     <footer class="land-foot">ClanPulse · Сделано для кланов, которые играют вместе<br>
-      <a href="about.html">О проекте</a> · <a href="privacy.html">Конфиденциальность</a> · <a href="legal.html">Правовая информация</a> · <a href="terms.html">Условия</a> · <a href="changelog.html">Обновления</a> · <a href="https://discord.gg/YJPju8fydm" target="_blank" rel="noopener">Discord</a> · <button type="button" class="feedback-link" data-feedback-open data-feedback-kind="bug">Обратная связь</button><br>сборка v22.110</footer>
+      <a href="about.html">О проекте</a> · <a href="privacy.html">Конфиденциальность</a> · <a href="legal.html">Правовая информация</a> · <a href="terms.html">Условия</a> · <a href="changelog.html">Обновления</a> · <a href="https://discord.gg/YJPju8fydm" target="_blank" rel="noopener">Discord</a> · <button type="button" class="feedback-link" data-feedback-open data-feedback-kind="bug">Обратная связь</button><br>сборка v22.112</footer>
   </div>`;
   const lerrEl = app.querySelector('#lerr');
   if (lerrEl) lerrEl.style.display = (errText || invited) ? 'block' : 'none';
@@ -2921,6 +2921,7 @@ function showLanding(errText, invited) {
           <div class="theme-intro-swatches" id="intro_swatches"></div>
           <div class="theme-intro-custom"><input type="color" id="intro_pick" value="${esc(hexFromCurrent())}"><input type="text" id="intro_hex" maxlength="7" value="${esc(hexFromCurrent())}" aria-label="HEX-код цвета"><button class="ghost" id="intro_apply" type="button">OK</button></div>
           <button class="ghost tp-theme" id="intro_theme_mode" type="button" style="width:100%;margin-bottom:8px">${document.documentElement.dataset.theme === 'light' ? '☀ Светлая' : '☾ Тёмная'} · сменить</button>
+          <button class="ghost tp-theme" id="intro_snow" type="button" style="width:100%;margin-bottom:8px">❄ Снег</button>
           ${winterAvail ? `<div class="theme-intro-winter"><button class="ghost" id="intro_winter" type="button" style="width:100%"></button></div>` : ''}
           <div class="theme-intro-actions"><button id="intro_save" type="button">${opts.firstVisit ? 'Выбрать эту тему' : 'Готово'}</button>${opts.firstVisit ? '<button class="ghost" id="intro_skip" type="button">Пропустить</button>' : '<button class="ghost" id="intro_close" type="button">Закрыть</button>'}</div>
           <div class="theme-intro-note" id="intro_note">Нажми на цвет — тема применится к мини-экрана слева.</div>
@@ -2943,11 +2944,15 @@ function showLanding(errText, invited) {
     scaleHost.appendChild(clone);
     const syncScale = () => {
       const vw = viewport.clientWidth || 600;
-      const scale = vw / 1280;
+      const vh = viewport.clientHeight || 360;
+      const h = Math.max(clone.scrollHeight || 1200, 900);
+      const scale = Math.min(vw / 1280, vh / h);
       scaleHost.style.transform = `scale(${scale})`;
       scaleHost.style.width = '1280px';
-      const h = clone.scrollHeight || 1200;
       scaleHost.style.height = h + 'px';
+      scaleHost.style.position = 'absolute';
+      scaleHost.style.left = Math.max(0, (vw - 1280 * scale) / 2) + 'px';
+      scaleHost.style.top = '0px';
       viewport.scrollTop = 0;
     };
     syncScale(); window.addEventListener('resize', syncScale);
@@ -2985,7 +2990,9 @@ function showLanding(errText, invited) {
       swWrap.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { applyPreset(b.dataset.k, true); note.textContent = 'Нажми «Готово», чтобы сохранить выбор.'; });
     };
     const refreshWinter = () => { if (!winterBtn) return; const on = (typeof cpFestiveOn === 'function') ? cpFestiveOn() : false; winterBtn.textContent = '🎄 Зимняя тема: ' + (on ? 'вкл' : 'выкл'); winterBtn.classList.toggle('on', on); };
-    paintSwatches(); refreshCustom(); refreshWinter(); refreshMode();
+    const snowBtn = wrap.querySelector('#intro_snow');
+    const refreshSnow = () => { if (!snowBtn) return; const on = (typeof cpSnowOn === 'function') ? cpSnowOn() : true; snowBtn.textContent = '❄ Снег: ' + (on ? 'вкл' : 'выкл'); snowBtn.classList.toggle('on', on); };
+    paintSwatches(); refreshCustom(); refreshWinter(); refreshSnow(); refreshMode();
     nameEl.textContent = (ACCENTS[chosen]||[])[0] || 'Океан';
     wrap.querySelector('#intro_apply').onclick = () => {
       let h = (hex.value || '').trim(); if (!h.startsWith('#')) h = '#' + h;
@@ -2994,6 +3001,7 @@ function showLanding(errText, invited) {
       chosen = 'custom'; nameEl.textContent = 'Свой цвет'; note.textContent = 'Свой цвет применён.'; paintSwatches();
     };
     if (pick) pick.oninput = () => { hex.value = pick.value; applyCustom(pick.value); chosen='custom'; nameEl.textContent='Свой цвет'; paintSwatches(); };
+    if (snowBtn) snowBtn.onclick = () => { if (typeof cpSnowToggle === 'function') cpSnowToggle(); refreshSnow(); note.textContent = 'Снег можно включить или выключить.'; };
     if (winterBtn) winterBtn.onclick = () => { if (typeof cpFestiveToggle === 'function') cpFestiveToggle(); refreshWinter(); note.textContent = 'Зимнюю тему можно включить или выключить.'; };
     if (modeBtn) modeBtn.onclick = () => {
       const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
