@@ -2941,6 +2941,15 @@ function showLanding(errText, invited) {
     const clone = src.cloneNode(true);
     clone.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
     clone.querySelectorAll('.theme-intro').forEach(el => el.remove());
+    // В миниатюре оставляем только герой и реальную статистику (счётчики) — без CTA, кнопок и остальных секций.
+    clone.querySelectorAll('.land-cta, .land-session, .land-entry, .hero-glow').forEach(el => el.remove());
+    const bento = clone.querySelector('.land-bento');
+    if (bento) {
+      let n = bento.nextSibling;
+      while (n) { const next = n.nextSibling; n.remove(); n = next; }
+      const hero = clone.querySelector('.land-hero');
+      if (hero) { let m = hero.nextSibling; while (m && m !== bento) { const next = m.nextSibling; m.remove(); m = next; } }
+    }
     scaleHost.appendChild(clone);
     const syncScale = () => {
       const vw = viewport.clientWidth || 600;
@@ -2955,8 +2964,7 @@ function showLanding(errText, invited) {
       let h = 1200;
       const markers = [
         clone.querySelector('.land-bento'),
-        clone.querySelector('[data-stat="events"]'),
-        clone.querySelector('.cp-pulse')
+        clone.querySelector('[data-stat="events"]')
       ].filter(Boolean);
       if (markers.length) {
         const baseTop = clone.getBoundingClientRect().top;
