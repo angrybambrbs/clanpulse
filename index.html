@@ -5005,34 +5005,45 @@ async function viewSettings() {
     const v = permMap.has(k) ? permMap.get(k) : (r === 'officer' && CLAN_PERM_OFFICER_DEFAULT.includes(p));
     return v ? 'checked' : '';
   };
-  const permCard = myRole === 'owner' ? `<div class="card"><div class="top"><h2>Права ролей</h2><span class="mut">Лидер — всегда полный доступ</span></div>
+  const permCard = myRole === 'owner' ? `<section class="db-tile card" data-tile="perms" draggable="true" style="grid-column:span 12">${tileBar()}<div class="top"><h2>Права ролей</h2><span class="mut">лидер — полный доступ</span></div>
     <div class="wrap"><table><tr><th>Действие</th><th>Лидер</th><th>Офицер</th><th>Участник</th></tr>${CLAN_PERMS.map(([p, l]) => `<tr><td>${esc(l)}</td><td><input type="checkbox" checked disabled aria-label="Лидер"></td>${['officer', 'viewer'].map(r => `<td><input type="checkbox" data-perm="${r}:${p}" ${permChecked(r, p)} aria-label="${esc(r)}"></td>`).join('')}</tr>`).join('')}</table></div>
-    <button id="perm_save">Сохранить права</button></div>` : '';
-  body.innerHTML = `<div class="card"><h2>Клан в поиске</h2>
-    <div class="row" style="align-items:center">${c.avatar_url ? `<img class="av" src="${esc(c.avatar_url)}" alt="">` : '<div class="av" style="background:var(--bd)"></div>'}
-    ${fileField('s_file', 'image/png,image/jpeg,image/webp')}${c.avatar_url ? '<button class="ghost" id="s_rmav">Убрать аватарку</button>' : ''}</div>
-    <div class="grid">
-    ${fld('Фракция', `<select id="s_faction">${selOpts(FACTIONS, c.faction, '—')}</select>`)}
-    ${fld('Тир (заявлен лидером)', `<select id="s_tier">${selOpts(TIERS, c.tier, '—')}</select>`)}
-    ${fld('Минимальная снаряга', `<select id="s_gear">${selOpts(GEAR, c.min_gear_level)}</select>`)}
-    ${fld('Минимальный K/D', `<input id="s_kd" type="number" step="0.01" min="0" value="${esc(c.min_kd)}">`)}
-    ${fld('Минимальная приведёнка', `<input id="s_ehp" type="number" min="0" value="${esc(c.min_ehp)}">`)}
-    ${fld('Минимальная скорость (бега + передвижения)', `<input id="s_speed" type="number" step="0.01" min="0" value="${esc(c.min_speed)}">`)}
-    ${fld('Турниров в неделю (чт–сб)', `<select id="s_tpw">${selOpts(WEEK, c.tournaments_per_week)}</select>`)}
-    ${fld('Потасовок в неделю (пн–ср)', `<select id="s_bpw">${selOpts(WEEK, c.brawls_per_week)}</select>`)}
-    ${fld('Свободных мест', `<input id="s_slots" type="number" min="0" value="${esc(c.open_slots)}">`)}
-    ${fld('Контакт (Discord)', `<input id="s_contact" value="${esc(c.contact)}">`)}
-    ${fld('Кто пишет в чате клана', `<select id="s_chat">${selOpts({ open: 'Все участники', announce: 'Только владелец и офицеры (объявления)' }, c.chat_mode)}</select>`)}</div>
-    <label class="chk"><input type="checkbox" id="s_mic" ${c.needs_mic ? 'checked' : ''}> Нужен микрофон</label>
-    <p class="mut" style="margin-top:8px">Цель клана</p>
-    <div>${Object.entries(GOALS).map(([k, v]) => `<label class="chk"><input type="checkbox" data-goal="${k}" ${goals.includes(k) ? 'checked' : ''}> ${esc(v)}</label>`).join('')}</div>
-    ${fld('Описание клана', `<textarea id="s_about" maxlength="1000">${esc(c.about)}</textarea>`)}
-    ${fld('Ссылки (по одной на строку: Название | https://…)', `<textarea id="s_links" placeholder="Discord | https://discord.gg/…">${esc((c.links || []).map(l => l.label + ' | ' + l.url).join('\n'))}</textarea>`)}
-    <p class="mut">Тир в игре зависит от рейтинга: S — топ-8 от 2000, A — выше 2000, B — 1750–1999, C — 1500–1749, D — 1250–1499, E — до 1249. Здесь он указывается лидером и не проверяется.</p>
-    ${missing.length ? `<p class="err" style="font-size:12px">В базе отсутствуют колонки: ${esc(missing.join(', '))}. Эти поля не сохранятся — выполни supabase/clan_settings_columns.sql в Supabase SQL Editor.</p>` : ''}
-    <button id="s_save">Сохранить</button></div>${permCard}<div id="verif"></div>`;
+    <div class="row" style="margin-top:10px"><button id="perm_save">Сохранить права</button></div>${tileResize()}</section>` : '';
+  body.innerHTML = `<div class="pg-head"><div><h1>Клан в поиске</h1><p>Профиль клана, требования, роли и верификация.</p></div><div class="pg-head-actions"><button class="ghost" id="settings_layout_reset" title="Сбросить раскладку плиток">↺ Плитки</button></div></div>
+    <div class="db-tiles" id="settings_tiles">
+    <section class="db-tile card" data-tile="main" draggable="true" style="grid-column:span 6">${tileBar()}<h2>Основное</h2>
+      <div class="row" style="align-items:center;margin-top:8px">${c.avatar_url ? `<img class="av" src="${esc(c.avatar_url)}" alt="">` : '<div class="av" style="background:var(--bd)"></div>'}
+      ${fileField('s_file', 'image/png,image/jpeg,image/webp')}${c.avatar_url ? '<button class="ghost" id="s_rmav">Убрать аватарку</button>' : ''}</div>
+      <div class="grid">
+      ${fld('Фракция', `<select id="s_faction">${selOpts(FACTIONS, c.faction, '—')}</select>`)}
+      ${fld('Тир (базовый уровень)', `<select id="s_tier">${selOpts(TIERS, c.tier, '—')}</select>`)}
+      ${fld('Контакт (Discord)', `<input id="s_contact" value="${esc(c.contact)}">`)}
+      ${fld('Кто пишет в чат клана', `<select id="s_chat">${selOpts({ open: 'Все участники', announce: 'Только лидеры и офицеры (объявления)' }, c.chat_mode)}</select>`)}</div>${tileResize()}</section>
+    <section class="db-tile card" data-tile="reqs" draggable="true" style="grid-column:span 6">${tileBar()}<h2>Требования и активность</h2>
+      <div class="grid">
+      ${fld('Минимальный уровень', `<select id="s_gear">${selOpts(GEAR, c.min_gear_level)}</select>`)}
+      ${fld('Минимальный K/D', `<input id="s_kd" type="number" step="0.01" min="0" value="${esc(c.min_kd)}">`)}
+      ${fld('Минимальная живучесть', `<input id="s_ehp" type="number" min="0" value="${esc(c.min_ehp)}">`)}
+      ${fld('Минимальная скорость (бег + усиления)', `<input id="s_speed" type="number" step="0.01" min="0" value="${esc(c.min_speed)}">`)}
+      ${fld('Турниров в неделю (ОФЗ/ТЗ)', `<select id="s_tpw">${selOpts(WEEK, c.tournaments_per_week)}</select>`)}
+      ${fld('Потасовок в неделю (ПБ/ФБ)', `<select id="s_bpw">${selOpts(WEEK, c.brawls_per_week)}</select>`)}
+      ${fld('Свободных мест', `<input id="s_slots" type="number" min="0" value="${esc(c.open_slots)}">`)}</div>
+      <label class="chk" style="margin-top:8px"><input type="checkbox" id="s_mic" ${c.needs_mic ? 'checked' : ''}> Нужен микрофон</label>
+      <p class="mut" style="margin-top:10px">Цель клана</p>
+      <div>${Object.entries(GOALS).map(([k, v]) => `<label class="chk"><input type="checkbox" data-goal="${k}" ${goals.includes(k) ? 'checked' : ''}> ${esc(v)}</label>`).join('')}</div>${tileResize()}</section>
+    <section class="db-tile card" data-tile="about" draggable="true" style="grid-column:span 12">${tileBar()}<h2>Описание и ссылки</h2>
+      ${fld('Описание клана', `<textarea id="s_about" maxlength="1000">${esc(c.about)}</textarea>`)}
+      ${fld('Ссылки (по одной в строке: название | https://…)', `<textarea id="s_links" placeholder="Discord | https://discord.gg/…">${esc((c.links || []).map(l => l.label + ' | ' + l.url).join('\n'))}</textarea>`)}
+      <p class="mut">Тир в игре зависит от места в сезоне: S — топ-8 от 2000, A — выше 2000, B — 1750–1999, C — 1500–1749, D — 1250–1499, E — до 1249. Здесь он указывается лидером по его пониманию.</p>
+      ${missing.length ? `<p class="err" style="font-size:12px">В базе отсутствуют поля: ${esc(missing.join(', '))}. Эти поля не сохранятся — выполни supabase/clan_settings_columns.sql в Supabase SQL Editor.</p>` : ''}
+      <div class="row" style="margin-top:10px"><button id="s_save">Сохранить</button></div>${tileResize()}</section>
+    ${permCard}
+    <section class="db-tile" data-tile="verif" draggable="true" style="grid-column:span 12">${tileBar()}<div id="verif"></div>${tileResize()}</section>
+    </div>`;
   setupAvatar();
   viewVerification();
+  initTiles(body.querySelector('#settings_tiles'), 'settings');
+  const sr = body.querySelector('#settings_layout_reset');
+  if (sr) sr.onclick = () => { try { localStorage.removeItem(tileLayoutKey('settings')); } catch (e) {} viewSettings(); toast('Раскладка плиток сброшена'); };
   document.getElementById('s_save').onclick = async () => {
     const upd = { faction: txt('s_faction'), tier: txt('s_tier'),
       min_gear_level: Number(val('s_gear')), min_kd: numv('s_kd'), min_ehp: numv('s_ehp'), min_speed: numv('s_speed'), chat_mode: val('s_chat'), links: parseLinks(val('s_links')), tournaments_per_week: Number(val('s_tpw')),
@@ -5040,10 +5051,10 @@ async function viewSettings() {
       needs_mic: document.getElementById('s_mic').checked, about: txt('s_about'),
       goals: [...body.querySelectorAll('[data-goal]:checked')].map(x => x.dataset.goal) };
     if (upd.links && (upd.links.length > 6 || upd.links.some(l => !safeUrl(l.url)))) return alert('Ссылок не больше 6, каждая должна начинаться с http:// или https://');
-    // В живой базе может не быть части колонок — отправляем только существующие.
+    // В форме могут быть поля, которых в базе ещё нет — отправляем только существующие.
     const clean = Object.fromEntries(Object.entries(upd).filter(([k]) => k in c));
     const skipped = Object.keys(upd).filter(k => !(k in c));
-    if (!Object.keys(clean).length) return alert('В базе клана нет доступных для сохранения полей. Выполни supabase/clan_settings_columns.sql в Supabase SQL Editor.');
+    if (!Object.keys(clean).length) return alert('В базе клана нет настраиваемых полей. Выполни supabase/clan_settings_columns.sql в Supabase SQL Editor.');
     const { error: e } = await sb.from('clans').update(clean).eq('id', clan.id);
     if (e) return alert(e.message);
     alert(skipped.length ? 'Сохранено. Пропущены отсутствующие в базе поля: ' + skipped.join(', ') : 'Сохранено');
@@ -5058,7 +5069,7 @@ async function viewSettings() {
       const k = r.clan_id + '|' + r.role + '|' + r.perm;
       if (seen.has(k)) return false; seen.add(k); return true;
     });
-   // insert не умеет onConflict — используем upsert, иначе дубли << Per PK
+   // insert без onConflict — надёжнее upsert, чтобы избежать « Per PK
     const { error } = await sb.from('clan_role_permissions').upsert(rows, { onConflict: 'clan_id,role,perm' });
     if (error) return alert(error.message);
     const fresh = await sb.from('clan_role_permissions').select('perm,allowed').eq('clan_id', clan.id).eq('role', myRole);
@@ -5066,7 +5077,6 @@ async function viewSettings() {
     alert('Права сохранены.');
   };
 }
-
 const AUDIT = { member_joined: 'Вступил в клан', member_removed: 'Убран из клана', rank_changed: 'Смена звания', role_changed: 'Смена роли', application_accepted: 'Заявка принята', application_rejected: 'Заявка отклонена' };
 const auditRank = k => CLAN_RANKS[k] || k || '—';
 const auditRole = k => ROLE[k] || k || '—';
