@@ -1731,12 +1731,15 @@ body.map-lock{overflow:hidden}
 .db-tile-bar button:hover{color:var(--tx);border-color:var(--ac);background:rgba(var(--ac-rgb),.12)}
 .db-grip{cursor:grab}.db-grip:active{cursor:grabbing}
 /* Ручки ресайза: невидимые зоны по краям/углам, тянуть можно с любой стороны */
-.db-rz{position:absolute;z-index:5;touch-action:none;background:transparent}
-.db-rz-e,.db-rz-w{top:10px;bottom:10px;width:12px}
-.db-rz-e{right:-4px;cursor:ew-resize}.db-rz-w{left:-4px;cursor:ew-resize}
-.db-rz-n,.db-rz-s{left:10px;right:10px;height:12px}
-.db-rz-n{top:-4px;cursor:ns-resize}.db-rz-s{bottom:-4px;cursor:ns-resize}
-.db-rz-ne,.db-rz-nw,.db-rz-se,.db-rz-sw{width:18px;height:18px;z-index:6}
+.db-rz{position:absolute;z-index:4;touch-action:none;background:transparent}
+.db-rz-e,.db-rz-w{top:14px;bottom:14px;width:9px}
+.db-rz-e{right:-3px;cursor:ew-resize}.db-rz-w{left:-3px;cursor:ew-resize}
+.db-rz-n,.db-rz-s{left:14px;right:14px;height:9px}
+.db-rz-n{top:-3px;cursor:ns-resize}.db-rz-s{bottom:-3px;cursor:ns-resize}
+.db-rz-ne,.db-rz-nw,.db-rz-se,.db-rz-sw{width:15px;height:15px;z-index:5}
+/* Controls inside a tile must stay clickable above the resize handles. */
+.db-tile button,.db-tile a,.db-tile input,.db-tile select,.db-tile textarea,.db-tile label,.db-tile [contenteditable]{position:relative;z-index:7}
+.db-reset-float{align-self:start;justify-self:start;margin-bottom:8px}
 .db-rz-ne{top:-5px;right:-5px;cursor:nesw-resize}
 .db-rz-nw{top:-5px;left:-5px;cursor:nwse-resize}
 .db-rz-se{bottom:-5px;right:-5px;cursor:nwse-resize}
@@ -6342,24 +6345,34 @@ async function ensureWeeklyQuests(clanId){
 function seasonRange(d=new Date()){ const y=d.getUTCFullYear(); const q=Math.floor(d.getUTCMonth()/3)+1; const sm=(q-1)*3; const start=new Date(Date.UTC(y,sm,1)); const end=new Date(Date.UTC(y,sm+3,0)); return {name:`S${y}-Q${q}`, start:start.toISOString().slice(0,10), end:end.toISOString().slice(0,10)}; }
 
 const DASH_LAYOUT_KEY = 'cp_dash_layout';
+const TILE_COLS = 12, TILE_GAP = 14;
 const tileLayoutKey = key => key === 'dash' ? DASH_LAYOUT_KEY : 'cp_layout_' + key;
 function getTileLayout(key){ try { return JSON.parse(localStorage.getItem(tileLayoutKey(key)) || 'null'); } catch(e){ return null; } }
 function tileSpanPx(wrap, span){
-  const cols = 12, gap = 14, cw = Math.max(0, wrap.clientWidth - (cols - 1) * gap) / cols;
-  return Math.max(180, Math.round(cw * span + (span - 1) * gap));
+  const cw = Math.max(0, (wrap && wrap.clientWidth ? wrap.clientWidth : 1200) - (TILE_COLS - 1) * TILE_GAP) / TILE_COLS;
+  return Math.max(180, Math.round(cw * span + (span - 1) * TILE_GAP));
+}
+function tileSpanFromPx(wrap, px){
+  const total = (wrap && wrap.clientWidth ? wrap.clientWidth : 1200);
+  const cw = Math.max(1, (total - (TILE_COLS - 1) * TILE_GAP) / TILE_COLS);
+  return Math.min(TILE_COLS, Math.max(1, Math.round((px + TILE_GAP) / (cw + TILE_GAP))));
+}
+function tileCurrentSpan(wrap, el){
+  const inline = el.style.gridColumn || el.style.gridColumnEnd || '';
+  let m = /span\s+(\d+)/.exec(inline);
+  if(m) return Math.min(TILE_COLS, Math.max(1, +m[1]));
+  const styleW = parseFloat(el.style.width);
+  if(styleW > 0) return tileSpanFromPx(wrap, styleW);
+  const cs = getComputedStyle(el);
+  return Math.min(TILE_COLS, Math.max(1, Math.round((el.getBoundingClientRect().width + TILE_GAP) / (((wrap ? wrap.clientWidth : 1200) - (TILE_COLS - 1) * TILE_GAP) / TILE_COLS + TILE_GAP))));
 }
 function saveTileLayout(wrap, key){
   if(!wrap || !key) return;
-  const order = [...wrap.children].filter(e => e.dataset.tile).map(e => e.dataset.tile);
+  const order = [...wrap.children].filter(e => e.dataset.tile && e.classList.contains('db-tile')).map(e => e.dataset.tile);
   const sizes = {};
   [...wrap.children].forEach(e => {
-    if(!e.dataset.tile) return;
-    sizes[e.dataset.tile] = {
-      w: Math.round(e.getBoundingClientRect().width),
-      h: Math.round(e.getBoundingClientRect().height),
-      ml: parseFloat(e.style.marginLeft) || 0,
-      mt: parseFloat(e.style.marginTop) || 0
-    };
+    if(!e.dataset.tile || !e.classList.contains('db-tile')) return;
+    sizes[e.dataset.tile] = { span: tileCurrentSpan(wrap, e), h: Math.round(e.getBoundingClientRect().height) };
   });
   try { localStorage.setItem(tileLayoutKey(key), JSON.stringify({ order, sizes })); } catch(e){}
 }
@@ -6371,22 +6384,35 @@ function applyTileLayout(wrap, key){
     const el = map[id]; if(!el) return;
     if(typeof v === 'string'){
       const m = /span\s+(\d+)/.exec(v);
-      if(m) el.style.gridColumn = 'span ' + Math.min(12, Math.max(1, +m[1]));
+      if(m) el.style.gridColumn = 'span ' + Math.min(TILE_COLS, Math.max(1, +m[1]));
       return;
     }
     if(v && typeof v === 'object'){
-      if(v.w) { el.style.width = Math.max(180, Math.min(v.w, wrap.clientWidth || v.w)) + 'px'; el.style.gridColumn = 'auto'; }
-      if(v.h) el.style.height = Math.max(80, v.h) + 'px';
-      if(v.ml) el.style.marginLeft = v.ml + 'px';
-      if(v.mt) el.style.marginTop = v.mt + 'px';
+      // Legacy layouts stored absolute px — convert them to adaptive grid spans.
+      let span = v.span;
+      if(!span && v.w) span = tileSpanFromPx(wrap, typeof v.w === 'number' ? v.w : parseFloat(v.w));
+      if(span) el.style.gridColumn = 'span ' + Math.min(TILE_COLS, Math.max(1, +span));
+      if(v.h) el.style.height = Math.max(80, Math.min(1400, +v.h)) + 'px';
+      el.style.width = ''; el.style.marginLeft = ''; el.style.marginTop = '';
     }
   });
 }
 const tileBar = () => `<div class="db-tile-bar"><button class="db-grip" title="Переместить плитку" aria-label="Переместить плитку">${svg(14, '<circle cx="9" cy="6" r=".6"/><circle cx="15" cy="6" r=".6"/><circle cx="9" cy="12" r=".6"/><circle cx="15" cy="12" r=".6"/>')}</button></div>`;
 const tileResize = () => ['n','s','e','w','ne','nw','se','sw'].map(d => `<div class="db-rz db-rz-${d}" data-rz="${d}" title="Тяни край или угол — размер меняется плавно"></div>`).join('');
 function initTiles(wrap, key){
-  if(!wrap) return;
+  if(!wrap || !key) return;
   applyTileLayout(wrap, key);
+  // Generic reset control — available on every tab that uses tiles.
+  const host = wrap.parentElement || wrap;
+  if(host && !host.querySelector('[data-tile-reset="' + CSS.escape(key) + '"]')){
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'ghost db-reset-float';
+    btn.dataset.tileReset = key;
+    btn.title = 'Сбросить раскладку плиток';
+    btn.textContent = '↺ Плитки';
+    btn.onclick = () => { try { localStorage.removeItem(tileLayoutKey(key)); } catch(e){} location.reload(); };
+    host.insertBefore(btn, wrap);
+  }
   let dragging = null;
   wrap.querySelectorAll('.db-tile').forEach(tile => {
     tile.addEventListener('dragstart', e => {
@@ -6402,11 +6428,13 @@ function initTiles(wrap, key){
     tile.addEventListener('dragover', e => {
       if(!dragging || dragging === tile) return;
       e.preventDefault(); e.dataTransfer.dropEffect = 'move';
-      wrap.querySelectorAll('.db-tile').forEach(x => x.classList.remove('drop-target'));
-      tile.classList.add('drop-target');
       const r = tile.getBoundingClientRect();
       const after = (e.clientX - r.left) > r.width / 2;
-      wrap.insertBefore(dragging, after ? tile.nextSibling : tile);
+      const ref = after ? tile.nextSibling : tile;
+      if(ref === dragging || dragging.nextSibling === ref) return; // no-op — don't jitter
+      wrap.querySelectorAll('.db-tile').forEach(x => x.classList.remove('drop-target'));
+      tile.classList.add('drop-target');
+      wrap.insertBefore(dragging, ref);
     });
     tile.addEventListener('drop', e => { e.preventDefault(); tile.classList.remove('drop-target'); });
   });
@@ -6417,30 +6445,25 @@ function initTiles(wrap, key){
       const dir = h.dataset.rz || '';
       const startX = e.clientX, startY = e.clientY;
       const startW = tile.offsetWidth, startH = tile.offsetHeight;
-      const ml = parseFloat(tile.style.marginLeft) || 0, mt = parseFloat(tile.style.marginTop) || 0;
       const maxW = Math.max(180, wrap.clientWidth);
       tile.classList.add('resizing');
       try { h.setPointerCapture(e.pointerId); } catch(err){}
       const move = ev => {
         const dx = ev.clientX - startX, dy = ev.clientY - startY;
+        // Pixel-smooth live feedback; persisted as an adaptive column span on release.
         tile.style.gridColumn = 'auto';
         if(dir.includes('e')) tile.style.width = Math.max(180, Math.min(maxW, startW + dx)) + 'px';
-        if(dir.includes('w')){
-          const w = Math.max(180, Math.min(maxW + ml, startW - dx));
-          tile.style.width = w + 'px';
-          tile.style.marginLeft = (ml + startW - w) + 'px';
-        }
-        if(dir.includes('s')) tile.style.height = Math.max(80, startH + dy) + 'px';
-        if(dir.includes('n')){
-          const nh = Math.max(80, startH - dy);
-          tile.style.height = nh + 'px';
-          tile.style.marginTop = (mt + startH - nh) + 'px';
-        }
+        if(dir.includes('w')) tile.style.width = Math.max(180, Math.min(maxW, startW - dx)) + 'px';
+        if(dir.includes('s')) tile.style.height = Math.max(80, Math.min(1400, startH + dy)) + 'px';
+        if(dir.includes('n')) tile.style.height = Math.max(80, Math.min(1400, startH - dy)) + 'px';
       };
       const up = () => {
         document.removeEventListener('pointermove', move);
         document.removeEventListener('pointerup', up);
+        try { h.releasePointerCapture(e.pointerId); } catch(err){}
         tile.classList.remove('resizing');
+        tile.style.gridColumn = 'span ' + tileSpanFromPx(wrap, tile.offsetWidth);
+        tile.style.width = ''; tile.style.marginLeft = ''; tile.style.marginTop = '';
         saveTileLayout(wrap, key);
         toast('Расположение плиток сохранено');
       };
