@@ -850,9 +850,13 @@ button.danger:hover{box-shadow:0 0 18px rgba(225,29,72,.45)}
 .theme-intro-sw{width:38px;height:38px;border-radius:12px;border:2px solid transparent;cursor:pointer;position:relative;transition:transform .15s,border-color .15s,box-shadow .15s}
 .theme-intro-sw:hover{transform:translateY(-2px)}
 .theme-intro-sw.on{border-color:var(--tx);box-shadow:0 0 0 3px rgba(var(--ac-rgb),.18)}
-.theme-intro-custom{display:flex;gap:8px;align-items:center;margin:8px 0 12px}
-.theme-intro-custom input[type=color]{width:44px;height:40px;padding:2px;border:1px solid var(--bd);border-radius:10px;background:var(--in);cursor:pointer}
-.theme-intro-custom input[type=text]{flex:1;min-width:0;font-family:monospace}
+.theme-intro-custom{display:flex;gap:10px;align-items:center;margin:8px 0 12px;width:100%;padding:8px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--in);color:var(--tx);cursor:pointer;text-align:left;transition:border-color .15s,box-shadow .15s}
+.theme-intro-custom:hover{border-color:rgba(var(--ac-rgb),.5);box-shadow:0 0 0 3px rgba(var(--ac-rgb),.12)}
+.theme-intro-custom .tic-swatch{width:30px;height:30px;border-radius:9px;border:1px solid rgba(255,255,255,.2);box-shadow:inset 0 0 0 2px rgba(0,0,0,.18);flex:none}
+.theme-intro-custom .tic-label{flex:1;min-width:0;font-size:13px;font-weight:600}
+.theme-intro-custom .tic-label small{display:block;font-family:monospace;font-size:11px;color:var(--mut);font-weight:400;margin-top:2px}
+.theme-intro-custom .tic-ic{color:var(--ac2);font-size:18px}
+.sr-color{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px}
 .theme-intro-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 .theme-intro-actions button{border-radius:10px;padding:10px 16px}
 .theme-intro-note{margin-top:10px;font-size:12px;color:var(--mut);line-height:1.5}
@@ -2938,7 +2942,7 @@ function showLanding(errText, invited) {
           <p>Выбери пресет или задай свой цвет. ${opts.firstVisit ? 'Окно закроется после выбора или пропуска.' : ''}</p>
           <div class="theme-intro-name"><i></i><span id="intro_name">Океан</span></div>
           <div class="theme-intro-swatches" id="intro_swatches"></div>
-          <div class="theme-intro-custom"><input type="color" id="intro_pick" value="${esc(hexFromCurrent())}"><input type="text" id="intro_hex" maxlength="7" value="${esc(hexFromCurrent())}" aria-label="HEX-код цвета"><button class="ghost" id="intro_apply" type="button">OK</button></div>
+          <button class="theme-intro-custom" id="intro_custom" type="button" aria-label="Открыть палитру цветов"><span class="tic-swatch" id="intro_swatch"></span><span class="tic-label">Свой цвет <small id="intro_hex">${esc(hexFromCurrent())}</small></span>${ICONS.palette || '<span class="tic-ic">◈</span>'}</button><input type="color" id="intro_pick" value="${esc(hexFromCurrent())}" class="sr-color" tabindex="-1" aria-hidden="true">
           <button class="ghost tp-theme" id="intro_theme_mode" type="button" style="width:100%;margin-bottom:8px">${document.documentElement.dataset.theme === 'light' ? '☀ Светлая' : '☾ Тёмная'} · сменить</button>
           <button class="ghost tp-theme" id="intro_snow" type="button" style="width:100%;margin-bottom:8px">❄ Снег</button>
           ${winterAvail ? `<div class="theme-intro-winter"><button class="ghost" id="intro_winter" type="button" style="width:100%"></button></div>` : ''}
@@ -3020,7 +3024,12 @@ function showLanding(errText, invited) {
       applyFn(); syncScale(); ov.offsetHeight; ov.classList.add('go');
       ov.addEventListener('animationend', () => ov.remove(), { once: true });
     };
-    const refreshCustom = () => { const h = (ACCENTS[chosen]||[])[1] || hexFromCurrent(); if (pick) pick.value = h; if (hex) hex.value = h; };
+    const refreshCustom = () => {
+      const h = (ACCENTS[chosen]||[])[1] || hexFromCurrent();
+      if (pick) pick.value = h;
+      if (hex) hex.textContent = h;
+      const sw = wrap.querySelector('#intro_swatch'); if (sw) sw.style.background = h;
+    };
     const refreshMode = () => { if (modeBtn) modeBtn.textContent = (document.documentElement.dataset.theme === 'light' ? '☀ Светлая' : '☾ Тёмная') + ' · сменить'; };
     const applyPreset = (k, animate) => {
       const apply = () => {
@@ -3042,13 +3051,13 @@ function showLanding(errText, invited) {
     const refreshSnow = () => { if (!snowBtn) return; const on = (typeof cpSnowOn === 'function') ? cpSnowOn() : true; snowBtn.textContent = '❄ Снег: ' + (on ? 'вкл' : 'выкл'); snowBtn.classList.toggle('on', on); };
     paintSwatches(); refreshCustom(); refreshWinter(); refreshSnow(); refreshMode();
     nameEl.textContent = (ACCENTS[chosen]||[])[0] || 'Океан';
-    wrap.querySelector('#intro_apply').onclick = () => {
-      let h = (hex.value || '').trim(); if (!h.startsWith('#')) h = '#' + h;
-      const ok = applyCustom(h);
-      if (!ok) { note.textContent = 'Нужен HEX-код вида #3b82f6'; return; }
-      chosen = 'custom'; nameEl.textContent = 'Свой цвет'; note.textContent = 'Свой цвет применён.'; paintSwatches();
+    const customBtn = wrap.querySelector('#intro_custom');
+    if (customBtn) customBtn.onclick = () => { if (pick) pick.click(); };
+    if (pick) pick.oninput = () => {
+      hex.textContent = pick.value;
+      const sw = wrap.querySelector('#intro_swatch'); if (sw) sw.style.background = pick.value;
+      applyCustom(pick.value); chosen='custom'; nameEl.textContent='Свой цвет'; note.textContent='Свой цвет применён.'; paintSwatches();
     };
-    if (pick) pick.oninput = () => { hex.value = pick.value; applyCustom(pick.value); chosen='custom'; nameEl.textContent='Свой цвет'; paintSwatches(); };
     if (snowBtn) snowBtn.onclick = () => { if (typeof cpSnowToggle === 'function') cpSnowToggle(); refreshSnow(); note.textContent = 'Снег можно включить или выключить.'; };
     if (winterBtn) winterBtn.onclick = () => { if (typeof cpFestiveToggle === 'function') cpFestiveToggle(); refreshWinter(); note.textContent = 'Зимнюю тему можно включить или выключить.'; };
     if (modeBtn) modeBtn.onclick = () => {
