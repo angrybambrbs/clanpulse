@@ -2942,7 +2942,7 @@ function showLanding(errText, invited) {
           <h3>Цвет и тема</h3>
           <p>Выбери пресет или задай свой цвет. ${opts.firstVisit ? 'Окно закроется после выбора или пропуска.' : ''}</p>
           <div class="theme-intro-name"><i></i><span id="intro_name">Океан</span></div>
-          <div class="theme-intro-hint">Пресеты — готовые цвета клана</div>
+          <div class="theme-intro-hint">Готовые пресеты:</div>
           <div class="theme-intro-swatches" id="intro_swatches"></div>
           <button class="theme-intro-custom" id="intro_custom" type="button" aria-label="Открыть палитру цветов"><span class="tic-swatch" id="intro_swatch"></span><span class="tic-label">Свой цвет <small id="intro_hex">${esc(hexFromCurrent())}</small></span>${ICONS.palette || '<span class="tic-ic">◈</span>'}</button><input type="color" id="intro_pick" value="${esc(hexFromCurrent())}" class="sr-color" tabindex="-1" aria-hidden="true">
           <button class="ghost tp-theme" id="intro_theme_mode" type="button" style="width:100%;margin-bottom:8px">${document.documentElement.dataset.theme === 'light' ? '☀ Светлая' : '☾ Тёмная'} · сменить</button>
