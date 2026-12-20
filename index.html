@@ -279,6 +279,9 @@ html[data-perf="light"] [data-reveal]{opacity:1!important;transform:none!importa
 html[data-perf="light"] .skel{animation:none!important}
 html[data-perf="light"] .cp-scroll-progress{display:none!important}
 .land-nav .lbtns [data-perf-toggle].on{border-color:var(--ac);color:var(--ac2)}
+
+/* Производительность: не рендерить карточки вне экрана в длинных списках. */
+.log .bub, .feed .fitem, .trow, .conv, .card{content-visibility:auto;contain-intrinsic-size:auto 120px;}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .prow{display:flex;gap:8px;align-items:center;padding:3px 0;border-bottom:1px solid var(--bd)}
 
