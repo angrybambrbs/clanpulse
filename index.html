@@ -1731,7 +1731,7 @@ body.map-lock{overflow:hidden}
 @media(max-width:760px){.qsum{grid-template-columns:1fr}}
 /* Перетаскиваемые плитки дашборда */
 .db-tiles{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-flow:dense;gap:14px;align-items:stretch;margin-bottom:14px;width:100%}
-.db-tile{position:relative;min-width:0;cursor:grab;transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .22s ease,box-shadow .22s ease,border-color .22s ease}
+.db-tile{grid-column:span 12;position:relative;min-width:0;cursor:grab;transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .22s ease,box-shadow .22s ease,border-color .22s ease}
 .db-tile[hidden]{display:none!important}
 .db-tile:active{cursor:grabbing}
 .db-tile.dragging{opacity:.3;transform:scale(.97);box-shadow:none}
@@ -4127,7 +4127,7 @@ async function viewSiteSettings() {
   const accRow = '<div class="acc-row" role="group" aria-label="Цветовая схема сайта" style="margin:10px 0 0"><span class="alab">Акцент</span>' + Object.entries(ACCENTS).map(([k, v]) => '<button class="acsw ' + (cur === k ? 'on' : '') + '" data-accent="' + k + '" style="--sw:' + v[1] + '" aria-label="Акцент: ' + esc(v[0]) + '" aria-pressed="' + (cur === k) + '"></button>').join('') + '<label class="acsw acsw-custom" title="Свой цвет" aria-label="Свой цвет"><input type="color" data-custom-color value="' + esc(hexFromCurrent()) + '"></label></div>';
   body.innerHTML = ''
     + '<div class="db-tiles" id="site_tiles">'
-    + '<div class="card db-tile" data-tile="site_theme"><h3 style="margin:0 0 6px">Оформление</h3><div class="mut" style="font-size:13px">Цвета, тема и визуальные эффекты — только для этого устройства.</div>' + accRow
+    + '<div class="card db-tile" data-tile="site_theme" style="grid-column:span 12"><h3 style="margin:0 0 6px">Оформление</h3><div class="mut" style="font-size:13px">Цвета, тема и визуальные эффекты — только для этого устройства.</div>' + accRow
     + '<div class="row" style="margin-top:14px;flex-wrap:wrap">'
     + '<button class="ghost" data-theme-toggle>' + (theme === 'light' ? ICONS.sun : ICONS.moon) + ' <span style="margin-left:6px">Тема: ' + (theme === 'light' ? 'светлая' : 'тёмная') + '</span></button>'
     + '<button class="ghost" data-snow-toggle>❄ <span style="margin-left:6px">Снег: ' + (snowOn ? 'вкл' : 'выкл') + '</span></button>'
@@ -4135,11 +4135,11 @@ async function viewSiteSettings() {
     + '<button class="ghost" data-sfx-toggle>' + (sfxOn ? ICONS.sound : ICONS.mute) + ' <span style="margin-left:6px">Звуки кнопок: ' + (sfxOn ? 'вкл' : 'выкл') + '</span></button>'
     + '<button class="ghost" data-perf-toggle>⚡ <span style="margin-left:6px">Лёгкий режим: ' + (PERF.light() ? 'вкл' : 'выкл') + '</span></button>'
     + '</div><p class="mut" style="font-size:12px;margin:10px 0 0">Лёгкий режим отключает анимации, тени и эффекты — помогает на слабых ПК и телефонах.</p></div>'
-    + '<div class="card db-tile" data-tile="site_account"><h3 style="margin:0 0 6px">Аккаунт и связи</h3><div class="row" style="flex-wrap:wrap">'
+    + '<div class="card db-tile" data-tile="site_account" style="grid-column:span 12"><h3 style="margin:0 0 6px">Аккаунт и связи</h3><div class="row" style="flex-wrap:wrap">'
     + '<button class="ghost" data-t="profile">' + ICONS.user + ' <span style="margin-left:6px">Мой профиль</span></button>'
     + '<button class="ghost" data-switch-account>' + ICONS.switch + ' <span style="margin-left:6px">Сменить аккаунт</span></button>'
     + '</div></div>'
-    + '<div class="card db-tile" data-tile="site_discord"><h3 style="margin:0 0 6px">Discord</h3><div class="row" style="flex-wrap:wrap">'
+    + '<div class="card db-tile" data-tile="site_discord" style="grid-column:span 12"><h3 style="margin:0 0 6px">Discord</h3><div class="row" style="flex-wrap:wrap">'
     + '<a class="ghost" href="https://discord.gg/YJPju8fydm" target="_blank" rel="noopener" style="text-decoration:none">' + ICONS.discord + ' <span style="margin-left:6px">Discord сервер</span></a>'
     + '<button class="ghost" data-bot-invite data-bot-add-server>' + ICONS.discord + ' <span style="margin-left:6px">Добавить бота на сервер Discord</span></button>'
     + '</div><p class="mut" style="font-size:12px;margin:10px 0 0">Токен бота на сайте не хранится. Открывается официальный Discord OAuth2.</p></div>'
@@ -4862,9 +4862,9 @@ async function viewGlobalChat() {
     .select('id,user_id,nick,avatar_url,body,created_at,reply_to,pinned_at').order('created_at', { ascending: false }).limit(120);
   if (error) return body.innerHTML = failBox(error);
   body.innerHTML = `<div class="db-tiles" id="global_tiles">
-    <div class="card db-tile" data-tile="global_head"><div class="top" style="margin-bottom:0"><h2 style="margin:0">Глобальный чат</h2>
+    <div class="card db-tile" data-tile="global_head" style="grid-column:span 12"><div class="top" style="margin-bottom:0"><h2 style="margin:0">Глобальный чат</h2>
       <div class="row" style="gap:8px"><input id="gsearch" placeholder="Поиск по сообщениям" style="max-width:240px"><span class="mut" id="gcount"></span></div></div></div>
-    <div class="card db-tile" data-tile="global_chat"><div id="gpinned" class="pinned-bar" hidden></div>
+    <div class="card db-tile" data-tile="global_chat" style="grid-column:span 12"><div id="gpinned" class="pinned-bar" hidden></div>
     <div class="log chat" id="glog"></div>
     <button class="ghost chat-jump" id="gjump" hidden>Новые сообщения ↓</button>
     <div class="typing" id="gtyping" hidden></div>
@@ -5382,7 +5382,11 @@ async function viewAdmin() {
   const _wrapAdminTiles = () => {
     const wrap = document.createElement('div'); wrap.className='db-tiles'; wrap.id='admin_tiles';
     [...body.children].forEach((el,i) => {
-      if (el.classList && el.classList.contains('card')) { el.classList.add('db-tile'); if(!el.dataset.tile) el.dataset.tile = 'admin_' + i; }
+      if (el.classList && el.classList.contains('card')) {
+        el.classList.add('db-tile');
+        if(!el.dataset.tile) el.dataset.tile = 'admin_' + i;
+        if(!el.style.gridColumn) el.style.gridColumn = 'span 12';
+      }
       wrap.appendChild(el);
     });
     body.appendChild(wrap);
@@ -9004,9 +9008,9 @@ async function viewChat() {
   if (r.error) return body.innerHTML = failBox(r.error);
   const canPost = canEdit() || (cm.data && cm.data.chat_mode !== 'announce');
   body.innerHTML = `<div class="db-tiles" id="clan_chat_tiles">
-    <div class="card db-tile" data-tile="clan_chat_head"><div class="top" style="margin-bottom:0"><h2 style="margin:0">Чат клана</h2><div class="row" style="gap:8px"><input id="csearch" placeholder="Поиск по сообщениям" style="max-width:240px"><span class="mut" id="ccount"></span></div></div>
+    <div class="card db-tile" data-tile="clan_chat_head" style="grid-column:span 12"><div class="top" style="margin-bottom:0"><h2 style="margin:0">Чат клана</h2><div class="row" style="gap:8px"><input id="csearch" placeholder="Поиск по сообщениям" style="max-width:240px"><span class="mut" id="ccount"></span></div></div>
     ${canPost ? '' : '<p class="mut" style="margin:8px 0 0">В этом чате писать могут только лидер и офицеры.</p>'}</div>
-    <div class="card db-tile" data-tile="clan_chat_body"><div id="cpinned" class="pinned-bar" hidden></div>
+    <div class="card db-tile" data-tile="clan_chat_body" style="grid-column:span 12"><div id="cpinned" class="pinned-bar" hidden></div>
     <div class="log chat" id="log"></div>
     <button class="ghost chat-jump" id="cjump" hidden>Новые сообщения ↓</button>
     <div class="typing" id="ctyping" hidden></div>
@@ -9099,7 +9103,7 @@ async function viewDm() {
     <p>Напиши участнику из вкладки «Команда», автору заявки или лидеру клана из поиска.</p></div>`;
   const { data: cards } = await sb.from('user_cards').select('*').in('user_id', [...conv.keys()]);
   const byId = Object.fromEntries((cards || []).map(c => [c.user_id, c]));
-  body.innerHTML = `<div class="db-tiles" id="dm_tiles"><div class="card db-tile" data-tile="dm_list"><h2>Личные сообщения</h2>${[...conv.entries()].map(([pid, c]) => {
+  body.innerHTML = `<div class="db-tiles" id="dm_tiles"><div class="card db-tile" data-tile="dm_list" style="grid-column:span 12"><h2>Личные сообщения</h2>${[...conv.entries()].map(([pid, c]) => {
     const u = byId[pid] || {};
     return `<div class="conv" data-p="${pid}">${avImg(u.avatar_url)}<div style="flex:1;min-width:0"><b>${esc(u.name || 'Пользователь')}</b>
       <div class="mut" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.last.body)}</div></div>
@@ -9157,10 +9161,10 @@ async function viewThread(body) {
   if (mr.error) return body.innerHTML = failBox(mr.error);
   const card = cr.data;
   body.innerHTML = `<div class="db-tiles" id="dm_thread_tiles">
-    <div class="card db-tile" data-tile="dm_head"><div class="row" style="align-items:center;justify-content:space-between"><div class="row" style="align-items:center"><button class="ghost" id="dback">← К списку</button>
+    <div class="card db-tile" data-tile="dm_head" style="grid-column:span 12"><div class="row" style="align-items:center;justify-content:space-between"><div class="row" style="align-items:center"><button class="ghost" id="dback">← К списку</button>
     <span class="brand"><button class="gavatar" data-user="${escAttr(pid)}">${avImg(card && card.avatar_url, 'sm') || '<span class="av ph sm">?</span>'}</button><button class="gnick" data-user="${escAttr(pid)}">${esc(card ? card.name : 'Пользователь не найден')}</button>
       ${card ? `<button class="msg-tool" id="dm_block" aria-label="Блокировать">Блокировать</button>` : ''}</span></div><input id="dsearch" placeholder="Поиск" style="max-width:220px"></div></div>
-    <div class="card db-tile" data-tile="dm_chat"><div class="log chat" id="log"></div>
+    <div class="card db-tile" data-tile="dm_chat" style="grid-column:span 12"><div class="log chat" id="log"></div>
     <button class="ghost chat-jump" id="djump" hidden>Новые сообщения ↓</button>
     <div id="dreply"></div>
     ${card ? '<div class="chatform"><textarea id="dmsg" rows="1" placeholder="Сообщение (Enter — отправить, @ник — упоминание)"></textarea><button id="dsend">' + ICONS.send + ' Отправить</button></div>' : ''}</div></div>`;
