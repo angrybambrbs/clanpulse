@@ -3720,12 +3720,15 @@ async function viewQuests() {
     </article>`;
   }).join('') || '<p class="mut">Квесты пока не созданы.</p>';
   body.innerHTML = pgHead('Квесты недели', 'Общие цели клана, которые обновляются каждый понедельник', '<button class="ghost" id="q_refresh">↻ Обновить</button>')
-    + `<div class="qsum">
+    + `<div class="db-tiles" id="quests_tiles">
+      <section class="db-tile" data-tile="summary" draggable="true" style="grid-column:span 12">${tileBar()}<div class="qsum" style="margin:0">
         <div class="qsum-i"><span>НЕДЕЛЯ</span><b>${esc(ws)}</b></div>
         <div class="qsum-i"><span>ВЫПОЛНЕНО</span><b>${done} / ${rows.length}</b></div>
         <div class="qsum-i"><span>ДО СБРОСА</span><b>${daysLeft} дн.</b></div>
-      </div>
-      <div class="quest-grid">${cards}</div>`;
+      </div>${tileResize()}</section>
+      <section class="db-tile" data-tile="list" draggable="true" style="grid-column:span 12">${tileBar()}<div class="quest-grid">${cards}</div>${tileResize()}</section>
+    </div>`;
+  initTiles(body.querySelector('#quests_tiles'), 'quests');
   const rb = document.getElementById('q_refresh');
   if (rb) rb.onclick = () => viewQuests();
 }
@@ -4886,10 +4889,20 @@ async function viewMyApps() {
   const { data, error } = await sb.from('clan_applications').select('id,clan_name,status,message,created_at')
     .eq('user_id', user.id).order('created_at', { ascending: false });
   if (error) return body.innerHTML = failBox(error);
-  if (!data.length) return body.innerHTML = `<div class="card empty"><div class="eico">${ICONS.file}</div><h3>Заявок пока нет</h3><p>Найди клан во вкладке «Поиск клана» — здесь появятся твои заявки и их статус.</p></div>`;
-  body.innerHTML = `<div class="card wrap"><h2>Мои заявки</h2><table>${data.map(a => `<tr><td>${esc(a.clan_name)}</td>
-    <td>${new Date(a.created_at).toLocaleDateString('ru-RU')}</td><td>${STATUS[a.status]}</td>
-    <td>${a.status === 'pending' ? `<button class="ghost" data-w="${a.id}">Отозвать</button>` : ''}</td></tr>`).join('')}</table></div>`;
+  if (!data.length) { body.innerHTML = `<div class="db-tiles" id="myapps_tiles"><section class="db-tile card" data-tile="empty" draggable="true" style="grid-column:span 12">${tileBar()}<div class="empty"><div class="eico">${ICONS.file}</div><h3>Заявок пока нет</h3><p>Найди клан во вкладке «Поиск клана» — здесь появятся твои заявки и их статус.</p></div>${tileResize()}</section></div>`; initTiles(body.querySelector('#myapps_tiles'), 'myapps'); return; }
+  const pending = data.filter(a => a.status === 'pending').length;
+  const done = data.length - pending;
+  body.innerHTML = `<div class="db-tiles" id="myapps_tiles">
+    <section class="db-tile card" data-tile="summary" draggable="true" style="grid-column:span 12">${tileBar()}<div class="pg-kpis" style="margin:0">
+      <div class="pg-kpi b-blue"><span>Всего заявок</span><b style="color:var(--ac)">${data.length}</b></div>
+      <div class="pg-kpi b-amber"><span>Ожидают ответа</span><b style="color:var(--warn)">${pending}</b></div>
+      <div class="pg-kpi b-green"><span>Завершены</span><b style="color:var(--ok)">${done}</b></div>
+    </div>${tileResize()}</section>
+    <section class="db-tile card" data-tile="list" draggable="true" style="grid-column:span 12">${tileBar()}<h2>Мои заявки</h2><div class="wrap"><table><tr><th>Клан</th><th>Дата</th><th>Статус</th><th></th></tr>${data.map(a => `<tr><td>${esc(a.clan_name)}</td>
+      <td>${new Date(a.created_at).toLocaleDateString('ru-RU')}</td><td>${STATUS[a.status]}</td>
+      <td>${a.status === 'pending' ? `<button class="ghost" data-w="${a.id}">Отозвать</button>` : ''}</td></tr>`).join('')}</table></div>${tileResize()}</section>
+    </div>`;
+  initTiles(body.querySelector('#myapps_tiles'), 'myapps');
   body.querySelectorAll('[data-w]').forEach(b => b.onclick = async () => {
     const { error: e } = await sb.from('clan_applications').update({ status: 'withdrawn' }).eq('id', b.dataset.w);
     if (e) return alert(e.message);
@@ -6074,10 +6087,13 @@ async function viewCatalog() {
   let cat;
   try { cat = await loadCatalog(); } catch (e) { return body.innerHTML = `<div class="card err">${esc(e.message)}</div>`; }
   const groups = Object.fromEntries(Object.entries(CAT_GROUPS).map(([k, v]) => [k, v[0]]));
-  body.innerHTML = `<div class="card"><h2>Каталог снаряжения</h2><p class="mut">Броня, оружие, рюкзаки, контейнеры и артефакты из игры. Данные и иконки предметов: открытая база EXBO.</p>
-    <input id="c_q" placeholder="Поиск по названию" aria-label="Поиск по названию" value="${esc(catQ)}" style="width:100%;margin-bottom:8px">
-    <div class="sbasic" style="grid-template-columns:1fr 1fr"><select id="c_g">${selOpts(groups, catGroup, 'Все категории')}</select><select id="c_r">${selOpts(RANKS, catRank, 'Любой ранг')}</select></div></div>
-    <p class="mut" id="c_n"></p><div class="card" id="c_list"></div>`;
+  body.innerHTML = `<div class="db-tiles" id="catalog_tiles">
+    <section class="db-tile card" data-tile="filters" draggable="true" style="grid-column:span 12">${tileBar()}<h2>Каталог снаряжения</h2><p class="mut">Броня, оружие, рюкзаки, контейнеры и артефакты из игры. Данные и иконки предметов: открытая база EXBO.</p>
+      <input id="c_q" placeholder="Поиск по названию" aria-label="Поиск по названию" value="${esc(catQ)}" style="width:100%;margin-bottom:8px">
+      <div class="sbasic" style="grid-template-columns:1fr 1fr"><select id="c_g">${selOpts(groups, catGroup, 'Все категории')}</select><select id="c_r">${selOpts(RANKS, catRank, 'Любой ранг')}</select></div>${tileResize()}</section>
+    <section class="db-tile card" data-tile="list" draggable="true" style="grid-column:span 12">${tileBar()}<p class="mut" id="c_n"></p><div id="c_list"></div>${tileResize()}</section>
+    </div>`;
+  initTiles(body.querySelector('#catalog_tiles'), 'catalog');
   const paint = () => {
     const res = searchCatalog(cat, catGroup, catQ, catRank);
     document.getElementById('c_n').textContent = 'Найдено предметов: ' + res.length;
@@ -8844,18 +8860,22 @@ async function viewNotifs() {
   const LABEL = { application: 'Заявка', dm: 'Сообщение', rsvp: 'Ответ', verification: 'Верификация', digest: 'Дайджест', like:'Лайк', pin:'Закреп', mention:'Упоминание', event_reminder:'Напоминание', quest:'Квест', feedback:'Обратная связь', report:'Жалоба' };
   const types = ['all','unread',...Object.keys(NOTIF_LABELS)];
   const list = (data || []).filter(n => notifFilter === 'all' ? true : notifFilter === 'unread' ? !n.read_at : n.type === notifFilter);
-  body.innerHTML = `<div class="card"><div class="top"><h2>Уведомления</h2><div class="row" style="gap:8px;flex-wrap:wrap">
-    ${data.some(n => !n.read_at) ? '<button class="ghost" id="nall">Прочитать все</button>' : ''}
-    ${data.some(n => n.read_at) ? '<button class="ghost" id="nclear">Удалить прочитанные</button>' : ''}
-    <button class="ghost" id="nprefs">Настройки</button></div></div>
-    <div class="row nf-filters" style="gap:6px;flex-wrap:wrap;margin:10px 0">${types.map(t => `<button class="ghost ${notifFilter===t?'on':''}" data-nf="${t}">${esc(t==='all'?'Все':t==='unread'?'Непрочитанные':(NOTIF_LABELS[t]||t))}</button>`).join('')}</div>
-    <div id="npanel" hidden class="card" style="margin:10px 0;padding:12px"></div>
-    ${list.length ? list.map(n => `<div class="msg ${n.read_at ? '' : 'unread'}" data-n="${escAttr(n.id)}">
-      <div class="brand"><b>${ICON[n.type] || ICONS.bell} ${esc(LABEL[n.type] || n.type)}</b>
-        <span class="mut">${fmtTime(n.created_at)}</span></div>
-      <p><b>${esc(n.title)}</b>${n.body ? '<br>' + esc(n.body) : ''}</p>
-      <div class="row" style="gap:8px;flex-wrap:wrap">${n.href ? `<button class="ghost" data-go="${esc(n.href)}">Открыть</button>` : ''}<button class="ghost" data-del="${esc(n.id)}">Удалить</button></div></div>`).join('')
-      : `<div class="empty"><div class="eico">${ICONS.bell}</div><h3>Уведомлений нет</h3><p>Здесь появятся упоминания, приглашения, ответы, напоминания и сообщения.</p></div>`}</div>`;
+  body.innerHTML = `<div class="db-tiles" id="notifs_tiles">
+    <section class="db-tile card" data-tile="filters" draggable="true" style="grid-column:span 12">${tileBar()}<div class="top"><h2>Уведомления</h2><div class="row" style="gap:8px;flex-wrap:wrap">
+      ${data.some(n => !n.read_at) ? '<button class="ghost" id="nall">Прочитать все</button>' : ''}
+      ${data.some(n => n.read_at) ? '<button class="ghost" id="nclear">Удалить прочитанные</button>' : ''}
+      <button class="ghost" id="nprefs">Настройки</button></div></div>
+      <div class="row nf-filters" style="gap:6px;flex-wrap:wrap;margin:10px 0">${types.map(t => `<button class="ghost ${notifFilter===t?'on':''}" data-nf="${t}">${esc(t==='all'?'Все':t==='unread'?'Непрочитанные':(NOTIF_LABELS[t]||t))}</button>`).join('')}</div>
+      <div id="npanel" hidden class="card" style="margin:10px 0;padding:12px"></div>${tileResize()}</section>
+    <section class="db-tile card" data-tile="list" draggable="true" style="grid-column:span 12">${tileBar()}
+      ${list.length ? list.map(n => `<div class="msg ${n.read_at ? '' : 'unread'}" data-n="${escAttr(n.id)}">
+        <div class="brand"><b>${ICON[n.type] || ICONS.bell} ${esc(LABEL[n.type] || n.type)}</b>
+          <span class="mut">${fmtTime(n.created_at)}</span></div>
+        <p><b>${esc(n.title)}</b>${n.body ? '<br>' + esc(n.body) : ''}</p>
+        <div class="row" style="gap:8px;flex-wrap:wrap">${n.href ? `<button class="ghost" data-go="${esc(n.href)}">Открыть</button>` : ''}<button class="ghost" data-del="${esc(n.id)}">Удалить</button></div></div>`).join('')
+        : `<div class="empty"><div class="eico">${ICONS.bell}</div><h3>Уведомлений нет</h3><p>Здесь появятся упоминания, приглашения, ответы, напоминания и сообщения.</p></div>`}${tileResize()}</section>
+    </div>`;
+  initTiles(body.querySelector('#notifs_tiles'), 'notifs');
   body.querySelectorAll('[data-nf]').forEach(b => b.onclick = () => { notifFilter = b.dataset.nf; viewNotifs(); });
   body.querySelectorAll('[data-go]').forEach(b => b.onclick = async () => {
     await sb.from('notifications').update({ read_at: new Date().toISOString() }).eq('id', b.closest('[data-n]').dataset.n);
