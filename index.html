@@ -2586,10 +2586,15 @@ const MAXIMIZE = {
   on() { try { MAXIMIZE.set(localStorage.getItem('cp_max') === '1'); } catch (e) { MAXIMIZE.set(false); } }
 };MAXIMIZE.on();
 
-const LOW_END = (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) || (navigator.deviceMemory && navigator.deviceMemory <= 4) || (navigator.connection && navigator.connection.saveData);
+const PERF_KEY_HINT = 'cp_perf_hint';
+const LIGHT_FORCED = /[?&]lite=1(?:&|$)/.test(location.search);
+const LOW_END = LIGHT_FORCED || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) || (navigator.deviceMemory && navigator.deviceMemory <= 4) || (navigator.connection && navigator.connection.saveData);
+// Auto-detect stutter: repeated long frames switch the site to the light mode.
+let __pf = 0, __ps = 0, __pl = performance.now(), __pw = false;
+try { const watch = t => { __pf++; const dt = t - __pl; __pl = t; if (dt > 90) __ps++; if (__pf >= 30) { if (__ps >= 8 && !window.__perfWatchDone) { try { localStorage.setItem(PERF_KEY_HINT, '1'); } catch (e) {} } __pf = 0; __ps = 0; } if (!window.__perfWatchDone) requestAnimationFrame(watch); }; requestAnimationFrame(watch); } catch (e) {}
 const PERF = {
   key: 'cp_perf_light',
-  on() { try { document.documentElement.dataset.perf = localStorage.getItem(this.key) === 'light' ? 'light' : (LOW_END ? 'light' : 'full'); } catch (e) { document.documentElement.dataset.perf = LOW_END ? 'light' : 'full'; } },
+  on() { const lite = LOW_END || (() => { try { return localStorage.getItem(this.key) === 'light' || localStorage.getItem(PERF_KEY_HINT) === '1'; } catch (e) { return false; } })(); try { document.documentElement.dataset.perf = lite ? 'light' : 'full'; } catch (e) { document.documentElement.dataset.perf = lite ? 'light' : 'full'; } },
   toggle() { const light = document.documentElement.dataset.perf !== 'light'; try { localStorage.setItem(this.key, light ? 'light' : 'full'); } catch (e) {} this.on(); renderPerfSet(); showLanding(); },
   light() { return document.documentElement.dataset.perf === 'light'; }
 }; PERF.on();
@@ -3218,7 +3223,7 @@ function showLanding(errText, invited) {
   paintTicker();
   sb.rpc('site_stats').then(r => { if (!r.error && r.data && typeof r.data === 'object') fill(r.data); }).catch(() => {});
   const magBtn = app.querySelector('.land-session .ls-go, .land-entry-btn');
-  if (magBtn && !REDUCED) {
+  if (magBtn && !REDUCED && !document.documentElement.classList.contains('low-end')) {
     magBtn.addEventListener('pointermove', e => { const r = magBtn.getBoundingClientRect(); magBtn.style.transform = `translate(${((e.clientX - r.left) / r.width - .5) * 10}px,${((e.clientY - r.top) / r.height - .5) * 6}px)`; });
     magBtn.addEventListener('pointerleave', () => { magBtn.style.transform = ''; });
   }
