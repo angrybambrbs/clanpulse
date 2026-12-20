@@ -2588,14 +2588,30 @@ const MAXIMIZE = {
 
 const PERF_KEY_HINT = 'cp_perf_hint';
 const LIGHT_FORCED = /[?&]lite=1(?:&|$)/.test(location.search);
-const LOW_END = LIGHT_FORCED || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) || (navigator.deviceMemory && navigator.deviceMemory <= 4) || (navigator.connection && navigator.connection.saveData);
-// Auto-detect stutter: repeated long frames switch the site to the light mode.
-let __pf = 0, __ps = 0, __pl = performance.now(), __pw = false;
-try { const watch = t => { __pf++; const dt = t - __pl; __pl = t; if (dt > 90) __ps++; if (__pf >= 30) { if (__ps >= 8 && !window.__perfWatchDone) { try { localStorage.setItem(PERF_KEY_HINT, '1'); } catch (e) {} } __pf = 0; __ps = 0; } if (!window.__perfWatchDone) requestAnimationFrame(watch); }; requestAnimationFrame(watch); } catch (e) {}
+const LOW_END = LIGHT_FORCED || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) || (navigator.deviceMemory && navigator.deviceMemory <= 4) || (navigator.connection && (navigator.connection.saveData || /2g/.test(navigator.connection.effectiveType||'')));
+// Auto-detect stutter: repeated long frames switch the site to light mode (once).
+try {
+  let __pf = 0, __ps = 0, __pl = performance.now();
+  const watch = t => {
+    __pf++; const dt = t - __pl; __pl = t;
+    if (dt > 90) __ps++;
+    if (__pf >= 40) {
+      if (__ps >= 10 && document.documentElement.dataset.perf !== 'light') {
+        try { localStorage.setItem(PERF_KEY_HINT, '1'); } catch (e) {}
+        document.documentElement.dataset.perf = 'light';
+        try { if (typeof toast === 'function') toast('Включён лёгкий режим для плавности', 'ok'); } catch (e) {}
+        return;
+      }
+      __pf = 0; __ps = 0;
+    }
+    if (document.documentElement.dataset.perf !== 'light') requestAnimationFrame(watch);
+  };
+  requestAnimationFrame(watch);
+} catch (e) {}
 const PERF = {
   key: 'cp_perf_light',
   on() { const lite = LOW_END || (() => { try { return localStorage.getItem(this.key) === 'light' || localStorage.getItem(PERF_KEY_HINT) === '1'; } catch (e) { return false; } })(); try { document.documentElement.dataset.perf = lite ? 'light' : 'full'; } catch (e) { document.documentElement.dataset.perf = lite ? 'light' : 'full'; } },
-  toggle() { const light = document.documentElement.dataset.perf !== 'light'; try { localStorage.setItem(this.key, light ? 'light' : 'full'); } catch (e) {} this.on(); renderPerfSet(); showLanding(); },
+  toggle() { const light = document.documentElement.dataset.perf !== 'light'; try { localStorage.setItem(this.key, light ? 'light' : 'full'); } catch (e) {} this.on(); renderPerfSet(); if (user && !document.querySelector('.land')) { try { render(); } catch (e) { try { renderHub(); } catch (e2) {} } } else { showLanding(); } },
   light() { return document.documentElement.dataset.perf === 'light'; }
 }; PERF.on();
 const renderPerfSet = () => app.querySelectorAll('[data-perf-toggle]').forEach(b => {
@@ -4107,24 +4123,28 @@ async function viewSiteSettings() {
   const sfxOn = localStorage.getItem('cp_sfx') !== 'off';
   const accRow = '<div class="acc-row" role="group" aria-label="Цветовая схема сайта" style="margin:10px 0 0"><span class="alab">Акцент</span>' + Object.entries(ACCENTS).map(([k, v]) => '<button class="acsw ' + (cur === k ? 'on' : '') + '" data-accent="' + k + '" style="--sw:' + v[1] + '" aria-label="Акцент: ' + esc(v[0]) + '" aria-pressed="' + (cur === k) + '"></button>').join('') + '<label class="acsw acsw-custom" title="Свой цвет" aria-label="Свой цвет"><input type="color" data-custom-color value="' + esc(hexFromCurrent()) + '"></label></div>';
   body.innerHTML = ''
-    + '<div class="card"><h3 style="margin:0 0 6px">Оформление</h3><div class="mut" style="font-size:13px">Цвета, тема и визуальные эффекты — только для этого устройства.</div>' + accRow
+    + '<div class="db-tiles" id="site_tiles">'
+    + '<div class="card db-tile" data-tile="site_theme"><h3 style="margin:0 0 6px">Оформление</h3><div class="mut" style="font-size:13px">Цвета, тема и визуальные эффекты — только для этого устройства.</div>' + accRow
     + '<div class="row" style="margin-top:14px;flex-wrap:wrap">'
     + '<button class="ghost" data-theme-toggle>' + (theme === 'light' ? ICONS.sun : ICONS.moon) + ' <span style="margin-left:6px">Тема: ' + (theme === 'light' ? 'светлая' : 'тёмная') + '</span></button>'
     + '<button class="ghost" data-snow-toggle>❄ <span style="margin-left:6px">Снег: ' + (snowOn ? 'вкл' : 'выкл') + '</span></button>'
     + '<button class="ghost" data-newyear-toggle>🎄 <span style="margin-left:6px">Новогодняя тема: ' + (nyOn ? 'вкл' : 'выкл') + '</span></button>'
     + '<button class="ghost" data-sfx-toggle>' + (sfxOn ? ICONS.sound : ICONS.mute) + ' <span style="margin-left:6px">Звуки кнопок: ' + (sfxOn ? 'вкл' : 'выкл') + '</span></button>'
-    + '</div></div>'
-    + '<div class="card"><h3 style="margin:0 0 6px">Аккаунт и связи</h3><div class="row" style="flex-wrap:wrap">'
+    + '<button class="ghost" data-perf-toggle>⚡ <span style="margin-left:6px">Лёгкий режим: ' + (PERF.light() ? 'вкл' : 'выкл') + '</span></button>'
+    + '</div><p class="mut" style="font-size:12px;margin:10px 0 0">Лёгкий режим отключает анимации, тени и эффекты — помогает на слабых ПК и телефонах.</p></div>'
+    + '<div class="card db-tile" data-tile="site_account"><h3 style="margin:0 0 6px">Аккаунт и связи</h3><div class="row" style="flex-wrap:wrap">'
     + '<button class="ghost" data-t="profile">' + ICONS.user + ' <span style="margin-left:6px">Мой профиль</span></button>'
     + '<button class="ghost" data-switch-account>' + ICONS.switch + ' <span style="margin-left:6px">Сменить аккаунт</span></button>'
     + '</div></div>'
-    + '<div class="card"><h3 style="margin:0 0 6px">Discord</h3><div class="row" style="flex-wrap:wrap">'
+    + '<div class="card db-tile" data-tile="site_discord"><h3 style="margin:0 0 6px">Discord</h3><div class="row" style="flex-wrap:wrap">'
     + '<a class="ghost" href="https://discord.gg/YJPju8fydm" target="_blank" rel="noopener" style="text-decoration:none">' + ICONS.discord + ' <span style="margin-left:6px">Discord сервер</span></a>'
     + '<button class="ghost" data-bot-invite data-bot-add-server>' + ICONS.discord + ' <span style="margin-left:6px">Добавить бота на сервер Discord</span></button>'
-    + '</div><p class="mut" style="font-size:12px;margin:10px 0 0">Токен бота на сайте не хранится. Открывается официальный Discord OAuth2.</p></div>';
+    + '</div><p class="mut" style="font-size:12px;margin:10px 0 0">Токен бота на сайте не хранится. Открывается официальный Discord OAuth2.</p></div>'
+    + '</div>';
   body.querySelectorAll('[data-accent]').forEach(b => b.onclick = () => { setAccent(b.dataset.accent); viewSiteSettings(); });
   body.querySelectorAll('[data-theme-toggle]').forEach(b => b.onclick = () => { const curT = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'; setTheme(curT === 'light' ? 'dark' : 'light'); viewSiteSettings(); });
   body.querySelectorAll('[data-sfx-toggle]').forEach(b => b.onclick = () => { setSfx(!getSfxOn()); viewSiteSettings(); });
+  body.querySelectorAll('[data-perf-toggle]').forEach(b => b.onclick = () => { PERF.toggle(); });
   body.querySelectorAll('[data-snow-toggle]').forEach(b => b.onclick = () => { localStorage.setItem('ny_snow_enabled', snowOn ? 'off' : 'on'); location.reload(); });
   body.querySelectorAll('[data-newyear-toggle]').forEach(b => b.onclick = () => { localStorage.setItem('ny_theme_enabled', nyOn ? 'off' : 'on'); location.reload(); });
   const color = body.querySelector('[data-custom-color]');
@@ -4132,7 +4152,7 @@ async function viewSiteSettings() {
 
   initTiles(body.querySelector('#site_tiles'), 'siteprefs');
   const sr = body.querySelector('#site_layout_reset');
-  if (sr) sr.onclick = () => { try { localStorage.removeItem(tileLayoutKey('siteprefs')); } catch (e) {} viewSiteSettings(); toast('???????????? ?????? ????????'); };
+  if (sr) sr.onclick = () => { try { localStorage.removeItem(tileLayoutKey('siteprefs')); } catch (e) {} viewSiteSettings(); toast('Расположение плиток сброшено'); };
 }
 async function viewProfile() {
   const body = document.getElementById('body');
