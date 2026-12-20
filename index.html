@@ -4861,15 +4861,16 @@ async function viewGlobalChat() {
   const { data, error } = await sb.from('global_messages')
     .select('id,user_id,nick,avatar_url,body,created_at,reply_to,pinned_at').order('created_at', { ascending: false }).limit(120);
   if (error) return body.innerHTML = failBox(error);
-  body.innerHTML = `<div class="card"><div class="top" style="margin-bottom:8px"><h2 style="margin:0">Глобальный чат</h2>
-      <div class="row" style="gap:8px"><input id="gsearch" placeholder="Поиск по сообщениям" style="max-width:240px"><span class="mut" id="gcount"></span></div></div>
-    <div id="gpinned" class="pinned-bar" hidden></div>
+  body.innerHTML = `<div class="db-tiles" id="global_tiles">
+    <div class="card db-tile" data-tile="global_head"><div class="top" style="margin-bottom:0"><h2 style="margin:0">Глобальный чат</h2>
+      <div class="row" style="gap:8px"><input id="gsearch" placeholder="Поиск по сообщениям" style="max-width:240px"><span class="mut" id="gcount"></span></div></div></div>
+    <div class="card db-tile" data-tile="global_chat"><div id="gpinned" class="pinned-bar" hidden></div>
     <div class="log chat" id="glog"></div>
     <button class="ghost chat-jump" id="gjump" hidden>Новые сообщения ↓</button>
     <div class="typing" id="gtyping" hidden></div>
     <div id="greply"></div>
     <div class="chatform"><div class="attach-wrap"><button class="ghost attach-btn" id="gattach" aria-label="Добавить">＋</button></div>
-      <textarea id="gmsg" rows="1" placeholder="Сообщение (Enter — отправить, @ник — упоминание)"></textarea><button id="gsend">${ICONS.send} Отправить</button></div></div>`;
+      <textarea id="gmsg" rows="1" placeholder="Сообщение (Enter — отправить, @ник — упоминание)"></textarea><button id="gsend">${ICONS.send} Отправить</button></div></div></div>`;
   const log = document.getElementById('glog');
   const typing = document.getElementById('gtyping');
   const jump = document.getElementById('gjump');
@@ -4932,6 +4933,7 @@ async function viewGlobalChat() {
   }
   document.getElementById('gsend').onclick = send;
   document.getElementById('gmsg').onkeydown = e => { if (e.key==='Enter' && !e.shiftKey) { e.preventDefault(); send(); } };
+  initTiles(body.querySelector('#global_tiles'), 'globalchat');
 }
 
 async function viewMyApps() {
@@ -5377,8 +5379,18 @@ async function viewAdmin() {
     const verificationRes = await sb.from('clan_verifications').select('*').eq('status', 'pending').order('created_at');
     if (verificationRes.error) error = verificationRes.error; else data = verificationRes.data || [];
   } catch (e) { error = e; }
+  const _wrapAdminTiles = () => {
+    const wrap = document.createElement('div'); wrap.className='db-tiles'; wrap.id='admin_tiles';
+    [...body.children].forEach((el,i) => {
+      if (el.classList && el.classList.contains('card')) { el.classList.add('db-tile'); if(!el.dataset.tile) el.dataset.tile = 'admin_' + i; }
+      wrap.appendChild(el);
+    });
+    body.appendChild(wrap);
+    initTiles(wrap,'admin');
+  };
   if (error) {
     body.innerHTML = adminInspectCard + feedbackCard + metricsCard + errorsCard + reportsCard + failBox(error);
+    _wrapAdminTiles();
     bindFeedbackAdminEvents(); return;
   }
   const urls = await Promise.all(data.map(v => sb.storage.from('verification-proofs').createSignedUrl(v.proof_path, 900)));
@@ -5388,6 +5400,7 @@ async function viewAdmin() {
     ${u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer"><img src="${esc(u)}" alt="" style="max-width:100%;border-radius:8px"></a>` : '<p class="err">Скриншот не загрузился</p>'}
     <div class="row" style="margin-top:8px"><select data-tier="${v.id}">${selOpts(TIERS, v.requested_tier)}</select>
     <button data-ok="${v.id}">Подтвердить</button><button class="ghost" data-no="${v.id}">Отклонить</button></div></div>`; }).join('') : '<div class="card empty"><div class="eico">'+ICONS.shield+'</div><h3>Заявок на проверку нет</h3><p>Здесь появятся кланы, которые запросили верификацию тира.</p></div>');
+  _wrapAdminTiles();
   bindFeedbackAdminEvents();
   body.querySelectorAll('[data-report-del]').forEach(b => b.onclick = async () => {
     const { error: e } = await sb.from('dm_reports').delete().eq('id', b.dataset.reportDel);
@@ -8990,15 +9003,16 @@ async function viewChat() {
   (r.data || []).forEach(m => { const id = discordIdFromAvatar(m.author_avatar || (m.user_cards && m.user_cards.avatar_url)); if (id && (m.author_name || (m.user_cards && m.user_cards.name))) discordIdNames[id] = m.author_name || m.user_cards.name; });
   if (r.error) return body.innerHTML = failBox(r.error);
   const canPost = canEdit() || (cm.data && cm.data.chat_mode !== 'announce');
-  body.innerHTML = `<div class="card"><div class="top" style="margin-bottom:8px"><h2 style="margin:0">Чат клана</h2><div class="row" style="gap:8px"><input id="csearch" placeholder="Поиск по сообщениям" style="max-width:240px"><span class="mut" id="ccount"></span></div></div>
-    ${canPost ? '' : '<p class="mut">В этом чате писать могут только лидер и офицеры.</p>'}
-    <div id="cpinned" class="pinned-bar" hidden></div>
+  body.innerHTML = `<div class="db-tiles" id="clan_chat_tiles">
+    <div class="card db-tile" data-tile="clan_chat_head"><div class="top" style="margin-bottom:0"><h2 style="margin:0">Чат клана</h2><div class="row" style="gap:8px"><input id="csearch" placeholder="Поиск по сообщениям" style="max-width:240px"><span class="mut" id="ccount"></span></div></div>
+    ${canPost ? '' : '<p class="mut" style="margin:8px 0 0">В этом чате писать могут только лидер и офицеры.</p>'}</div>
+    <div class="card db-tile" data-tile="clan_chat_body"><div id="cpinned" class="pinned-bar" hidden></div>
     <div class="log chat" id="log"></div>
     <button class="ghost chat-jump" id="cjump" hidden>Новые сообщения ↓</button>
     <div class="typing" id="ctyping" hidden></div>
     <div id="creply"></div>
     ${canPost ? `<div class="chatform"><div class="attach-wrap"><button class="ghost attach-btn" id="cattach" aria-label="Добавить">＋</button></div>
-      <textarea id="cmsg" rows="1" placeholder="Сообщение (Enter — отправить, @ник — упоминание)"></textarea><button id="csend">${ICONS.send} Отправить</button></div>` : ''}</div>`;
+      <textarea id="cmsg" rows="1" placeholder="Сообщение (Enter — отправить, @ник — упоминание)"></textarea><button id="csend">${ICONS.send} Отправить</button></div>` : ''}</div></div>`;
   const log = document.getElementById('log');
   const typing = document.getElementById('ctyping');
   const jump = document.getElementById('cjump');
@@ -9049,7 +9063,7 @@ async function viewChat() {
   if (!canPost) return;
   showTyping = wireTyping(chan, document.getElementById('cmsg'), typing, 'clan', fn => { showTyping = fn; });
   mentionDropdown(document.getElementById('cmsg'), chatNames);
-  attachMenu(document.querySelector('#cattach').parentElement, sendRaw, canEdit());
+  const _catt=document.querySelector('#cattach'); if(_catt) attachMenu(_catt.parentElement, sendRaw, canEdit());
   const send = async () => { sendRaw(val('cmsg').trim()); };
   async function sendRaw(t) {
     if (!t) return;
@@ -9063,8 +9077,9 @@ async function viewChat() {
     const inp = document.getElementById('cmsg'); if (inp) inp.value = '';
     typing.hidden = true; load();
   }
-  document.getElementById('csend').onclick = send;
-  document.getElementById('cmsg').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } };
+  const csend=document.getElementById('csend'); if(csend) csend.onclick = send;
+  const cmsg=document.getElementById('cmsg'); if(cmsg) cmsg.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } };
+  initTiles(body.querySelector('#clan_chat_tiles'), 'chat');
 }
 
 async function viewDm() {
@@ -9084,12 +9099,13 @@ async function viewDm() {
     <p>Напиши участнику из вкладки «Команда», автору заявки или лидеру клана из поиска.</p></div>`;
   const { data: cards } = await sb.from('user_cards').select('*').in('user_id', [...conv.keys()]);
   const byId = Object.fromEntries((cards || []).map(c => [c.user_id, c]));
-  body.innerHTML = `<div class="card"><h2>Личные сообщения</h2>${[...conv.entries()].map(([pid, c]) => {
+  body.innerHTML = `<div class="db-tiles" id="dm_tiles"><div class="card db-tile" data-tile="dm_list"><h2>Личные сообщения</h2>${[...conv.entries()].map(([pid, c]) => {
     const u = byId[pid] || {};
     return `<div class="conv" data-p="${pid}">${avImg(u.avatar_url)}<div style="flex:1;min-width:0"><b>${esc(u.name || 'Пользователь')}</b>
       <div class="mut" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.last.body)}</div></div>
-      ${c.n ? `<span class="badge">${c.n}</span>` : ''}</div>`; }).join('')}</div>`;
+      ${c.n ? `<span class="badge">${c.n}</span>` : ''}</div>`; }).join('')}</div></div>`;
   body.querySelectorAll('[data-p]').forEach(el => el.onclick = () => { dmPartner = el.dataset.p; viewDm(); });
+  initTiles(body.querySelector('#dm_tiles'), 'dm');
 }
 
 async function viewThread(body) {
@@ -9140,13 +9156,14 @@ async function viewThread(body) {
   ]);
   if (mr.error) return body.innerHTML = failBox(mr.error);
   const card = cr.data;
-  body.innerHTML = `<div class="card"><div class="row" style="align-items:center;justify-content:space-between"><div class="row" style="align-items:center"><button class="ghost" id="dback">← К списку</button>
+  body.innerHTML = `<div class="db-tiles" id="dm_thread_tiles">
+    <div class="card db-tile" data-tile="dm_head"><div class="row" style="align-items:center;justify-content:space-between"><div class="row" style="align-items:center"><button class="ghost" id="dback">← К списку</button>
     <span class="brand"><button class="gavatar" data-user="${escAttr(pid)}">${avImg(card && card.avatar_url, 'sm') || '<span class="av ph sm">?</span>'}</button><button class="gnick" data-user="${escAttr(pid)}">${esc(card ? card.name : 'Пользователь не найден')}</button>
-      ${card ? `<button class="msg-tool" id="dm_block" aria-label="Блокировать">Блокировать</button>` : ''}</span></div><input id="dsearch" placeholder="Поиск" style="max-width:220px"></div>
-    <div class="log chat" id="log"></div>
+      ${card ? `<button class="msg-tool" id="dm_block" aria-label="Блокировать">Блокировать</button>` : ''}</span></div><input id="dsearch" placeholder="Поиск" style="max-width:220px"></div></div>
+    <div class="card db-tile" data-tile="dm_chat"><div class="log chat" id="log"></div>
     <button class="ghost chat-jump" id="djump" hidden>Новые сообщения ↓</button>
     <div id="dreply"></div>
-    ${card ? '<div class="chatform"><textarea id="dmsg" rows="1" placeholder="Сообщение (Enter — отправить, @ник — упоминание)"></textarea><button id="dsend">' + ICONS.send + ' Отправить</button></div>' : ''}</div>`;
+    ${card ? '<div class="chatform"><textarea id="dmsg" rows="1" placeholder="Сообщение (Enter — отправить, @ник — упоминание)"></textarea><button id="dsend">' + ICONS.send + ' Отправить</button></div>' : ''}</div></div>`;
   const log = document.getElementById('log');
   body.querySelectorAll('[data-user]').forEach(b => b.onclick = () => viewUserCard(pid, () => viewDm(), { name: card ? card.name : '', avatar: card ? card.avatar_url : '' }));
   const jump = document.getElementById('djump');
@@ -9204,6 +9221,7 @@ async function viewThread(body) {
   };
   document.getElementById('dsend').onclick = send;
   document.getElementById('dmsg').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } };
+  initTiles(body.querySelector('#dm_thread_tiles'), 'dm_thread');
 }
 
 const IMG_MAX = 1800;
