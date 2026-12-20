@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var TTK_VERSION = '22.101';
+  var TTK_VERSION = '22.102';
   var TTK_STORAGE = 'cp_ttk_state_v2';
   var TTK_CDN = 'https://cdn3.stalzone.wiki/exbo_item_parser/';
   var TTK_ZONES = [['head', 'Голова'], ['body', 'Тело'], ['limbs', 'Конечности']];
@@ -598,7 +598,7 @@
     var isSim = kind === 'simulation'; var zone = TTK.resultsZone; var series = [];
     var maxX = 0; var maxY = 0; var sawInfinite = false;
     group.rows.forEach(function (row, i) {
-      var points = []; var lows = []; var highs = []; var name = row.name; var color = seriesColor(i, row.color); var data;
+      var points = []; var lows = []; var highs = []; var name = row.name; var color = seriesColor(i, group.rows.length > 1 ? null : row.color); var data;
       if (isSim) { data = row.aggregated || []; } else { data = row[zone] || []; }
       data.forEach(function (p) {
         var x = num(p.distance); var y; var low; var high;
