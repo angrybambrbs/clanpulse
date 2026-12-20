@@ -271,6 +271,14 @@ a:hover{color:var(--ac)}
 .crow:nth-child(8),.gcard:nth-child(8),.gtile:nth-child(8),.stat:nth-child(8){animation-delay:.245s}
 .crow:nth-child(n+9),.gcard:nth-child(n+9),.gtile:nth-child(n+9),.stat:nth-child(n+9){animation-delay:.28s}
 @media (pointer:coarse){button,input,select,textarea{min-height:44px}button.sm{padding:8px 12px;min-height:40px}}
+/* Лёгкий режим: отключает дорогие эффекты на слабых устройствах. */
+html[data-perf="light"] *,html[data-perf="light"] *::before,html[data-perf="light"] *::after{animation:none!important;transition:none!important;animation-timeline:auto!important;box-shadow:none!important;text-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important}
+html[data-perf="light"] .land-aurora,html[data-perf="light"] .land-decor,html[data-perf="light"] .hero-markers,html[data-perf="light"] .cta-ring,html[data-perf="light"] .hero-glow{display:none!important}
+html[data-perf="light"] .land-hero .kick,html[data-perf="light"] .land-nav .lbtns .lbl{display:none!important}
+html[data-perf="light"] [data-reveal]{opacity:1!important;transform:none!important}
+html[data-perf="light"] .skel{animation:none!important}
+html[data-perf="light"] .cp-scroll-progress{display:none!important}
+.land-nav .lbtns [data-perf-toggle].on{border-color:var(--ac);color:var(--ac2)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .prow{display:flex;gap:8px;align-items:center;padding:3px 0;border-bottom:1px solid var(--bd)}
 
@@ -2578,13 +2586,26 @@ const MAXIMIZE = {
   on() { try { MAXIMIZE.set(localStorage.getItem('cp_max') === '1'); } catch (e) { MAXIMIZE.set(false); } }
 };MAXIMIZE.on();
 
-const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const LOW_END = (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) || (navigator.deviceMemory && navigator.deviceMemory <= 4) || (navigator.connection && navigator.connection.saveData);
+const PERF = {
+  key: 'cp_perf_light',
+  on() { try { document.documentElement.dataset.perf = localStorage.getItem(this.key) === 'light' ? 'light' : (LOW_END ? 'light' : 'full'); } catch (e) { document.documentElement.dataset.perf = LOW_END ? 'light' : 'full'; } },
+  toggle() { const light = document.documentElement.dataset.perf !== 'light'; try { localStorage.setItem(this.key, light ? 'light' : 'full'); } catch (e) {} this.on(); renderPerfSet(); showLanding(); },
+  light() { return document.documentElement.dataset.perf === 'light'; }
+}; PERF.on();
+const renderPerfSet = () => app.querySelectorAll('[data-perf-toggle]').forEach(b => {
+  const on = PERF.light();
+  b.classList.toggle('on', on);
+  b.setAttribute('aria-pressed', String(on));
+  b.title = on ? 'Лёгкий режим включён — меньше анимаций' : 'Включить лёгкий режим';
+});
+const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches || PERF.light() || new URLSearchParams(location.search).has('lite');
 const initReveal = () => {
   const els = [...app.querySelectorAll('[data-reveal]')].filter(el => !el.classList.contains('inview'));
   if (REDUCED) { els.forEach(el => el.classList.add('inview')); return; }
   if (!els.length) return;
   els.slice().sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top).forEach((el, i) => { el.style.animationDelay = `${(i % 5) * .14 + .02}s`; });
-  const io = new IntersectionObserver(rs => rs.forEach(r => r.isIntersecting && r.target.classList.add('inview')), { rootMargin: '0px 0px -15% 0px', threshold: .03 });
+  const io = new IntersectionObserver(rs => { rs.forEach(r => { if (r.isIntersecting) { r.target.classList.add('inview'); io.unobserve(r.target); } }); }, { rootMargin: '0px 0px -15% 0px', threshold: .03 });
   els.forEach(el => io.observe(el));
 };
 function showLanding(errText, invited) {
@@ -2834,7 +2855,7 @@ function showLanding(errText, invited) {
     </div>
     <nav class="land-nav"><div class="logo"><i class="logo-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M4.5 12h3l1.8-3.6 3.4 7.2 1.8-3.6h5"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2" opacity=".55"/></svg></i><span>ClanPulse</span><b class="cp-build">v22.117</b></div>
       <div class="land-links nav-links"><a data-reveal href="#land-features">Что внутри</a><a data-reveal href="#land-systems">Системы и показатели</a><a data-reveal href="#land-flow">Как это работает</a><a data-reveal href="#land-hooks">Хуки и психология</a><a data-reveal href="#land-updates">Обновления</a></div>
-      <div class="lbtns">${back}<button class="ghost feedback-btn" data-feedback-open data-feedback-kind="bug" title="Нашли баг?" aria-label="Нашли баг?">🐞<span class="lbl"> Нашли баг?</span></button><button class="ghost" data-sfx-toggle aria-label="Звуки кнопок" title="Звуки кнопок">${sfxOn ? ICONS.sound : ICONS.mute}</button><button class="ghost" data-max-toggle aria-label="Крупный текст" title="Крупный текст">[М]</button>
+      <div class="lbtns">${back}<button class="ghost feedback-btn" data-feedback-open data-feedback-kind="bug" title="Нашли баг?" aria-label="Нашли баг?">🐞<span class="lbl"> Нашли баг?</span></button><button class="ghost" data-sfx-toggle aria-label="Звуки кнопок" title="Звуки кнопок">${sfxOn ? ICONS.sound : ICONS.mute}</button><button class="ghost" data-max-toggle aria-label="Крупный текст" title="Крупный текст">[М]</button><button class="ghost" data-perf-toggle aria-label="Лёгкий режим" title="Лёгкий режим (меньше анимаций и эффектов)">⚡</button>
         <button class="ghost" data-snow-toggle aria-pressed="${(typeof cpSnowOn === 'function' ? cpSnowOn() : true) ? 'true' : 'false'}" title="Отключить снег" aria-label="Отключить снег">❄</button>
         <button class="ghost" data-newyear-toggle aria-pressed="${(typeof cpFestiveOn === 'function' ? cpFestiveOn() : false) ? 'true' : 'false'}" title="Переключить новогоднюю тему" aria-label="Переключить новогоднюю тему">🎄</button>
         <button class="ghost" data-theme-toggle aria-label="Сменить тему" title="Сменить тему"><span class="ticon">${document.documentElement.dataset.theme === 'light' ? '☀' : '☾'}</span></button>
@@ -2920,7 +2941,8 @@ function showLanding(errText, invited) {
     b.setAttribute('aria-label', on ? 'Крупный текст: включён' : 'Крупный текст: выключен');
   });
   app.querySelectorAll('[data-max-toggle]').forEach(b => b.onclick = () => { MAXIMIZE.flag(); renderMaxSet(); });
-  renderMaxSet();
+  app.querySelectorAll('[data-perf-toggle]').forEach(b => b.onclick = () => PERF.toggle());
+  renderMaxSet(); renderPerfSet();
   window.openThemePicker = (opts) => {
     opts = opts || {};
     const KEY = 'cp_theme_intro_v1';
@@ -4075,7 +4097,7 @@ async function viewSiteSettings() {
   const body = document.getElementById('body');
   const cur = curAccent();
   const theme = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
-  const snowOn = (localStorage.getItem('ny_snow_enabled') !== 'off');
+  const snowOn = (localStorage.getItem('ny_snow_enabled') !== 'off' && !PERF.light());
   const nyOn = (localStorage.getItem('ny_theme_enabled') !== 'off');
   const sfxOn = localStorage.getItem('cp_sfx') !== 'off';
   const accRow = '<div class="acc-row" role="group" aria-label="Цветовая схема сайта" style="margin:10px 0 0"><span class="alab">Акцент</span>' + Object.entries(ACCENTS).map(([k, v]) => '<button class="acsw ' + (cur === k ? 'on' : '') + '" data-accent="' + k + '" style="--sw:' + v[1] + '" aria-label="Акцент: ' + esc(v[0]) + '" aria-pressed="' + (cur === k) + '"></button>').join('') + '<label class="acsw acsw-custom" title="Свой цвет" aria-label="Свой цвет"><input type="color" data-custom-color value="' + esc(hexFromCurrent()) + '"></label></div>';
