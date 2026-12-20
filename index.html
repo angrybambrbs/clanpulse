@@ -1529,10 +1529,10 @@ body.map-lock{overflow:hidden}
 }
 </style>
 <script>try{const t=localStorage.getItem('cp_theme')||(matchMedia('(prefers-color-scheme:light)').matches?'light':'dark');document.documentElement.dataset.theme=t;const a=localStorage.getItem('cp_accent');const c=localStorage.getItem('cp_custom');if(c&&/^#[0-9a-f]{6}$/i.test(c)){const n=c.replace('#',''),r=parseInt(n.slice(0,2),16),g=parseInt(n.slice(2,4),16),b=parseInt(n.slice(4,6),16),s=document.documentElement.style;s.setProperty('--ac',c);s.setProperty('--ac-rgb',r+','+g+','+b);s.setProperty('--ac2','#'+[r,g,b].map(x=>Math.round(x*.7+255*.3).toString(16).padStart(2,'0')).join(''));s.setProperty('--btn1',c);s.setProperty('--btn2','#'+[r,g,b].map(x=>Math.round(x*.8).toString(16).padStart(2,'0')).join(''));s.setProperty('--ring','rgba('+r+','+g+','+b+',.35)');s.setProperty('--glow','0 0 18px rgba('+r+','+g+','+b+',.35)');s.setProperty('--g1','rgba('+r+','+g+','+b+',.16)');document.documentElement.dataset.accent='custom';}else if(a&&a!=='violet')document.documentElement.dataset.accent=a;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#f4f3fa':'#0f0f23'}catch(e){}</script>
-<script src="newyear.js?v=22.97"></script>
-<link rel="stylesheet" href="ttk-tab.css?v=22.97">
-<link rel="stylesheet" href="tierlist-tab.css?v=22.97">
-<link rel="stylesheet" href="feedback.css?v=22.97">
+<script src="newyear.js?v=22.101"></script>
+<link rel="stylesheet" href="ttk-tab.css?v=22.101">
+<link rel="stylesheet" href="tierlist-tab.css?v=22.101">
+<link rel="stylesheet" href="feedback.css?v=22.101">
 </head>
 <body>
 <div id="tacTip" hidden></div>
@@ -1544,8 +1544,8 @@ body.map-lock{overflow:hidden}
   <div class="boot-dots"><i></i><i></i><i></i></div>
 </div></main>
 
-<script src="calc_engine.js?v=22.97"></script>
-<script src="ttk-engine.js?v=22.97"></script>
+<script src="calc_engine.js?v=22.101"></script>
+<script src="ttk-engine.js?v=22.101"></script>
 <script>/* CP_BOOT_LOADER */
 (function () {
   var CDNS = [
@@ -1568,7 +1568,7 @@ body.map-lock{overflow:hidden}
   setTimeout(function () { if (!fired) { window.__cpLibError = window.__cpLibError || 'CDN не отвечает за 10 секунд'; ready(); } }, 10000);
 })();
 </script>
-<script src="public_builds.js?v=22.97"></script>
+<script src="public_builds.js?v=22.101"></script>
 <script>
 window.CP_BOT_APP_ID = '1569626161510617118'; // Discord Application ID бота (не BOT_TOKEN)
 window.CP_BOT_PERMISSIONS = '248832'; // Discord permissions bitfield (не токен)
@@ -2342,8 +2342,8 @@ const initReveal = () => {
   const io = new IntersectionObserver(rs => rs.forEach(r => r.isIntersecting && r.target.classList.add('inview')), { rootMargin: '0px 0px -15% 0px', threshold: .03 });
   els.forEach(el => io.observe(el));
 };
-function showLanding(errText, invited) {
-  try { localStorage.setItem('cp_resume', '0'); } catch (e) {}
+function showLanding(errText, invited, keepResume) {
+  try { if (!keepResume) localStorage.setItem('cp_resume', '0'); } catch (e) {}
   try { document.title = 'ClanPulse — пульс твоего клана'; } catch (e) {}
   const back = '';
   const loginLabel = user ? 'Открыть кабинет' : 'Войти в ClanPulse';
@@ -2379,6 +2379,11 @@ function showLanding(errText, invited) {
     [ICONS.clock, 'PDF/PNG-экспорт', 'Рассадки и рейтинг клана — скачай как картинку или PDF.']
   ];
   const items = [
+    { v: 'v22.101', date: '20 декабря', t: 'Скорость загрузки и честные счётчики', d: 'Убрали пугающие ошибки при медленном входе и перестали держать соединение ради лендинг-статистики.', list: [
+      'Главная показывается сразу, даже если вход или база отвечают медленно — текст «Не удалось подключиться» больше не появляется.',
+      'Счётчики на главной по-прежнему только реальные: если база не ответила за 8 секунд, остаётся прочерк, а не выдуманная цифра.',
+      'Подготовлен SQL-фикс для счётчиков и прав анонимного чтения: выполнить в Supabase → SQL Editor.'
+    ] },
     { v: 'v22.100', date: '15 декабря', t: 'Аккаунт, онбординг и удобство админки', d: 'Продолжили улучшать вход и управление аккаунтом: безопасность, перенос данных и проще просмотр кланов.', list: [
       'Понятное сообщение при конфликте почты: «аккаунт уже есть — войди старым способом и привяжи новый в профиле».',
       'В профиле: выход на всех устройствах, экспорт своих данных и удаление аккаунта с сайта.',
@@ -2586,7 +2591,7 @@ function showLanding(errText, invited) {
       <svg class="dc d3" data-reveal viewBox="0 0 200 60"><path d="M0 30h40l10-20 10 40 10-40 10 40 10-20h110" fill="none" stroke="currentColor"/></svg>
       <div class="dc d4"></div><div class="dc d5"></div>
     </div>
-    <nav class="land-nav"><div class="logo"><i>⚡</i><span>ClanPulse</span><b class="cp-build">v22.100</b></div>
+    <nav class="land-nav"><div class="logo"><i>⚡</i><span>ClanPulse</span><b class="cp-build">v22.101</b></div>
       <div class="land-links nav-links"><a data-reveal href="#land-features">Что внутри</a><a data-reveal href="#land-systems">Системы и показатели</a><a data-reveal href="#land-flow">Как это работает</a><a data-reveal href="#land-hooks">Хуки и психология</a><a data-reveal href="#land-updates">Обновления</a></div>
       <div class="lbtns">${back}<button class="ghost feedback-btn" data-feedback-open data-feedback-kind="bug" title="Нашли баг?" aria-label="Нашли баг?">🐞<span class="lbl"> Нашли баг?</span></button><button class="ghost" data-sfx-toggle aria-label="Звуки кнопок" title="Звуки кнопок">${sfxOn ? ICONS.sound : ICONS.mute}</button><button class="ghost" data-max-toggle aria-label="Крупный текст" title="Крупный текст">[М]</button>
         <button class="ghost" data-snow-toggle aria-pressed="${(typeof cpSnowOn === 'function' ? cpSnowOn() : true) ? 'true' : 'false'}" title="Отключить снег" aria-label="Отключить снег">❄</button>
@@ -2655,7 +2660,7 @@ function showLanding(errText, invited) {
         <ul class="upd-list">${c.list.map(x => `<li>${esc(x)}</li>`).join('')}</ul></article>`).join('')}</div>
       <a class="upd-more" href="changelog.html">Смотреть все обновления →</a></section>
     <footer class="land-foot">ClanPulse · Сделано для кланов, которые играют вместе<br>
-      <a href="about.html">О проекте</a> · <a href="privacy.html">Конфиденциальность</a> · <a href="legal.html">Правовая информация</a> · <a href="terms.html">Условия</a> · <a href="changelog.html">Обновления</a> · <a href="https://discord.gg/YJPju8fydm" target="_blank" rel="noopener">Discord</a> · <button type="button" class="feedback-link" data-feedback-open data-feedback-kind="bug">Обратная связь</button><br>сборка v22.100</footer>
+      <a href="about.html">О проекте</a> · <a href="privacy.html">Конфиденциальность</a> · <a href="legal.html">Правовая информация</a> · <a href="terms.html">Условия</a> · <a href="changelog.html">Обновления</a> · <a href="https://discord.gg/YJPju8fydm" target="_blank" rel="noopener">Discord</a> · <button type="button" class="feedback-link" data-feedback-open data-feedback-kind="bug">Обратная связь</button><br>сборка v22.101</footer>
   </div>`;
   const lerrEl = app.querySelector('#lerr');
   if (lerrEl) lerrEl.style.display = (errText || invited) ? 'block' : 'none';
@@ -2775,7 +2780,16 @@ function showLanding(errText, invited) {
     });
   };
   paintTicker();
-  sb.rpc('site_stats').then(r => { if (!r.error && r.data && typeof r.data === 'object') fill(r.data); }).catch(() => {});
+  // Счётчики — live-данные: если RPC медленный, не держим соединение и не подменяем цифры заглушками.
+  try {
+    const ac = new AbortController();
+    const timer = setTimeout(() => ac.abort(), 8000);
+    fetch(SUPABASE_URL + '/rest/v1/rpc/site_stats', {
+      method: 'POST', signal: ac.signal,
+      headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
+      body: '{}'
+    }).then(r => r.ok ? r.json() : null).then(d => { if (d && typeof d === 'object' && !d.error) fill(d); }).catch(() => {}).finally(() => clearTimeout(timer));
+  } catch (e) {}
   const magBtn = app.querySelector('.land-session .ls-go, .land-entry-btn');
   if (magBtn && !REDUCED) {
     magBtn.addEventListener('pointermove', e => { const r = magBtn.getBoundingClientRect(); magBtn.style.transform = `translate(${((e.clientX - r.left) / r.width - .5) * 10}px,${((e.clientY - r.top) / r.height - .5) * 6}px)`; });
@@ -9750,7 +9764,7 @@ function renderCalc() {
 }
 async function ensureCalcData() {
   if (CALC_DATA) return;
-  const r = await fetch('calc-data.json?v=22.97');
+  const r = await fetch('calc-data.json?v=22.101');
   if (!r.ok) throw new Error('HTTP ' + r.status);
   CALC_DATA = await r.json();
   calcLoadSave();
@@ -9821,7 +9835,7 @@ function ttkLoadState() {
 }
 async function ensureTTKData() {
   if (TTK_DATA) { window.TTK_DATA = TTK_DATA; return; }
-  const r = await fetch('ttk-data.json?v=22.97');
+  const r = await fetch('ttk-data.json?v=22.101');
   if (!r.ok) throw new Error('HTTP ' + r.status);
   TTK_DATA = await r.json();
   window.TTK_DATA = TTK_DATA;
@@ -10439,18 +10453,19 @@ const bootApp = () => {
     Promise.race([
       init(),
       new Promise(r => setTimeout(() => {
-        if (!document.querySelector('.land, .app')) showLanding('Не удалось быстро подключиться. Проверь интернет и обнови страницу.');
+        // Медленный вход/БД не должен пугать ошибкой: показываем главную молча и сохраняем флаг возврата.
+        if (!document.querySelector('.land, .app')) showLanding('', false, true);
       }, 6000))
-    ]).catch(e => { console.error(e); showLanding('Ошибка запуска: ' + (e && e.message ? e.message : 'неизвестная')); });
+    ]).catch(e => { console.error(e); showLanding('', false, true); });
   } catch (e) { showLanding('Ошибка запуска: ' + (e && e.message ? e.message : 'неизвестная')); }
   return true;
 };
 if (window.supabase) bootApp();
 else window.addEventListener('cp-lib-ready', () => { if (!bootApp()) showLanding(window.__cpLibError ? 'Библиотека входа не загрузилась: ' + window.__cpLibError + '. Проверь соединение или обнови страницу.' : 'Библиотека входа не загрузилась. Проверь соединение.'); }, { once: true });
-setTimeout(() => { if (!document.querySelector('.land, .app')) showLanding('Сайт отвечает медленно — попробуй обновить страницу.'); }, 10000);
+
 </script>
-<script src="ttk-tab.js?v=22.97"></script>
-<script src="tierlist-tab.js?v=22.97"></script>
-<script src="feedback.js?v=22.97"></script>
+<script src="ttk-tab.js?v=22.101"></script>
+<script src="tierlist-tab.js?v=22.101"></script>
+<script src="feedback.js?v=22.101"></script>
 </body>
 </html>
