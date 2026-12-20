@@ -689,11 +689,12 @@ button.danger:hover{box-shadow:0 0 18px rgba(225,29,72,.45)}
 .chatform{position:relative;display:flex;gap:8px;align-items:flex-end}
 .attach-wrap{position:relative;flex:none}
 .attach-btn{width:46px;height:46px;display:grid;place-items:center;border-radius:12px;font-size:24px;line-height:1;padding:0}
-.attach-menu{position:absolute;bottom:calc(100% + 8px);left:0;z-index:30;width:320px;max-width:80vw;padding:10px;border:1px solid var(--bd2);border-radius:14px;background:var(--card);box-shadow:var(--shadow)}
+.attach-menu{position:absolute;bottom:calc(100% + 8px);left:0;z-index:30;width:380px;max-width:min(92vw,420px);padding:10px;border:1px solid var(--bd2);border-radius:14px;background:var(--card);box-shadow:var(--shadow)}
 .attach-menu h4{margin:0 0 8px;font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--mut)}
-.gif-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:10px}
-.gif-grid img{width:100%;height:62px;object-fit:cover;border-radius:8px;cursor:pointer;border:1px solid var(--bd)}
-.gif-grid img:hover{border-color:var(--ac)}
+.gif-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px;max-height:220px;overflow:auto;padding-right:2px}
+.gif-grid img{width:100%;height:72px;object-fit:cover;border-radius:8px;cursor:pointer;border:1px solid var(--bd);background:#111}
+.gif-grid img:hover{border-color:var(--ac);transform:scale(1.02)}
+#gifsearch{width:100%}
 .attach-menu .row input{flex:1;min-width:0;font-size:12px}
 .tac-list{max-height:190px;overflow:auto;margin-bottom:8px}
 .tac-list button{display:block;width:100%;text-align:left;margin-bottom:4px;padding:6px 8px;font-size:12px}
@@ -4704,6 +4705,23 @@ const CHAT_GIFS = [
   { t: 'Ярость', u: 'stickers/rage.svg' },
   { t: 'Ракета', u: 'stickers/rocket.svg' }
 ];
+const TENOR_KEY = () => { try { return localStorage.getItem('cp_tenor_key') || window.CP_TENOR_KEY || ''; } catch (e) { return window.CP_TENOR_KEY || ''; } };
+async function fetchTenor(q){
+  const key = TENOR_KEY();
+  if (!key) return { ok:false, noKey:true, items:[] };
+  const url = q
+    ? 'https://tenor.googleapis.com/v2/search?q=' + encodeURIComponent(q) + '&key=' + encodeURIComponent(key) + '&client_key=clanpulse&limit=24&media_filter=gif,tinygif'
+    : 'https://tenor.googleapis.com/v2/featured?key=' + encodeURIComponent(key) + '&client_key=clanpulse&limit=24&media_filter=gif,tinygif';
+  const r = await fetch(url);
+  if (!r.ok) throw new Error('Tenor: ' + r.status);
+  const j = await r.json();
+  const items = (j.results || []).map(it => {
+    const mf = it.media_formats || {};
+    const pick = mf.tinygif || mf.gif || mf.nanogif || {};
+    return { url: pick.url || '', preview: (mf.tinygif || mf.nanogif || mf.gif || {}).url || '', desc: it.content_description || 'GIF' };
+  }).filter(x => x.url);
+  return { ok:true, items };
+}
 const safeMedia = u => { const s = String(u || '').trim(); return (/^https?:\/\/\S+$/i.test(s) || /^(?:\.\/|\/)?[\w-]+\/[\w./-]+\.svg$/i.test(s)) ? s : ''; };
 const mentionDropdown = (input, getNames) => {
   let box = null, active = -1;
@@ -4768,10 +4786,43 @@ const attachMenu = (host, onSend, allowTactic) => {
   let textBox;
   const close = () => { if (textBox) attachMenuCache.text = textBox.value; menu.hidden = true; };
   const init = () => {
-    menu.innerHTML = `<h4>Гифки</h4><div class="gif-grid">${CHAT_GIFS.map(g => `<img src="${g.u}" alt="${esc(g.t)}" data-gif="${esc(g.u)}">`).join('')}</div>
-      <div class="row"><input id="gifurl" placeholder="Ссылка на GIF" aria-label="Ссылка на GIF"><button class="ghost" id="gifadd">Добавить GIF</button></div>` +
+    menu.innerHTML = `<h4>GIF</h4>
+      <div class="row" style="margin-bottom:8px"><input id="gifsearch" placeholder="Поиск GIF (как в Discord)" aria-label="Поиск GIF" style="width:100%"></div>
+      <div class="gif-grid" id="gifresults"><div class="mut" style="grid-column:1/-1;font-size:12px;padding:8px 0">Загрузка…</div></div>
+      <h4 style="margin-top:10px">Стикеры</h4><div class="gif-grid">${CHAT_GIFS.map(g => `<img src="${g.u}" alt="${esc(g.t)}" data-gif="${esc(g.u)}">`).join('')}</div>
+      <div class="row"><input id="gifurl" placeholder="Ссылка на GIF" aria-label="Ссылка на GIF"><button class="ghost" id="gifadd">Добавить GIF</button></div>
+      <div class="mut" id="gifhint" style="font-size:11px;margin-top:8px"></div>` +
       (allowTactic ? '<h4 style="margin-top:12px">Тактики клана</h4><div class="tac-list">Загрузка…</div>' : '<p class="mut" style="font-size:11px;margin:10px 0 0">Тактики клана доступны для загрузки офицерам и лидеру.</p>');
     textBox = menu.querySelector('#gifurl'); textBox.value = attachMenuCache.text;
+    const results = menu.querySelector('#gifresults');
+    const hint = menu.querySelector('#gifhint');
+    const renderGifs = (items) => {
+      if (!results) return;
+      if (!items.length) { results.innerHTML = '<div class="mut" style="grid-column:1/-1;font-size:12px;padding:8px 0">Ничего не найдено.</div>'; return; }
+      results.innerHTML = items.map(it => `<img src="${escAttr(it.preview || it.url)}" alt="${escAttr(it.desc || 'GIF')}" data-gif="${escAttr(it.url)}" loading="lazy">`).join('');
+      results.querySelectorAll('[data-gif]').forEach(im => im.onclick = () => { onSend('GIF|' + im.dataset.gif); close(); });
+    };
+    const loadGifs = async (q) => {
+      if (!results) return;
+      results.innerHTML = '<div class="mut" style="grid-column:1/-1;font-size:12px;padding:8px 0">Загрузка…</div>';
+      try {
+        const r = await fetchTenor(q || '');
+        if (r.noKey) {
+          results.innerHTML = '<div class="mut" style="grid-column:1/-1;font-size:12px;padding:8px 0">Поиск GIF не настроен. Можно вставить ссылку на GIF ниже или использовать стикеры.</div>';
+          if (hint) hint.innerHTML = 'Для поиска как в Discord нужен ключ Tenor: <code>localStorage.setItem(\'cp_tenor_key\',\'ВАШ_КЛЮЧ\')</code>';
+          return;
+        }
+        renderGifs(r.items);
+        if (hint) hint.textContent = '';
+      } catch (e) {
+        results.innerHTML = '<div class="mut" style="grid-column:1/-1;font-size:12px;padding:8px 0">Не удалось загрузить GIF.</div>';
+        if (hint) hint.textContent = 'Проверьте ключ Tenor и соединение.';
+      }
+    };
+    let gifTimer = null;
+    const gs = menu.querySelector('#gifsearch');
+    if (gs) gs.oninput = () => { clearTimeout(gifTimer); const v = gs.value.trim(); gifTimer = setTimeout(() => loadGifs(v), 350); };
+    loadGifs('');
     menu.querySelectorAll('[data-gif]').forEach(im => im.onclick = () => { onSend('GIF|' + im.dataset.gif); close(); });
     const add = menu.querySelector('#gifadd');
     if (add) add.onclick = () => {
