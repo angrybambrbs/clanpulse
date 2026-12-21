@@ -5302,7 +5302,7 @@ async function viewApps() {
     const pr = await sb.from('profiles').select('user_id,nickname,avatar_url').in('user_id', claims.map(c => c.user_id));
     claimProfiles = Object.fromEntries((pr.data || []).map(p => [p.user_id, p]));
   }
-  const claimsHtml = canEdit() && claims.length ? `<div class="card"><h2>Запросы на привязку ников</h2>
+  const claimsHtml = canEdit() && claims.length ? `<div class="card db-tile" data-tile="apps_claims" style="grid-column:span 12"><h2>Запросы на привязку ников</h2>
     <p class="mut">Игрок просит связать игровой ник со своим аккаунтом. Подтверди, если это действительно он.</p>
     ${claims.map(c => {
       const p = claimProfiles[c.user_id] || {};
@@ -5319,15 +5319,17 @@ async function viewApps() {
       `Оружие: ${p.weapon_main ? esc(p.weapon_main) : '—'}${p.weapon_enchant != null ? ' +' + p.weapon_enchant : ''}`,
       `K/D: ${p.kd ?? '—'} · приведёнка: ${p.ehp ?? '—'} · скорость: ${p.speed ?? '—'} · турниров в неделю: ${p.tournaments_per_week ?? 0} · ${p.mic ? 'с микрофоном' : 'без микрофона'}`
     ].map(l => `<p class="mut">${l}</p>`).join('');
-    return `<div class="card"><div class="brand">${avImg(p.avatar_url)}<h2 style="margin:0">${esc(p.nickname || 'Без профиля')}</h2></div>${lines}<div data-gh="${a.id}"></div>${req.data && p.nickname ? '<p class="mut" style="margin-top:8px">Соответствие требованиям клана:</p>' + fitHtml(fitList(req.data, p, 'у игрока')) : ''}
+    return `<div class="card db-tile" data-tile="app_${a.id}" style="grid-column:span 12"><div class="brand">${avImg(p.avatar_url)}<h2 style="margin:0">${esc(p.nickname || 'Без профиля')}</h2></div>${lines}<div data-gh="${a.id}"></div>${req.data && p.nickname ? '<p class="mut" style="margin-top:8px">Соответствие требованиям клана:</p>' + fitHtml(fitList(req.data, p, 'у игрока')) : ''}
       ${p.gear_notes ? `<p>${esc(p.gear_notes)}</p>` : ''}${p.about ? `<p>${esc(p.about)}</p>` : ''}
       ${p.contact ? `<p class="mut">Discord: ${esc(p.contact)}</p>` : ''}${a.message ? `<p><b>Сообщение:</b> ${esc(a.message)}</p>` : ''}
       <div class="row"><button data-acc="${a.id}">Принять</button><button class="ghost" data-rej="${a.id}">Отклонить</button><button class="ghost" data-dm="${p.user_id}">Написать</button></div></div>`;
-  }).join('') : '<div class="card empty"><div class="eico">' + ICONS.inbox + '</div><h3>Новых заявок нет</h3><p>Как только кто-то захочет вступить в клан, заявка появится здесь.</p></div>';
-  body.innerHTML = claimsHtml + appsHtml;
+  }).join('') : '<div class="card db-tile" data-tile="apps_empty" style="grid-column:span 12"><div class="empty"><div class="eico">' + ICONS.inbox + '</div><h3>Новых заявок нет</h3><p>Как только кто-то захочет вступить в клан, заявка появится здесь.</p></div></div>';
+  body.innerHTML = `<div class="db-tiles" id="apps_tiles">
+    <div class="card db-tile" data-tile="apps_head" style="grid-column:span 12"><div class="top" style="margin-bottom:0"><h2 style="margin:0">Заявки</h2><div class="row" style="gap:8px"><span class="mut">${plural((apps.data||[]).length,'заявка','заявки','заявок')}</span><button class="ghost roster-reset" data-apps-reset>↺ Плитки</button></div></div></div>
+    ${claimsHtml}${appsHtml}</div>`;
   loadCatalog().catch(() => null).then(cat => apps.data.forEach(a => {
-    const h = body.querySelector('[data-gh="' + a.id + '"]');
-    if (h && a.profiles && a.profiles.nickname) renderGear(h, gearOf(a.profiles), byIdOf(cat));
+    const h2 = body.querySelector('[data-gh="' + a.id + '"]');
+    if (h2 && a.profiles && a.profiles.nickname) renderGear(h2, gearOf(a.profiles), byIdOf(cat));
   }));
   const decide = (attr, accept) => body.querySelectorAll(`[${attr}]`).forEach(b => b.onclick = async () => {
     const { error: e } = await sb.rpc('decide_application', { aid: b.getAttribute(attr), accept });
@@ -5342,11 +5344,12 @@ async function viewApps() {
   });
   decideClaim('data-ncok', true); decideClaim('data-ncno', false);
   body.querySelectorAll('[data-ncdm]').forEach(b => b.onclick = () => openDm(b.dataset.ncdm));
-  initTiles(body.querySelector('#team_tiles'), 'team');
-  const tlr = body.querySelector('#team_layout_reset');
-  if (tlr) tlr.onclick = () => { try { localStorage.removeItem(tileLayoutKey('team')); } catch(e){} viewTeam(); toast('Расположение плиток сброшено'); };
   body.querySelectorAll('[data-dm]').forEach(b => b.onclick = () => openDm(b.dataset.dm));
+  initTiles(body.querySelector('#apps_tiles'), 'apps');
+  const appsReset = body.querySelector('[data-apps-reset]');
+  if (appsReset) appsReset.onclick = () => { try { localStorage.removeItem(tileLayoutKey('apps')); } catch (e) {} viewApps(); toast('Расположение плиток сброшено'); };
 }
+
 function setupAvatar() {
   const file = document.getElementById('s_file');
   file.onchange = async () => {
