@@ -715,12 +715,18 @@ button.danger:hover{box-shadow:0 0 18px rgba(225,29,72,.45)}
 .gif-star.on{color:#fbbf24}
 #gifsearch{width:100%}
 .attach-menu .row input{flex:1;min-width:0;font-size:12px}
+.emoji-pane{display:flex;flex-direction:column;min-height:0}
 .emoji-cats{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}
 .emoji-cats button{padding:4px 8px;border-radius:8px;border:1px solid var(--bd);background:transparent;font-size:11px;color:var(--mut)}
 .emoji-cats button.on{border-color:var(--ac);color:var(--tx);background:rgba(var(--ac-rgb),.14)}
-.emoji-grid{display:grid;grid-template-columns:repeat(9,1fr);gap:2px;max-height:230px;overflow:auto}
-.emoji-grid button{border:0;background:transparent;border-radius:7px;height:34px;font-size:21px;line-height:1;cursor:pointer}
+.emoji-cats-bottom{flex-wrap:nowrap;overflow-x:auto;gap:2px;margin:8px 0 0;padding-top:8px;border-top:1px solid var(--bd2);scrollbar-width:none}
+.emoji-cats-bottom button{width:34px;height:34px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:8px;background:transparent;flex:none}
+.emoji-cats-bottom button.on{background:rgba(var(--ac-rgb),.18);box-shadow:inset 0 -2px 0 var(--ac)}
+.emoji-cats-bottom .emj{width:20px;height:20px}
+.emoji-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;max-height:220px;overflow:auto;flex:1}
+.emoji-grid button{border:0;background:transparent;border-radius:8px;height:38px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
 .emoji-grid button:hover{background:rgba(var(--ac-rgb),.18)}
+.emoji-grid .emj,.emj{width:28px;height:28px;display:block}
 .tac-list{max-height:260px;overflow:auto}
 .tac-list button{display:flex;width:100%;align-items:center;gap:8px;text-align:left;margin-bottom:4px;padding:5px 7px;font-size:12px;border:1px solid var(--bd2);border-radius:10px;background:rgba(255,255,255,.02)}
 .tac-list button:hover{border-color:var(--ac);background:rgba(var(--ac-rgb),.12)}
@@ -4962,16 +4968,20 @@ const attachMenu = (host, onSend, allowTactic) => {
     load('');
   };
 
+  const emojiImg = (e, size=28) => {
+    const cp = [...e].map(c=>c.codePointAt(0).toString(16)).filter(x=>x && x!=='fe0f').join('-');
+    return '<img class="emj" alt="'+escAttr(e)+'" loading="lazy" width="'+size+'" height="'+size+'" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/72x72/'+cp+'.png">';
+  };
   const renderEmojiPane = body => {
     const cats = Object.keys(DISCORD_EMOJI);
     const icons = { 'Часто':'🕘','Люди':'😀','Жесты':'👋','Природа':'🐶','Еда':'🍔','Действия':'⚽','Путешествия':'🚗','Предметы':'💡','Символы':'❤️','Флаги':'🏁' };
     let cat = cats[0];
-    body.innerHTML = `<div class="attach-pane"><div class="emoji-cats">${cats.map(c => `<button data-cat="${escAttr(c)}" title="${escAttr(c)}">${icons[c]||'•'} ${esc(c)}</button>`).join('')}</div><div class="emoji-grid"></div></div>`;
+    body.innerHTML = `<div class="attach-pane emoji-pane"><div class="emoji-grid"></div><div class="emoji-cats emoji-cats-bottom">${cats.map(c => `<button data-cat="${escAttr(c)}" title="${escAttr(c)}" aria-label="${escAttr(c)}">${emojiImg(icons[c]||'😀',20)}</button>`).join('')}</div></div>`;
     const grid = body.querySelector('.emoji-grid');
     const ta = host.querySelector('textarea');
     const paint = () => {
       body.querySelectorAll('.emoji-cats button').forEach(b => b.classList.toggle('on', b.dataset.cat === cat));
-      grid.innerHTML = DISCORD_EMOJI[cat].split(/\s+/).filter(Boolean).map(e => `<button type="button" data-emoji="${escAttr(e)}" title="Вставить">${e}</button>`).join('');
+      grid.innerHTML = DISCORD_EMOJI[cat].split(/\s+/).filter(Boolean).map(e => `<button type="button" data-emoji="${escAttr(e)}" title="Вставить">${emojiImg(e,28)}</button>`).join('');
       grid.querySelectorAll('[data-emoji]').forEach(b => b.onclick = () => {
         if (!ta) return;
         const s = ta.selectionStart ?? ta.value.length, en = ta.selectionEnd ?? s, em = b.dataset.emoji;
@@ -4983,7 +4993,6 @@ const attachMenu = (host, onSend, allowTactic) => {
     body.querySelectorAll('.emoji-cats button').forEach(b => b.onclick = () => { cat = b.dataset.cat; paint(); });
     paint();
   };
-
   const setMediaTab = name => {
     media.querySelectorAll('.attach-tabs button').forEach(b => b.classList.toggle('on', b.dataset.pane === name));
     const body = media.querySelector('.attach-body'); if (!body) return;
