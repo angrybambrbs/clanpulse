@@ -4705,7 +4705,29 @@ const CHAT_GIFS = [
   { t: 'Ярость', u: 'stickers/rage.svg' },
   { t: 'Ракета', u: 'stickers/rocket.svg' }
 ];
+const GIPHY_KEY = () => { try { return localStorage.getItem('cp_giphy_key') || window.CP_GIPHY_KEY || ''; } catch (e) { return window.CP_GIPHY_KEY || ''; } };
 const TENOR_KEY = () => { try { return localStorage.getItem('cp_tenor_key') || window.CP_TENOR_KEY || ''; } catch (e) { return window.CP_TENOR_KEY || ''; } };
+async function fetchGiphy(q){
+  const key = GIPHY_KEY();
+  const url = q
+    ? 'https://api.giphy.com/v1/gifs/search?api_key=' + encodeURIComponent(key) + '&q=' + encodeURIComponent(q) + '&limit=24&rating=pg-13'
+    : 'https://api.giphy.com/v1/gifs/trending?api_key=' + encodeURIComponent(key) + '&limit=24&rating=pg-13';
+  const r = await fetch(url);
+  if (!r.ok) throw new Error('GIPHY: ' + r.status);
+  const j = await r.json();
+  const items = (j.data || []).map(it => {
+    const im = it.images || {};
+    const preview = (im.fixed_height_small || im.fixed_height || im.downsized_small || {}).url || '';
+    const full = (im.downsized || im.fixed_height || im.original || {}).url || '';
+    return { url: full, preview, desc: it.title || 'GIF' };
+  }).filter(x => x.url);
+  return { ok:true, items };
+}
+async function fetchChatGifs(q){
+  if (GIPHY_KEY()) return fetchGiphy(q);
+  if (TENOR_KEY()) return fetchTenor(q);
+  return { ok:false, noKey:true, items:[] };
+}
 async function fetchTenor(q){
   const key = TENOR_KEY();
   if (!key) return { ok:false, noKey:true, items:[] };
@@ -4806,17 +4828,17 @@ const attachMenu = (host, onSend, allowTactic) => {
       if (!results) return;
       results.innerHTML = '<div class="mut" style="grid-column:1/-1;font-size:12px;padding:8px 0">Загрузка…</div>';
       try {
-        const r = await fetchTenor(q || '');
+        const r = await fetchChatGifs(q || '');
         if (r.noKey) {
           results.innerHTML = '<div class="mut" style="grid-column:1/-1;font-size:12px;padding:8px 0">Поиск GIF не настроен. Можно вставить ссылку на GIF ниже или использовать стикеры.</div>';
-          if (hint) hint.innerHTML = 'Для поиска как в Discord нужен ключ Tenor: <code>localStorage.setItem(\'cp_tenor_key\',\'ВАШ_КЛЮЧ\')</code>';
+          if (hint) hint.innerHTML = 'Бесплатный ключ GIPHY без карты: developers.giphy.com/dashboard → Create App, затем <code>localStorage.setItem(\'cp_giphy_key\',\'ВАШ_КЛЮЧ\')</code>';
           return;
         }
         renderGifs(r.items);
         if (hint) hint.textContent = '';
       } catch (e) {
         results.innerHTML = '<div class="mut" style="grid-column:1/-1;font-size:12px;padding:8px 0">Не удалось загрузить GIF.</div>';
-        if (hint) hint.textContent = 'Проверьте ключ Tenor и соединение.';
+        if (hint) hint.textContent = 'Проверьте ключ GIPHY/Tenor и соединение.';
       }
     };
     let gifTimer = null;
