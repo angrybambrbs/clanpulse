@@ -5120,6 +5120,7 @@ const attachMenu = (host, onSend, allowTactic) => {
   return { openPane: openAttach, openMedia, close, menu: attach };
 };
 ;
+function wrapTiles(key){ const body=document.getElementById('body'); if(!body||body.querySelector('.db-tiles')) return; const w=document.createElement('div'); w.className='db-tiles'; w.id=key+'_tiles'; [...body.children].forEach((el,i)=>{ el.classList.add('db-tile'); if(!el.dataset.tile) el.dataset.tile=key+'_'+i; if(!el.style.gridColumn) el.style.gridColumn='span 12'; w.appendChild(el); }); body.appendChild(w); initTiles(w,key); }
 const animateDelete = (btn, doDelete) => {
   const bub = btn.closest('.bub');
   if (!bub) return doDelete();

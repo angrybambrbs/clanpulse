@@ -171,6 +171,7 @@ async function viewBuilds() {
   buildsRows = rows;
   myLikedBuilds = liked;
   renderBuildsShell();
+  if (typeof wrapTiles === 'function') wrapTiles('builds');
   const buildParam = new URLSearchParams(location.search).get('build');
   if (buildParam) { const row = rows.find(x => x.id === buildParam); if (row) openBuildDetail(row); }
 }

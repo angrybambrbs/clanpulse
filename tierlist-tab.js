@@ -116,7 +116,7 @@
   function shareURL() { return location.origin + location.pathname + '?tab=tierlists&tier=' + b64urlEncode(JSON.stringify(snapshot())); }
 
   function renderPoolOnly() {
-    var pool = document.querySelector('.tl-pool'); if (!pool) { renderTierLists(); return; }
+    var pool = document.querySelector('.tl-pool'); if (!pool) { renderTierLists(); if (typeof wrapTiles === 'function') wrapTiles('tierlists'); return; }
     var s0 = document.getElementById('tlSearch'); var caret = s0 ? s0.selectionStart : null;
     pool.outerHTML = renderPool();
     var s = document.getElementById('tlSearch'); if (s) { s.focus(); if (caret !== null && caret !== undefined) { try { s.setSelectionRange(caret, caret); } catch (e) {} } }
