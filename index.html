@@ -9103,6 +9103,8 @@ function viewTactics() {
   addEventListener('resize', onResize);
   cv.style.cursor = cursorFor();
   layout();
+
+  wrapTiles('tactics');
 }
 
 document.addEventListener('click', e => {
