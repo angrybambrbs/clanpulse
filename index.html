@@ -7695,9 +7695,10 @@ async function viewMatch() {
   }
   players = players.filter(p => p.active);
   if (!players.length) {
-    body.innerHTML = `<div class="card empty"><div class="eico">${ICONS.users}</div><h3>Пока некого отмечать</h3>
+    body.innerHTML = `<div class="db-tiles" id="match_tiles"><div class="card db-tile empty" data-tile="match_empty" style="grid-column:span 12"><div class="eico">${ICONS.users}</div><h3>Пока некого отмечать</h3>
       <p>В составе нет активных игроков. Добавь их во вкладке «Состав» — после этого они появятся здесь и в отрядах.</p>
-      ${canEdit() ? '<button id="mgo">Открыть состав</button>' : ''}</div>`;
+      ${canEdit() ? '<button id="mgo">Открыть состав</button>' : ''}</div></div>`;
+    initTiles(body.querySelector('#match_tiles'), 'match');
     const go = document.getElementById('mgo');
     if (go) go.onclick = () => { tab = 'roster'; render(); };
     return;
@@ -7724,6 +7725,7 @@ async function viewMatch() {
       <span class="mut" id="mcount" style="font-size:12px"></span></div>
     <div class="wrap"><table><tr><th>Был</th><th>Игрок</th><th>Отряд</th><th>K</th><th>D</th><th>П</th><th>Счёт</th></tr>${rows}</table></div>
     <div class="row" style="margin-top:12px"><button id="save">Сохранить бой</button>${canEdit() ? '<button class="ghost" id="mgoto">Состав и отряды</button>' : ''}</div></div>`;
+  { const w=document.createElement('div'); w.className='db-tiles'; w.id='match_tiles'; [...body.children].forEach((el,i)=>{ el.classList.add('db-tile'); if(!el.dataset.tile) el.dataset.tile='match_'+i; if(!el.style.gridColumn) el.style.gridColumn='span 12'; w.appendChild(el); }); body.appendChild(w); initTiles(w,'match'); }
   document.getElementById('msq').onchange = e => {
     const id = e.target.value; if (!id) return;
     body.querySelectorAll('tr[data-pid]').forEach(r => { if (r.dataset.sq === id) r.querySelector('.at').checked = true; });
