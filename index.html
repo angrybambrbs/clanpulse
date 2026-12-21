@@ -693,6 +693,7 @@ button.danger:hover{box-shadow:0 0 18px rgba(225,29,72,.45)}
 .side-btns{display:flex;gap:6px;flex:none}
 .side-btn{width:42px;height:46px;display:grid;place-items:center;padding:0;border-radius:12px;font-size:16px;font-weight:800;line-height:1}
 .attach-menu{position:absolute;bottom:calc(100% + 8px);left:0;z-index:30;width:400px;max-width:min(94vw,430px);max-height:min(340px,58vh);display:flex;flex-direction:column;padding:10px;border:1px solid var(--bd2);border-radius:14px;background:var(--card);box-shadow:var(--shadow)}
+.attach-menu.align-right{left:auto;right:0}
 .attach-tabs{display:flex;gap:4px;padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid var(--bd2);overflow-x:auto;flex:none;scrollbar-width:none}
 .attach-tabs button{flex:none;padding:6px 9px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--mut);font-size:12px;white-space:nowrap}
 .attach-tabs button.on{border-color:var(--ac);background:rgba(var(--ac-rgb),.14);color:var(--tx);font-weight:700}
@@ -4897,7 +4898,7 @@ const attachMenu = (host, onSend, allowTactic) => {
   const menu = document.createElement('div'); menu.className = 'attach-menu'; menu.hidden = true; host.appendChild(menu);
   const tabs = [['gif', 'GIF'], ['emoji', 'Эмодзи'], ['tactic', 'Тактика'], ['build', 'Сборка'], ['ttk', 'ТТК']];
   let gifTimer = null;
-  const close = () => { menu.hidden = true; };
+  const close = () => { menu.hidden = true; menu.classList.remove('align-right'); };
   const renderGifPane = body => {
     body.innerHTML = `<div class="attach-pane">
       <div class="row" style="margin-bottom:8px"><input id="gifsearch" placeholder="Поиск GIF как в Discord" aria-label="Поиск GIF" style="width:100%"></div>
@@ -5017,8 +5018,13 @@ const attachMenu = (host, onSend, allowTactic) => {
     menu.innerHTML = `<div class="attach-tabs">${[['file', 'Файл'], ...tabs].map(t => `<button type="button" data-pane="${t[0]}">${t[1]}</button>`).join('')}</div><div class="attach-body"></div>`;
     menu.querySelectorAll('.attach-tabs button').forEach(b => b.onclick = e => { e.stopPropagation(); setTab(b.dataset.pane); });
   };
-  const openPane = name => { if (!menu.children.length) init(); menu.hidden = false; setTab(name || 'gif'); };
-  if (btn) btn.onclick = e => { e.stopPropagation(); if (!menu.hidden) return close(); openPane('file'); };
+  const openPane = (name, alignRight) => {
+    if (!menu.children.length) init();
+    menu.hidden = false;
+    menu.classList.toggle('align-right', !!alignRight);
+    setTab(name || 'gif');
+  };
+  if (btn) btn.onclick = e => { e.stopPropagation(); if (!menu.hidden) return close(); openPane('file', false); };
   document.addEventListener('click', e => { if (!menu.hidden && !host.contains(e.target)) close(); });
   return { openPane, close, menu };
 };
@@ -5147,7 +5153,7 @@ async function viewGlobalChat() {
   mentionDropdown(document.getElementById('gmsg'), () => chatNames);
   const gform = document.querySelector('#gattach').closest('.chatform');
   const gpicker = attachMenu(gform, sendRaw, canEdit());
-  gform.querySelectorAll('[data-pane]').forEach(b => b.onclick = e => { e.stopPropagation(); gpicker.openPane(b.dataset.pane); });
+  gform.querySelectorAll('[data-pane]').forEach(b => b.onclick = e => { e.stopPropagation(); gpicker.openPane(b.dataset.pane, true); });
   const send = async () => { sendRaw(val('gmsg').trim()); };
   async function sendRaw(t) {
     if (!t) return;
@@ -9325,7 +9331,7 @@ async function viewChat() {
   mentionDropdown(document.getElementById('cmsg'), chatNames);
   const cform = document.querySelector('#cattach').closest('.chatform');
   const cpicker = attachMenu(cform, sendRaw, canEdit());
-  cform.querySelectorAll('[data-pane]').forEach(b => b.onclick = e => { e.stopPropagation(); cpicker.openPane(b.dataset.pane); });
+  cform.querySelectorAll('[data-pane]').forEach(b => b.onclick = e => { e.stopPropagation(); cpicker.openPane(b.dataset.pane, true); });
   const send = async () => { sendRaw(val('cmsg').trim()); };
   async function sendRaw(t) {
     if (!t) return;
@@ -9475,7 +9481,7 @@ async function viewThread(body) {
   const dmInsert = t => { if (!dmsgEl || !t) return; dmsgEl.value = (dmsgEl.value ? dmsgEl.value + ' ' : '') + t; dmsgEl.focus(); dmsgEl.dispatchEvent(new Event('input', { bubbles: true })); };
   const dform = document.querySelector('#dattach').closest('.chatform');
   const dpicker = attachMenu(dform, dmInsert, false);
-  dform.querySelectorAll('[data-pane]').forEach(b => b.onclick = e => { e.stopPropagation(); dpicker.openPane(b.dataset.pane); });
+  dform.querySelectorAll('[data-pane]').forEach(b => b.onclick = e => { e.stopPropagation(); dpicker.openPane(b.dataset.pane, true); });
   const send = async () => {
     const t = val('dmsg').trim(); if (!t) return;
     if (!requireDiscord('Личные сообщения')) return;
