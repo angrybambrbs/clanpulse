@@ -692,7 +692,7 @@ button.danger:hover{box-shadow:0 0 18px rgba(225,29,72,.45)}
 .attach-btn{width:46px;height:46px;display:grid;place-items:center;border-radius:12px;font-size:24px;line-height:1;padding:0}
 .side-btns{display:flex;gap:6px;flex:none}
 .side-btn{width:42px;height:46px;display:grid;place-items:center;padding:0;border-radius:12px;font-size:16px;font-weight:800;line-height:1}
-.attach-menu{position:absolute;bottom:calc(100% + 8px);left:0;z-index:30;width:400px;max-width:min(94vw,430px);max-height:min(380px,72vh);display:flex;flex-direction:column;padding:10px;border:1px solid var(--bd2);border-radius:14px;background:var(--card);box-shadow:var(--shadow)}
+.attach-menu{position:absolute;bottom:calc(100% + 8px);left:0;z-index:30;width:400px;max-width:min(94vw,430px);max-height:min(340px,58vh);display:flex;flex-direction:column;padding:10px;border:1px solid var(--bd2);border-radius:14px;background:var(--card);box-shadow:var(--shadow)}
 .attach-tabs{display:flex;gap:4px;padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid var(--bd2);overflow-x:auto;flex:none;scrollbar-width:none}
 .attach-tabs button{flex:none;padding:6px 9px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--mut);font-size:12px;white-space:nowrap}
 .attach-tabs button.on{border-color:var(--ac);background:rgba(var(--ac-rgb),.14);color:var(--tx);font-weight:700}
@@ -717,9 +717,12 @@ button.danger:hover{box-shadow:0 0 18px rgba(225,29,72,.45)}
 .tac-list canvas{width:76px;height:50px;flex:none;border-radius:6px;border:1px solid var(--bd);background:#0b1020}
 .tac-list b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tac-list small{display:block;color:var(--mut);font-size:10px}
-.tac-msg-card{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--ac);border-radius:12px;background:rgba(var(--ac-rgb),.10);margin-top:4px;max-width:330px}
+.tac-msg-card{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--ac);border-radius:12px;background:rgba(var(--ac-rgb),.10);margin-top:4px;max-width:360px}
 .tac-msg-card canvas{width:96px;height:62px;flex:none;border-radius:7px;border:1px solid var(--bd);background:#0b1020}
 .tac-msg-card b{display:block;font-size:13px}.tac-msg-card span{display:block;font-size:11px;color:var(--mut)}
+.build-msg-thumb{min-width:96px;max-width:140px;flex:none}
+.build-msg-thumb .build-gear{gap:4px;flex-wrap:wrap}
+.build-msg-thumb .build-gear-item{font-size:10px;padding:2px 4px}
 .attach-file input{width:100%;font-size:12px;margin-bottom:8px}
 .msg-img{max-width:260px;max-height:220px;border-radius:10px;display:block;margin-top:4px}
 .msg-gif{max-width:260px;border-radius:10px;overflow:hidden;display:block;margin-top:4px}
@@ -4851,12 +4854,29 @@ function tacThumbEl(g, w, h, cls) {
 }
 async function hydrateTacThumbs(root) {
   const nodes = [...root.querySelectorAll('[data-tac-thumb]')];
-  if (!nodes.length || !sb || !clan) return;
-  const ids = [...new Set(nodes.map(n => n.dataset.tacThumb))].filter(Boolean);
-  if (!ids.length) return;
-  const { data } = await sb.from('tactics_gallery').select('id,map_key,marks').eq('clan_id', clan.id).in('id', ids);
-  const byId = Object.fromEntries((data || []).map(g => [g.id, g]));
-  nodes.forEach(n => { const g = byId[n.dataset.tacThumb]; if (g) n.replaceWith(tacThumbEl(g, n.width, n.height, n.className)); });
+  if (nodes.length && sb && clan) {
+    const ids = [...new Set(nodes.map(n => n.dataset.tacThumb))].filter(Boolean);
+    if (ids.length) {
+      const { data } = await sb.from('tactics_gallery').select('id,map_key,marks').eq('clan_id', clan.id).in('id', ids);
+      const byId = Object.fromEntries((data || []).map(g => [g.id, g]));
+      nodes.forEach(n => { const g = byId[n.dataset.tacThumb]; if (g) n.replaceWith(tacThumbEl(g, n.width, n.height, n.className)); });
+    }
+  }
+  const bnodes = [...root.querySelectorAll('[data-build-thumb]')];
+  if (bnodes.length && sb) {
+    const ids = [...new Set(bnodes.map(n => n.dataset.buildThumb))].filter(Boolean);
+    if (ids.length) {
+      const { data } = await sb.from('public_builds').select('id,title,snapshot').in('id', ids);
+      const byId = Object.fromEntries((data || []).map(g => [g.id, g]));
+      bnodes.forEach(n => {
+        const g = byId[n.dataset.buildThumb];
+        if (!g) { n.remove(); return; }
+        n.className = 'build-msg-thumb';
+        if (typeof buildGearRow === 'function') n.innerHTML = buildGearRow(g.snapshot || {});
+        else n.textContent = g.title || 'Сборка';
+      });
+    }
+  }
 }
 async function imgFileToMessage(file) {
   if (!file || !/^image\//.test(file.type)) throw new Error('Нужен файл изображения');
@@ -4875,7 +4895,7 @@ const attachMenu = (host, onSend, allowTactic) => {
   if (!host) return { openPane() {}, close() {}, menu: null };
   const btn = host.querySelector('.attach-btn');
   const menu = document.createElement('div'); menu.className = 'attach-menu'; menu.hidden = true; host.appendChild(menu);
-  const tabs = [['gif', '🖼 GIF'], ['emoji', '😀 Эмодзи'], ['tactic', '🗺 Тактика'], ['build', '📦 Сборка'], ['ttk', '📊 ТТК']];
+  const tabs = [['gif', 'GIF'], ['emoji', 'Эмодзи'], ['tactic', 'Тактика'], ['build', 'Сборка'], ['ttk', 'ТТК']];
   let gifTimer = null;
   const close = () => { menu.hidden = true; };
   const renderGifPane = body => {
@@ -4994,11 +5014,11 @@ const attachMenu = (host, onSend, allowTactic) => {
     else renderFilePane(body);
   };
   const init = () => {
-    menu.innerHTML = `<div class="attach-tabs">${[['file', '📎 Файл'], ...tabs].map(t => `<button type="button" data-pane="${t[0]}">${t[1]}</button>`).join('')}</div><div class="attach-body"></div>`;
+    menu.innerHTML = `<div class="attach-tabs">${[['file', 'Файл'], ...tabs].map(t => `<button type="button" data-pane="${t[0]}">${t[1]}</button>`).join('')}</div><div class="attach-body"></div>`;
     menu.querySelectorAll('.attach-tabs button').forEach(b => b.onclick = e => { e.stopPropagation(); setTab(b.dataset.pane); });
   };
   const openPane = name => { if (!menu.children.length) init(); menu.hidden = false; setTab(name || 'gif'); };
-  if (btn) btn.onclick = e => { e.stopPropagation(); if (!menu.hidden) return close(); openPane('gif'); };
+  if (btn) btn.onclick = e => { e.stopPropagation(); if (!menu.hidden) return close(); openPane('file'); };
   document.addEventListener('click', e => { if (!menu.hidden && !host.contains(e.target)) close(); });
   return { openPane, close, menu };
 };
@@ -9050,11 +9070,13 @@ const fmtMessage = t => {
   }
   if (s.startsWith('TACTIC|')) {
     const p = s.split('|'), map = TAC_MAPS[p[2]];
-    return `<div class="tac-msg-card"><canvas class="tac-thumb" width="96" height="62" data-tac-thumb="${esc(p[3] || '')}"></canvas><div><b>${esc(p[1] || 'Тактика')}</b><span>${esc(map ? map.name : 'Карта')}</span></div><button class="tac-tool" data-open-gallery="${esc(p[3] || '')}">Открыть</button></div>`;
+    const tid = p[3] || '';
+    const thumb = tid ? `<canvas class="tac-thumb" width="96" height="62" data-tac-thumb="${esc(tid)}"></canvas>` : '';
+    return `<div class="tac-msg-card">${thumb}<div><b>${esc(p[1] || 'Тактика')}</b><span>${esc(map ? map.name : 'Карта')}</span></div><button class="tac-tool" data-open-gallery="${esc(tid)}">Открыть</button></div>`;
   }
   if (s.startsWith('BUILD|')) {
     const p = s.split('|');
-    return `<div class="tac-msg-card"><div><b>${esc(p[2] || 'Сборка')}</b><span>Сборка сообщества</span></div><button class="tac-tool" data-open-build-msg="${esc(p[1] || '')}">Открыть</button></div>`;
+    return `<div class="tac-msg-card"><div class="build-msg-thumb" data-build-thumb="${esc(p[1] || '')}"></div><div><b>${esc(p[2] || 'Сборка')}</b><span>Сборка сообщества</span></div><button class="tac-tool" data-open-build-msg="${esc(p[1] || '')}">Открыть</button></div>`;
   }
   if (s.startsWith('TTK|')) {
     const p = s.split('|');
