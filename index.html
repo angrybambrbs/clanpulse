@@ -690,14 +690,16 @@ button.danger:hover{box-shadow:0 0 18px rgba(225,29,72,.45)}
 .chatform{position:relative;display:flex;gap:8px;align-items:flex-end}
 .attach-wrap{position:relative;flex:none}
 .attach-btn{width:46px;height:46px;display:grid;place-items:center;border-radius:12px;font-size:24px;line-height:1;padding:0}
-.side-btns{display:flex;gap:6px;flex:none}
-.side-btn{width:42px;height:46px;display:grid;place-items:center;padding:0;border-radius:12px;font-size:16px;font-weight:800;line-height:1}
+.side-btns{display:flex;gap:6px;flex:none;align-items:center}
+.side-btn{width:42px;height:46px;display:inline-flex;align-items:center;justify-content:center;padding:0;border-radius:12px;font-size:20px;line-height:1;flex:none}
+.attach-btn{width:46px;height:46px;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;font-size:26px;line-height:1;padding:0;flex:none}
 .attach-menu{position:absolute;bottom:calc(100% + 8px);left:0;z-index:30;width:420px;max-width:min(94vw,440px);max-height:min(360px,60vh);display:flex;flex-direction:column;padding:10px;border:1px solid var(--bd2);border-radius:14px;background:var(--card);box-shadow:var(--shadow)}
 .attach-menu.align-right{left:auto;right:0}
 .media-menu{width:min(420px,94vw)}
 .attach-tabs{display:flex;gap:4px;padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid var(--bd2);overflow-x:auto;flex:none;scrollbar-width:none}
-.attach-tabs button{flex:none;padding:6px 9px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--mut);font-size:12px;white-space:nowrap}
+.attach-tabs button{flex:none;display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--mut);font-size:12px;white-space:nowrap}
 .attach-tabs button.on{border-color:var(--ac);background:rgba(var(--ac-rgb),.14);color:var(--tx);font-weight:700}
+.attach-tabs .tico{font-size:14px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
 .attach-body{min-height:0;overflow:auto;padding-right:3px}
 .attach-menu h4{margin:0 0 7px;font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--mut)}
 .attach-pane{min-height:80px}
@@ -731,7 +733,10 @@ button.danger:hover{box-shadow:0 0 18px rgba(225,29,72,.45)}
 .build-msg-thumb{min-width:96px;max-width:140px;flex:none}
 .build-msg-thumb .build-gear{gap:4px;flex-wrap:wrap}
 .build-msg-thumb .build-gear-item{font-size:10px;padding:2px 4px}
-.attach-file input{width:100%;font-size:12px;margin-bottom:8px}
+.upload-zone{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:170px;padding:22px;border:2px dashed var(--bd2);border-radius:14px;background:rgba(var(--ac-rgb),.04);text-align:center}
+.upload-zone.drag{border-color:var(--ac);background:rgba(var(--ac-rgb),.12)}
+.upload-ico{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(var(--ac-rgb),.18);color:var(--ac2);font-size:22px;font-weight:800}
+.upload-zone b{font-size:15px}
 .msg-img{max-width:260px;max-height:220px;border-radius:10px;display:block;margin-top:4px}
 .msg-gif{max-width:260px;border-radius:10px;overflow:hidden;display:block;margin-top:4px}
 .msg-gif img{display:block;width:100%}
@@ -4996,7 +5001,15 @@ const attachMenu = (host, onSend, allowTactic) => {
     media.hidden = false;
     setMediaTab(name || 'gif');
   };
-  host.querySelectorAll('[data-pane="gif"],[data-pane="emoji"]').forEach(b => b.onclick = e => { e.stopPropagation(); if (!media.hidden && media.querySelector('.attach-tabs .on')?.dataset.pane === b.dataset.pane) return close(); openMedia(b.dataset.pane); });
+  host.querySelectorAll('[data-pane="gif"],[data-pane="emoji"]').forEach(b => {
+    b.onclick = e => { e.stopPropagation(); if (!media.hidden && media.querySelector('.attach-tabs .on')?.dataset.pane === b.dataset.pane) return close(); openMedia(b.dataset.pane); };
+    if (b.dataset.pane === 'emoji') {
+      const emojiPool = '😀😃😄😁😆😅😂🤣😊😇🙂🙃😉😌😍🥰😘😋😎🤩🥳🤔😏😴🤯😱🤗🫡🤠🥸😈👻🤖👽💀'.match(/\p{Extended_Pictographic}/gu) || ['😀'];
+      const base = b.textContent || '😀';
+      b.onmouseenter = () => { b.textContent = emojiPool[Math.floor(Math.random() * emojiPool.length)] || base; };
+      b.onmouseleave = () => { b.textContent = base; };
+    }
+  });
 
   const renderTacticPane = body => {
     if (!allowTactic || !clan || !sb) { body.innerHTML = '<div class="attach-pane"><p class="mut" style="font-size:12px">Тактики клана доступны офицерам и лидеру.</p></div>'; return; }
@@ -5032,9 +5045,23 @@ const attachMenu = (host, onSend, allowTactic) => {
     const b = body.querySelector('#ttksend'); if (b) b.onclick = () => { onSend('TTK|Расчёт ТТК|' + names.join(', ')); close(); };
   };
   const renderFilePane = body => {
-    body.innerHTML = `<div class="attach-pane"><h4>Изображение</h4><div class="attach-file"><input type="file" id="cpimgfile" accept="image/*" aria-label="Выбрать изображение"></div><div class="mut attach-hint">Изображение сжимается до 1280 px и отправляется в чат.</div></div>`;
-    const f = body.querySelector('#cpimgfile');
-    if (f) f.onchange = async () => { try { onSend(await imgFileToMessage(f.files[0])); close(); } catch (e) { alert(e.message || 'Не удалось отправить изображение'); } };
+    body.innerHTML = `<div class="attach-pane"><div class="upload-zone" id="cpuploadzone">
+      <div class="upload-ico">↑</div>
+      <b>Загрузить файл</b>
+      <span class="mut">или перетащи изображение сюда</span>
+      <button type="button" class="go" id="cpickfile" style="margin-top:10px">Выбрать файл</button>
+      <input type="file" id="cpimgfile" accept="image/*" hidden>
+    </div>
+    <div class="mut attach-hint">Изображение сожмётся и отправится в чат.</div></div>`;
+    const inp = body.querySelector('#cpimgfile');
+    const pick = body.querySelector('#cpickfile');
+    const zone = body.querySelector('#cpuploadzone');
+    const handle = async file => { try { onSend(await imgFileToMessage(file)); close(); } catch (e) { alert(e.message || 'Не удалось отправить изображение'); } };
+    if (pick) pick.onclick = () => inp && inp.click();
+    if (zone) zone.ondragover = e => { e.preventDefault(); zone.classList.add('drag'); };
+    if (zone) zone.ondragleave = () => zone.classList.remove('drag');
+    if (zone) zone.ondrop = e => { e.preventDefault(); zone.classList.remove('drag'); const f=e.dataTransfer?.files?.[0]; if(f) handle(f); };
+    if (inp) inp.onchange = () => { if (inp.files[0]) handle(inp.files[0]); };
   };
   const renderPollPane = body => {
     if (!clan || !sb) { body.innerHTML = '<div class="attach-pane"><p class="mut" style="font-size:12px">Опросы доступны в чате клана.</p></div>'; return; }
@@ -5157,7 +5184,7 @@ async function viewGlobalChat() {
     <div id="greply"></div>
     <div class="chatform"><div class="attach-wrap"><button class="ghost attach-btn" id="gattach" aria-label="Добавить">＋</button></div>
       <textarea id="gmsg" rows="1" placeholder="Сообщение (Enter — отправить, @ник — упоминание)"></textarea>
-      <div class="side-btns"><button class="ghost side-btn" data-pane="gif" aria-label="GIF" title="GIF">GIF</button><button class="ghost side-btn" data-pane="emoji" aria-label="Эмодзи" title="Эмодзи">😀</button></div>
+      <div class="side-btns"><button class="ghost side-btn" data-pane="emoji" aria-label="Эмодзи" title="Эмодзи">😀</button><button class="ghost side-btn" data-pane="gif" aria-label="GIF" title="GIF">GIF</button></div>
       <button id="gsend">${ICONS.send} Отправить</button></div></div></div>`;
   const log = document.getElementById('glog');
   const typing = document.getElementById('gtyping');
@@ -9331,7 +9358,7 @@ async function viewChat() {
     <div id="creply"></div>
     ${canPost ? `<div class="chatform"><div class="attach-wrap"><button class="ghost attach-btn" id="cattach" aria-label="Добавить">＋</button></div>
       <textarea id="cmsg" rows="1" placeholder="Сообщение (Enter — отправить, @ник — упоминание)"></textarea>
-      <div class="side-btns"><button class="ghost side-btn" data-pane="gif" aria-label="GIF" title="GIF">GIF</button><button class="ghost side-btn" data-pane="emoji" aria-label="Эмодзи" title="Эмодзи">😀</button></div>
+      <div class="side-btns"><button class="ghost side-btn" data-pane="emoji" aria-label="Эмодзи" title="Эмодзи">😀</button><button class="ghost side-btn" data-pane="gif" aria-label="GIF" title="GIF">GIF</button></div>
       <button id="csend">${ICONS.send} Отправить</button></div>` : ''}</div></div>`;
   const log = document.getElementById('log');
   const typing = document.getElementById('ctyping');
@@ -9485,7 +9512,7 @@ async function viewThread(body) {
     <div class="card db-tile" data-tile="dm_chat" style="grid-column:span 12"><div class="log chat" id="log"></div>
     <button class="ghost chat-jump" id="djump" hidden>Новые сообщения ↓</button>
     <div id="dreply"></div>
-    ${card ? '<div class="chatform"><div class="attach-wrap"><button class="ghost attach-btn" id="dattach" aria-label="Добавить">＋</button></div><textarea id="dmsg" rows="1" placeholder="Сообщение (Enter — отправить, @ник — упоминание)"></textarea><div class="side-btns"><button class="ghost side-btn" data-pane="gif" aria-label="GIF" title="GIF">GIF</button><button class="ghost side-btn" data-pane="emoji" aria-label="Эмодзи" title="Эмодзи">☺</button></div><button id="dsend">' + ICONS.send + ' Отправить</button></div>' : ''}</div></div>`;
+    ${card ? '<div class="chatform"><div class="attach-wrap"><button class="ghost attach-btn" id="dattach" aria-label="Добавить">＋</button></div><textarea id="dmsg" rows="1" placeholder="Сообщение (Enter — отправить, @ник — упоминание)"></textarea><div class="side-btns"><button class="ghost side-btn" data-pane="emoji" aria-label="Эмодзи" title="Эмодзи">😀</button><button class="ghost side-btn" data-pane="gif" aria-label="GIF" title="GIF">GIF</button></div><button id="dsend">' + ICONS.send + ' Отправить</button></div>' : ''}</div></div>`;
   const log = document.getElementById('log');
   body.querySelectorAll('[data-user]').forEach(b => b.onclick = () => viewUserCard(pid, () => viewDm(), { name: card ? card.name : '', avatar: card ? card.avatar_url : '' }));
   const jump = document.getElementById('djump');
