@@ -4835,7 +4835,7 @@ const attachMenu = (host, onSend, allowTactic) => {
           return;
         }
         renderGifs(r.items);
-        if (hint) hint.textContent = '';
+        if (hint) hint.textContent = GIPHY_KEY() ? 'Powered by GIPHY' : '';
       } catch (e) {
         results.innerHTML = '<div class="mut" style="grid-column:1/-1;font-size:12px;padding:8px 0">Не удалось загрузить GIF.</div>';
         if (hint) hint.textContent = 'Проверьте ключ GIPHY/Tenor и соединение.';
