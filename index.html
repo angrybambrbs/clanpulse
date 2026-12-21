@@ -282,6 +282,7 @@ html[data-perf="light"] .cp-scroll-progress{display:none!important}
 
 /* Производительность: не рендерить карточки вне экрана в длинных списках. */
 .log .bub, .feed .fitem, .trow, .conv, .card{content-visibility:auto;contain-intrinsic-size:auto 120px;}
+.card:has(.attach-wrap){content-visibility:visible!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .prow{display:flex;gap:8px;align-items:center;padding:3px 0;border-bottom:1px solid var(--bd)}
 
@@ -689,15 +690,38 @@ button.danger:hover{box-shadow:0 0 18px rgba(225,29,72,.45)}
 .chatform{position:relative;display:flex;gap:8px;align-items:flex-end}
 .attach-wrap{position:relative;flex:none}
 .attach-btn{width:46px;height:46px;display:grid;place-items:center;border-radius:12px;font-size:24px;line-height:1;padding:0}
-.attach-menu{position:absolute;bottom:calc(100% + 8px);left:0;z-index:30;width:380px;max-width:min(92vw,420px);padding:10px;border:1px solid var(--bd2);border-radius:14px;background:var(--card);box-shadow:var(--shadow)}
-.attach-menu h4{margin:0 0 8px;font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--mut)}
-.gif-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px;max-height:220px;overflow:auto;padding-right:2px}
-.gif-grid img{width:100%;height:72px;object-fit:cover;border-radius:8px;cursor:pointer;border:1px solid var(--bd);background:#111}
+.side-btns{display:flex;gap:6px;flex:none}
+.side-btn{width:42px;height:46px;display:grid;place-items:center;padding:0;border-radius:12px;font-size:16px;font-weight:800;line-height:1}
+.attach-menu{position:absolute;bottom:calc(100% + 8px);left:0;z-index:30;width:400px;max-width:min(94vw,430px);max-height:min(380px,72vh);display:flex;flex-direction:column;padding:10px;border:1px solid var(--bd2);border-radius:14px;background:var(--card);box-shadow:var(--shadow)}
+.attach-tabs{display:flex;gap:4px;padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid var(--bd2);overflow-x:auto;flex:none;scrollbar-width:none}
+.attach-tabs button{flex:none;padding:6px 9px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--mut);font-size:12px;white-space:nowrap}
+.attach-tabs button.on{border-color:var(--ac);background:rgba(var(--ac-rgb),.14);color:var(--tx);font-weight:700}
+.attach-body{min-height:0;overflow:auto;padding-right:3px}
+.attach-menu h4{margin:0 0 7px;font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--mut)}
+.attach-pane{min-height:80px}
+.attach-hint{font-size:11px;color:var(--mut);margin-top:8px}
+.gif-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:8px;padding-right:2px}
+.gif-grid img{width:100%;height:64px;object-fit:cover;border-radius:7px;cursor:pointer;border:1px solid var(--bd);background:#111}
 .gif-grid img:hover{border-color:var(--ac);transform:scale(1.02)}
 #gifsearch{width:100%}
 .attach-menu .row input{flex:1;min-width:0;font-size:12px}
-.tac-list{max-height:190px;overflow:auto;margin-bottom:8px}
-.tac-list button{display:block;width:100%;text-align:left;margin-bottom:4px;padding:6px 8px;font-size:12px}
+.emoji-cats{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}
+.emoji-cats button{padding:4px 8px;border-radius:8px;border:1px solid var(--bd);background:transparent;font-size:11px;color:var(--mut)}
+.emoji-cats button.on{border-color:var(--ac);color:var(--tx);background:rgba(var(--ac-rgb),.14)}
+.emoji-grid{display:grid;grid-template-columns:repeat(9,1fr);gap:2px;max-height:230px;overflow:auto}
+.emoji-grid button{border:0;background:transparent;border-radius:7px;height:34px;font-size:21px;line-height:1;cursor:pointer}
+.emoji-grid button:hover{background:rgba(var(--ac-rgb),.18)}
+.tac-list{max-height:260px;overflow:auto}
+.tac-list button{display:flex;width:100%;align-items:center;gap:8px;text-align:left;margin-bottom:4px;padding:5px 7px;font-size:12px;border:1px solid var(--bd2);border-radius:10px;background:rgba(255,255,255,.02)}
+.tac-list button:hover{border-color:var(--ac);background:rgba(var(--ac-rgb),.12)}
+.tac-list canvas{width:76px;height:50px;flex:none;border-radius:6px;border:1px solid var(--bd);background:#0b1020}
+.tac-list b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tac-list small{display:block;color:var(--mut);font-size:10px}
+.tac-msg-card{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--ac);border-radius:12px;background:rgba(var(--ac-rgb),.10);margin-top:4px;max-width:330px}
+.tac-msg-card canvas{width:96px;height:62px;flex:none;border-radius:7px;border:1px solid var(--bd);background:#0b1020}
+.tac-msg-card b{display:block;font-size:13px}.tac-msg-card span{display:block;font-size:11px;color:var(--mut)}
+.attach-file input{width:100%;font-size:12px;margin-bottom:8px}
+.msg-img{max-width:260px;max-height:220px;border-radius:10px;display:block;margin-top:4px}
 .msg-gif{max-width:260px;border-radius:10px;overflow:hidden;display:block;margin-top:4px}
 .msg-gif img{display:block;width:100%}
 .msg-tactic{display:flex;align-items:center;gap:9px;padding:9px 11px;border:1px solid var(--ac);border-radius:12px;background:rgba(var(--ac-rgb),.10);margin-top:4px;max-width:270px}
@@ -4801,76 +4825,182 @@ const wireTyping = (channel, input, indicator, key, onEvent) => {
   onEvent(show);
   return () => { indicator.hidden = true; clearTimeout(timer); };
 };
-const attachMenuCache = { initialized: false, text: '' };
+// Эмодзи из набора Discord (Unicode): те же символы и категории, к которым все привыкли.
+const DISCORD_EMOJI = {
+  'Часто': '😀 😂 ❤️ 👍 🔥 🎉 😍 😎 🥰 😭 🙏 💯 👀 ✨ 😅 🤣 😊 😉 😘 🤔 😴 😢 😡 🤯 🥳 😱 🤗 🤩 😇 🙃 😋',
+  'Люди': '😀 😃 😄 😁 😆 😅 😂 🤣 😊 😇 🙂 🙃 😉 😌 😍 🥰 😘 😗 😙 😚 😋 😛 😝 😜 🤪 🤨 🧐 🤓 😎 🥸 🤩 🥳 😏 😒 😞 😔 😟 😕 🙁 ☹️ 😣 😖 😫 😩 🥺 😢 😭 😤 😠 😡 🤬 🤯 😳 🥵 🥶 😱 😨 😰 😥 😓 🤗 🤔 🤭 🤫 🤥 😶 😐 😑 😬 🙄 😯 😦 😧 😮 😲 🥱 😴 🤤 😪 😵 🤐 🥴 🤢 🤮 🤧 😷 🤒 🤕 🤠 😈 👿 👹 👺 🤡 👻 💀 👽 👾 🤖 😺 😸 😹 😻 😼 😽 🙀 😿 😾',
+  'Жесты': '👋 🤚 🖐️ ✋ 🖖 👌 🤌 🤏 ✌️ 🤞 🫰 🤟 🤘 🤙 👈 👉 👆 👇 ☝️ 👍 👎 ✊ 👊 🤛 🤜 👏 🙌 👐 🤲 🤝 🙏 ✍️ 💅 🤳 💪 🦾 🦵 🦶 👂 👃 🧠 🫀 🫁 🦷 🦴 👁️ 👅 👄 💋',
+  'Природа': '🐶 🐱 🐭 🐹 🐰 🦊 🐻 🐼 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🐔 🐧 🐦 🐤 🦆 🦅 🦉 🦇 🐺 🐗 🐴 🦄 🐝 🐛 🦋 🐌 🐞 🐜 🦟 🦗 🕷️ 🦂 🐢 🐍 🦎 🐙 🦑 🦐 🦀 🐡 🐠 🐟 🐬 🐳 🦈 🐊 🐅 🐆 🦓 🦍 🦣 🐘 🦛 🦏 🐪 🐫 🦒 🦘 🦬 🐃 🐂 🐄 🐎 🐖 🐏 🐑 🦙 🐐 🦌 🐕 🐩 🦮 🐈 🌱 🌿 🍀 🌵 🌷 🌹 🌻 🌼 🌸 💐 🌳 🌲 🌴',
+  'Еда': '🍏 🍎 🍐 🍊 🍋 🍌 🍉 🍇 🍓 🫐 🍈 🍒 🍑 🥭 🍍 🥥 🥝 🍅 🍆 🥑 🥦 🥬 🥒 🌶️ 🌽 🥕 🧄 🧅 🥔 🍠 🥐 🥯 🍞 🥖 🥨 🧀 🥚 🍳 🧈 🥞 🧇 🥓 🥩 🍗 🍖 🌭 🍔 🍟 🍕 🥪 🥙 🧆 🌮 🌯 🥗 🥘 🍝 🍜 🍲 🍛 🍣 🍱 🥟 🍤 🍙 🍚 🍘 🍥 🥠 🥮 🍢 🍡 🍧 🍨 🍦 🥧 🧁 🍰 🎂 🍮 🍭 🍬 🍫 🍿 🍩 🍪 ☕ 🍵 🧃 🥤 🍺 🍻 🥂 🍷 🥃 🍸 🍹 🍾 🧊',
+  'Действия': '⚽ 🏀 🏈 ⚾ 🎾 🏐 🏉 🎱 🏓 🏸 🥅 🏒 🏑 🏏 🥍 🏹 🎣 🥊 🥋 ⛳ ⛸️ 🎿 ⛷️ 🏂 🏋️ 🤼 🤸 ⛹️ 🤺 🏇 🚴 🏊 🤽 🪂 🛹 🛼',
+  'Путешествия': '🚗 🚕 🚙 🚌 🏎️ 🚓 🚑 🚒 🚐 🚚 🚛 🚜 🛵 🏍️ 🚲 🛴 🚀 🛸 ✈️ 🚁 🚂 🚆 🚇 🚢 ⛵ 🛶 🏝️ 🏜️ 🌋 🏔️ ⛰️ 🏕️ 🎡 🎢 🎠 🏰 🗽 🗼 🏯 🏛️ 🌍 🌆 🌃 🌌',
+  'Предметы': '⌚ 📱 💻 ⌨️ 🖥️ 🖨️ 🖱️ 💽 💾 💿 📀 🎥 📷 📸 📹 🎞️ 📺 📻 🎙️ 🎚️ 🎛️ 🧭 ⏰ ⏱️ ⏲️ 🕰️ ⌛ ⏳ 📡 🔋 🔌 💡 🔦 🕯️ 🧯 🛢️ 💸 💵 💴 💶 💷 💰 💳 🧾 💎 ⚖️ 🔧 🔨 ⚒️ 🛠️ ⛏️ 🪚 🔩 ⚙️ 🧰 🪛 🔬 🔭 📎 ✂️ 🖊️ 🖋️ ✒️ 🖌️ 🖍️ 📝 📄 📃 📑 📊 📈 📉 🗂️ 📅 📆 🗓️ 📇 📁 📂 🗃️ 🗄️ 📋 📌 📍 🖇️ 📐 📏 🧮 📔 📕 📖 📗 📘 📙 📚 📓',
+  'Символы': '❤️ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 💔 ❣️ 💕 💞 💓 💗 💖 💘 💝 💟 ☮️ ✝️ ☪️ 🕉️ ☸️ ✡️ 🔯 🕎 ☯️ ☦️ 🛐 ⛎ ♈ ♉ ♊ ♋ ♌ ♍ ♎ ♏ ♐ ♑ ♒ ♓ 🆔 ⚡ 💥 ❄️ ☀️ 🌈 ⭐ 🌟 ✨ 🔥 🌊 💧 🎵 🎶 🎤 🎧 🎼 🎹 🎸 🎺 🥁 🏆 🥇 🥈 🥉 🏅 🎖️ 🎗️ ✅ ❌ ⭕ 🔴 🟢 🔵 🟡 🟣 ⚫ ⚪ 🔶 🔷 🔸 🔹 💠 🔱',
+  'Флаги': '🏳️‍🌈 🏳️‍⚧️ 🏴󠁧󠁢󠁥󠁮󠁧󠁿 🇷🇺 🇺🇸 🇬🇧 🇺🇦 🇧🇾 🇰🇿 🇩🇪 🇫🇷 🇮🇹 🇪🇸 🇹🇷 🇨🇳 🇯🇵 🇰🇷 🇧🇷 🇮🇳 🇦🇪 🇸🇦 🇨🇦 🇦🇺 🇵🇱 🇳🇴 🇸🇪 🇫🇮'
+};
+function tacThumbEl(g, w, h, cls) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; c.className = cls || 'tac-thumb';
+  const cx = c.getContext('2d');
+  const drawMarks = () => { (Array.isArray(g.marks) ? g.marks : []).forEach(s => { try { tacPaint(cx, c.width, c.height, s, 1); } catch (e) {} }); };
+  const map = TAC_MAPS[g.map_key];
+  const img = new Image();
+  img.onload = () => { cx.drawImage(img, 0, 0, c.width, c.height); drawMarks(); };
+  img.onerror = () => { cx.fillStyle = '#0b1020'; cx.fillRect(0, 0, c.width, c.height); drawMarks(); };
+  if (map && map.file) img.src = map.file; else img.onerror();
+  return c;
+}
+async function hydrateTacThumbs(root) {
+  const nodes = [...root.querySelectorAll('[data-tac-thumb]')];
+  if (!nodes.length || !sb || !clan) return;
+  const ids = [...new Set(nodes.map(n => n.dataset.tacThumb))].filter(Boolean);
+  if (!ids.length) return;
+  const { data } = await sb.from('tactics_gallery').select('id,map_key,marks').eq('clan_id', clan.id).in('id', ids);
+  const byId = Object.fromEntries((data || []).map(g => [g.id, g]));
+  nodes.forEach(n => { const g = byId[n.dataset.tacThumb]; if (g) n.replaceWith(tacThumbEl(g, n.width, n.height, n.className)); });
+}
+async function imgFileToMessage(file) {
+  if (!file || !/^image\//.test(file.type)) throw new Error('Нужен файл изображения');
+  const bmp = await createImageBitmap(file);
+  const scale = Math.min(1, 1280 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(bmp.width * scale)); c.height = Math.max(1, Math.round(bmp.height * scale));
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  if (bmp.close) bmp.close();
+  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.78));
+  if (!blob || blob.size > 1.5 * 1024 * 1024) throw new Error('Изображение слишком большое — выбери поменьше');
+  const data = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result)); fr.onerror = () => rej(fr.error); fr.readAsDataURL(blob); });
+  return 'IMG|' + data;
+}
 const attachMenu = (host, onSend, allowTactic) => {
-  if (!host) return;
+  if (!host) return { openPane() {}, close() {}, menu: null };
   const btn = host.querySelector('.attach-btn');
   const menu = document.createElement('div'); menu.className = 'attach-menu'; menu.hidden = true; host.appendChild(menu);
-  let textBox;
-  const close = () => { if (textBox) attachMenuCache.text = textBox.value; menu.hidden = true; };
-  const init = () => {
-    menu.innerHTML = `<h4>GIF</h4>
-      <div class="row" style="margin-bottom:8px"><input id="gifsearch" placeholder="Поиск GIF (как в Discord)" aria-label="Поиск GIF" style="width:100%"></div>
-      <div class="gif-grid" id="gifresults"><div class="mut" style="grid-column:1/-1;font-size:12px;padding:8px 0">Загрузка…</div></div>
-      <h4 style="margin-top:10px">Стикеры</h4><div class="gif-grid">${CHAT_GIFS.map(g => `<img src="${g.u}" alt="${esc(g.t)}" data-gif="${esc(g.u)}">`).join('')}</div>
-      <div class="row"><input id="gifurl" placeholder="Ссылка на GIF" aria-label="Ссылка на GIF"><button class="ghost" id="gifadd">Добавить GIF</button></div>
-      <div class="mut" id="gifhint" style="font-size:11px;margin-top:8px"></div>` +
-      (allowTactic ? '<h4 style="margin-top:12px">Тактики клана</h4><div class="tac-list">Загрузка…</div>' : '<p class="mut" style="font-size:11px;margin:10px 0 0">Тактики клана доступны для загрузки офицерам и лидеру.</p>');
-    textBox = menu.querySelector('#gifurl'); textBox.value = attachMenuCache.text;
-    const results = menu.querySelector('#gifresults');
-    const hint = menu.querySelector('#gifhint');
-    const renderGifs = (items) => {
+  const tabs = [['gif', '🖼 GIF'], ['emoji', '😀 Эмодзи'], ['tactic', '🗺 Тактика'], ['build', '📦 Сборка'], ['ttk', '📊 ТТК']];
+  let gifTimer = null;
+  const close = () => { menu.hidden = true; };
+  const renderGifPane = body => {
+    body.innerHTML = `<div class="attach-pane">
+      <div class="row" style="margin-bottom:8px"><input id="gifsearch" placeholder="Поиск GIF как в Discord" aria-label="Поиск GIF" style="width:100%"></div>
+      <div class="gif-grid" id="gifresults"><div class="mut" style="grid-column:1/-1;font-size:12px">Загрузка…</div></div>
+      <h4 style="margin:8px 0 6px">Стикеры</h4><div class="gif-grid" id="gifstickers">${CHAT_GIFS.map(g => `<img src="${escAttr(g.u)}" alt="${escAttr(g.t)}" data-gif="${escAttr(g.u)}">`).join('')}</div>
+      <div class="row" style="margin-top:6px"><input id="gifurl" placeholder="Ссылка на GIF" aria-label="Ссылка на GIF"><button class="ghost" id="gifadd">Отправить</button></div>
+      <div class="mut attach-hint" id="gifhint"></div></div>`;
+    const results = body.querySelector('#gifresults');
+    const hint = body.querySelector('#gifhint');
+    const sendGif = u => { const s = safeMedia(u); if (!s) return alert('Нужна ссылка вида https://…'); onSend('GIF|' + s); close(); };
+    const load = async q => {
       if (!results) return;
-      if (!items.length) { results.innerHTML = '<div class="mut" style="grid-column:1/-1;font-size:12px;padding:8px 0">Ничего не найдено.</div>'; return; }
-      results.innerHTML = items.map(it => `<img src="${escAttr(it.preview || it.url)}" alt="${escAttr(it.desc || 'GIF')}" data-gif="${escAttr(it.url)}" loading="lazy">`).join('');
-      results.querySelectorAll('[data-gif]').forEach(im => im.onclick = () => { onSend('GIF|' + im.dataset.gif); close(); });
-    };
-    const loadGifs = async (q) => {
-      if (!results) return;
-      results.innerHTML = '<div class="mut" style="grid-column:1/-1;font-size:12px;padding:8px 0">Загрузка…</div>';
+      results.innerHTML = '<div class="mut" style="grid-column:1/-1;font-size:12px">Загрузка…</div>';
       try {
         const r = await fetchChatGifs(q || '');
-        if (r.noKey) {
-          results.innerHTML = '<div class="mut" style="grid-column:1/-1;font-size:12px;padding:8px 0">Поиск GIF не настроен. Можно вставить ссылку на GIF ниже или использовать стикеры.</div>';
-          if (hint) hint.innerHTML = 'Бесплатный ключ GIPHY без карты: developers.giphy.com/dashboard → Create App, затем <code>localStorage.setItem(\'cp_giphy_key\',\'ВАШ_КЛЮЧ\')</code>';
-          return;
-        }
-        renderGifs(r.items);
+        if (r.noKey) { results.innerHTML = '<div class="mut" style="grid-column:1/-1;font-size:12px">Поиск не настроен — используй стикеры или ссылку.</div>'; return; }
+        results.innerHTML = r.items.length
+          ? r.items.map(it => `<img src="${escAttr(it.preview || it.url)}" alt="${escAttr(it.desc || 'GIF')}" data-gif="${escAttr(it.url)}" loading="lazy">`).join('')
+          : '<div class="mut" style="grid-column:1/-1;font-size:12px">Ничего не найдено.</div>';
+        results.querySelectorAll('[data-gif]').forEach(im => im.onclick = () => sendGif(im.dataset.gif));
         if (hint) hint.textContent = GIPHY_KEY() ? 'Powered by GIPHY' : '';
-      } catch (e) {
-        results.innerHTML = '<div class="mut" style="grid-column:1/-1;font-size:12px;padding:8px 0">Не удалось загрузить GIF.</div>';
-        if (hint) hint.textContent = 'Проверьте ключ GIPHY/Tenor и соединение.';
-      }
+      } catch (e) { results.innerHTML = '<div class="mut" style="grid-column:1/-1;font-size:12px">Не удалось загрузить GIF.</div>'; }
     };
-    let gifTimer = null;
-    const gs = menu.querySelector('#gifsearch');
-    if (gs) gs.oninput = () => { clearTimeout(gifTimer); const v = gs.value.trim(); gifTimer = setTimeout(() => loadGifs(v), 350); };
-    loadGifs('');
-    menu.querySelectorAll('[data-gif]').forEach(im => im.onclick = () => { onSend('GIF|' + im.dataset.gif); close(); });
-    const add = menu.querySelector('#gifadd');
-    if (add) add.onclick = () => {
-      const u = safeMedia(textBox.value);
-      if (!u) return alert('Нужна ссылка вида https://…');
-      onSend('GIF|' + u); close();
-    };
-    if (allowTactic) {
-      sb.from('tactics_gallery').select('id,title,map_key').eq('clan_id', clan.id).order('created_at', { ascending: false }).limit(30).then(r => {
-        const host2 = menu.querySelector('.tac-list'); if (!host2) return;
-        host2.innerHTML = (r.data || []).length
-          ? r.data.map(t => `<button data-tid="${esc(t.id)}">${esc(t.title || 'Тактика')} · ${esc((TAC_MAPS[t.map_key] || {}).name || t.map_key || 'карта')}</button>`).join('')
-          : '<p class="mut" style="font-size:11px">В галерее пока нет тактик.</p>';
-        host2.querySelectorAll('[data-tid]').forEach(b => b.onclick = async () => {
-          const t = (r.data || []).find(x => x.id === b.dataset.tid); if (!t) return;
-          onSend('TACTIC|' + String(t.title || 'Тактика').replace(/\|/g, ' ') + '|' + t.map_key + '|' + t.id);
-          close();
-        });
-      });
-    }
-    attachMenuCache.initialized = true;
+    const gs = body.querySelector('#gifsearch');
+    if (gs) gs.oninput = () => { clearTimeout(gifTimer); const v = gs.value.trim(); gifTimer = setTimeout(() => load(v), 350); };
+    body.querySelectorAll('#gifstickers [data-gif]').forEach(im => im.onclick = () => sendGif(im.dataset.gif));
+    const add = body.querySelector('#gifadd');
+    if (add) add.onclick = () => sendGif(body.querySelector('#gifurl').value);
+    load('');
   };
-  const open = () => { if (!menu.children.length) init(); else attachMenuCache.text = textBox ? textBox.value : attachMenuCache.text; menu.hidden = false; };
-  btn.onclick = e => { e.stopPropagation(); menu.hidden = !menu.hidden; if (!menu.hidden) open(); };
+  const renderEmojiPane = body => {
+    const cats = Object.keys(DISCORD_EMOJI);
+    let cat = cats[0];
+    body.innerHTML = `<div class="attach-pane"><div class="emoji-cats">${cats.map(c => `<button data-cat="${escAttr(c)}">${esc(c)}</button>`).join('')}</div><div class="emoji-grid"></div><div class="mut attach-hint">Эмодзи Discord — те же символы, к которым ты привык.</div></div>`;
+    const grid = body.querySelector('.emoji-grid');
+    const ta = host.querySelector('textarea');
+    const paint = () => {
+      body.querySelectorAll('.emoji-cats button').forEach(b => b.classList.toggle('on', b.dataset.cat === cat));
+      grid.innerHTML = DISCORD_EMOJI[cat].split(/\s+/).filter(Boolean).map(e => `<button type="button" data-emoji="${escAttr(e)}" title="Вставить">${e}</button>`).join('');
+      grid.querySelectorAll('[data-emoji]').forEach(b => b.onclick = () => {
+        if (!ta) return;
+        const s = ta.selectionStart ?? ta.value.length, e = ta.selectionEnd ?? s, em = b.dataset.emoji;
+        ta.value = ta.value.slice(0, s) + em + ta.value.slice(e);
+        ta.focus(); ta.selectionStart = ta.selectionEnd = s + em.length;
+        ta.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+    };
+    body.querySelectorAll('.emoji-cats button').forEach(b => b.onclick = () => { cat = b.dataset.cat; paint(); });
+    paint();
+  };
+  const renderTacticPane = body => {
+    if (!allowTactic || !clan || !sb) { body.innerHTML = '<div class="attach-pane"><p class="mut" style="font-size:12px">Тактики клана доступны офицерам и лидеру.</p></div>'; return; }
+    body.innerHTML = '<div class="attach-pane"><h4>Тактики клана</h4><div class="tac-list"><div class="mut" style="font-size:12px">Загрузка…</div></div></div>';
+    sb.from('tactics_gallery').select('id,title,map_key,marks').eq('clan_id', clan.id).order('created_at', { ascending: false }).limit(30).then(r => {
+      const list = body.querySelector('.tac-list'); if (!list || !body.isConnected) return;
+      const items = r.data || [];
+      list.innerHTML = '';
+      if (!items.length) { list.innerHTML = '<p class="mut" style="font-size:12px">В галерее пока нет тактик.</p>'; return; }
+      items.forEach(t => {
+        const b = document.createElement('button'); b.type = 'button'; b.appendChild(tacThumbEl(t, 76, 50, ''));
+        const sp = document.createElement('span');
+        sp.innerHTML = `<b>${esc(t.title || 'Тактика')}</b><small>${esc((TAC_MAPS[t.map_key] || {}).name || t.map_key || '')}</small>`;
+        b.appendChild(sp);
+        b.onclick = () => { onSend('TACTIC|' + String(t.title || 'Тактика').replace(/\|/g, ' ') + '|' + t.map_key + '|' + t.id); close(); };
+        list.appendChild(b);
+      });
+    });
+  };
+  const renderBuildPane = body => {
+    if (!sb) { body.innerHTML = '<div class="attach-pane"><p class="mut" style="font-size:12px">Сборки недоступны.</p></div>'; return; }
+    body.innerHTML = '<div class="attach-pane"><h4>Сборки сообщества</h4><div class="tac-list"><div class="mut" style="font-size:12px">Загрузка…</div></div></div>';
+    sb.from('public_builds').select('id,title,snapshot,created_at').order('created_at', { ascending: false }).limit(15).then(r => {
+      const list = body.querySelector('.tac-list'); if (!list || !body.isConnected) return;
+      const items = r.data || []; list.innerHTML = '';
+      if (!items.length) { list.innerHTML = '<p class="mut" style="font-size:12px">Опубликованных сборок пока нет.</p>'; return; }
+      items.forEach(b => {
+        const el = document.createElement('button'); el.type = 'button';
+        const sp = document.createElement('span');
+        sp.innerHTML = `<b>${esc(b.title || 'Сборка')}</b><small>${esc(new Date(b.created_at || Date.now()).toLocaleDateString('ru-RU'))}</small>`;
+        el.appendChild(sp);
+        if (typeof buildGearRow === 'function') { const gear = document.createElement('div'); gear.innerHTML = buildGearRow(b.snapshot || {}); el.insertBefore(gear, sp); }
+        el.onclick = () => { onSend('BUILD|' + b.id + '|' + String(b.title || 'Сборка').replace(/\|/g, ' ')); close(); };
+        list.appendChild(el);
+      });
+    });
+  };
+  const renderTtkPane = body => {
+    const st = window.TTK_STATE || {};
+    const names = (st.weapons || []).slice(0, 3).map(w => String(w.exboId || w.id || 'Оружие'));
+    body.innerHTML = `<div class="attach-pane"><h4>Расчёт ТТК</h4>
+      <p class="mut" style="font-size:12px;margin:0 0 10px">Отправить текущий расчёт в чат. Оружие: ${esc(names.join(', ') || 'не выбрано')}.</p>
+      <button class="ghost" id="ttksend">Отправить расчёт</button></div>`;
+    const b = body.querySelector('#ttksend');
+    if (b) b.onclick = () => { onSend('TTK|Расчёт ТТК|' + names.join(', ')); close(); };
+  };
+  const renderFilePane = body => {
+    body.innerHTML = `<div class="attach-pane"><h4>Изображение</h4>
+      <div class="attach-file"><input type="file" id="cpimgfile" accept="image/*" aria-label="Выбрать изображение"></div>
+      <div class="mut attach-hint">Изображение сжимается до 1280 px и отправляется в чат.</div></div>`;
+    const f = body.querySelector('#cpimgfile');
+    if (f) f.onchange = async () => {
+      try { onSend(await imgFileToMessage(f.files[0])); close(); }
+      catch (e) { alert(e.message || 'Не удалось отправить изображение'); }
+    };
+  };
+  const setTab = name => {
+    menu.querySelectorAll('.attach-tabs button').forEach(b => b.classList.toggle('on', b.dataset.pane === name));
+    const body = menu.querySelector('.attach-body'); if (!body) return;
+    if (name === 'gif') renderGifPane(body);
+    else if (name === 'emoji') renderEmojiPane(body);
+    else if (name === 'tactic') renderTacticPane(body);
+    else if (name === 'build') renderBuildPane(body);
+    else if (name === 'ttk') renderTtkPane(body);
+    else renderFilePane(body);
+  };
+  const init = () => {
+    menu.innerHTML = `<div class="attach-tabs">${[['file', '📎 Файл'], ...tabs].map(t => `<button type="button" data-pane="${t[0]}">${t[1]}</button>`).join('')}</div><div class="attach-body"></div>`;
+    menu.querySelectorAll('.attach-tabs button').forEach(b => b.onclick = e => { e.stopPropagation(); setTab(b.dataset.pane); });
+  };
+  const openPane = name => { if (!menu.children.length) init(); menu.hidden = false; setTab(name || 'gif'); };
+  if (btn) btn.onclick = e => { e.stopPropagation(); if (!menu.hidden) return close(); openPane('gif'); };
   document.addEventListener('click', e => { if (!menu.hidden && !host.contains(e.target)) close(); });
+  return { openPane, close, menu };
 };
 const animateDelete = (btn, doDelete) => {
   const bub = btn.closest('.bub');
@@ -4944,7 +5074,9 @@ async function viewGlobalChat() {
     <div class="typing" id="gtyping" hidden></div>
     <div id="greply"></div>
     <div class="chatform"><div class="attach-wrap"><button class="ghost attach-btn" id="gattach" aria-label="Добавить">＋</button></div>
-      <textarea id="gmsg" rows="1" placeholder="Сообщение (Enter — отправить, @ник — упоминание)"></textarea><button id="gsend">${ICONS.send} Отправить</button></div></div></div>`;
+      <textarea id="gmsg" rows="1" placeholder="Сообщение (Enter — отправить, @ник — упоминание)"></textarea>
+      <div class="side-btns"><button class="ghost side-btn" data-pane="gif" aria-label="GIF" title="GIF">GIF</button><button class="ghost side-btn" data-pane="emoji" aria-label="Эмодзи" title="Эмодзи">☺</button></div>
+      <button id="gsend">${ICONS.send} Отправить</button></div></div></div>`;
   const log = document.getElementById('glog');
   const typing = document.getElementById('gtyping');
   const jump = document.getElementById('gjump');
@@ -4973,6 +5105,7 @@ async function viewGlobalChat() {
         <p>${fmtMessage(m.body)}</p>${renderReacts('global', m.id, reacts[m.id]||[])}</div></div>`;
     }).join('') : `<div class="empty"><div class="eico">${ICONS.chat}</div><h3>Тишина в эфире</h3><p>Напиши первым — сообщение увидят все пользователи сайта.</p></div>`;
     if (stick) log.scrollTop = log.scrollHeight;
+    hydrateTacThumbs(log);
     wireReplyJump(log);
     log.querySelectorAll('[data-user]').forEach(b => b.onclick = () => { stopGlobalChan(); viewUserCard(b.dataset.user, () => { tab='global'; render(); }, { name: b.dataset.gname, avatar: b.dataset.gavatar }); });
     log.querySelectorAll('[data-reply="global"]').forEach(b => b.onclick = () => { const m=byId[b.dataset.mid]; setReply('global', m); });
@@ -4992,7 +5125,9 @@ async function viewGlobalChat() {
     .on('broadcast', { event: 'typing' }, p => { const v=p.payload||{}; if (v.nick && v.nick !== tacNick()) showTyping(v.nick); }).subscribe();
   showTyping = wireTyping(globalChan, document.getElementById('gmsg'), typing, 'global', fn => { showTyping = fn; });
   mentionDropdown(document.getElementById('gmsg'), () => chatNames);
-  attachMenu(document.querySelector('#gattach').parentElement, sendRaw, canEdit());
+  const gform = document.querySelector('#gattach').closest('.chatform');
+  const gpicker = attachMenu(gform, sendRaw, canEdit());
+  gform.querySelectorAll('[data-pane]').forEach(b => b.onclick = e => { e.stopPropagation(); gpicker.openPane(b.dataset.pane); });
   const send = async () => { sendRaw(val('gmsg').trim()); };
   async function sendRaw(t) {
     if (!t) return;
@@ -8849,6 +8984,14 @@ function viewTactics() {
 document.addEventListener('click', e => {
   const b = e.target && e.target.closest && e.target.closest('[data-open-gallery]');
   if (b) { e.preventDefault(); openGalleryModal(); }
+  const bd = e.target && e.target.closest && e.target.closest('[data-open-build-msg]');
+  if (bd) {
+    e.preventDefault(); const id = bd.dataset.openBuildMsg;
+    tab = 'builds'; render();
+    setTimeout(() => { try { const row = (typeof buildsRows !== 'undefined' ? buildsRows : []).find(x => x.id === id); if (row && typeof openBuildDetail === 'function') openBuildDetail(row); } catch (er) {} }, 400);
+  }
+  const tk = e.target && e.target.closest && e.target.closest('[data-open-ttk-msg]');
+  if (tk) { e.preventDefault(); tab = 'ttk'; render(); }
 });
 
 document.addEventListener('keydown', e => {
@@ -8899,9 +9042,23 @@ const fmtMessage = t => {
     const u = safeMedia(s.slice(4));
     return u ? `<a class="msg-gif" href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="GIF"></a>` : '<span class="mut">GIF недоступен</span>';
   }
+  if (s.startsWith('IMG|')) {
+    const u = s.slice(4);
+    return /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(u)
+      ? `<a class="msg-gif" href="${esc(u)}" target="_blank" rel="noopener"><img class="msg-img" src="${esc(u)}" alt="Изображение"></a>`
+      : '<span class="mut">Изображение недоступно</span>';
+  }
   if (s.startsWith('TACTIC|')) {
     const p = s.split('|'), map = TAC_MAPS[p[2]];
-    return `<div class="tac-msg-card">${TAC_PIN}<div><b>${esc(p[1] || 'Тактика')}</b><span>${esc(map ? map.name : 'Карта')}</span></div><button class="tac-tool" data-open-gallery="${esc(p[3] || '')}">Открыть</button></div>`;
+    return `<div class="tac-msg-card"><canvas class="tac-thumb" width="96" height="62" data-tac-thumb="${esc(p[3] || '')}"></canvas><div><b>${esc(p[1] || 'Тактика')}</b><span>${esc(map ? map.name : 'Карта')}</span></div><button class="tac-tool" data-open-gallery="${esc(p[3] || '')}">Открыть</button></div>`;
+  }
+  if (s.startsWith('BUILD|')) {
+    const p = s.split('|');
+    return `<div class="tac-msg-card"><div><b>${esc(p[2] || 'Сборка')}</b><span>Сборка сообщества</span></div><button class="tac-tool" data-open-build-msg="${esc(p[1] || '')}">Открыть</button></div>`;
+  }
+  if (s.startsWith('TTK|')) {
+    const p = s.split('|');
+    return `<div class="tac-msg-card"><div><b>${esc(p[1] || 'Расчёт ТТК')}</b><span>${esc(p[2] || 'Калькулятор')}</span></div><button class="tac-tool" data-open-ttk-msg="1">Открыть</button></div>`;
   }
   return fmtMentions(t);
 };
@@ -9090,7 +9247,9 @@ async function viewChat() {
     <div class="typing" id="ctyping" hidden></div>
     <div id="creply"></div>
     ${canPost ? `<div class="chatform"><div class="attach-wrap"><button class="ghost attach-btn" id="cattach" aria-label="Добавить">＋</button></div>
-      <textarea id="cmsg" rows="1" placeholder="Сообщение (Enter — отправить, @ник — упоминание)"></textarea><button id="csend">${ICONS.send} Отправить</button></div>` : ''}</div></div>`;
+      <textarea id="cmsg" rows="1" placeholder="Сообщение (Enter — отправить, @ник — упоминание)"></textarea>
+      <div class="side-btns"><button class="ghost side-btn" data-pane="gif" aria-label="GIF" title="GIF">GIF</button><button class="ghost side-btn" data-pane="emoji" aria-label="Эмодзи" title="Эмодзи">☺</button></div>
+      <button id="csend">${ICONS.send} Отправить</button></div>` : ''}</div></div>`;
   const log = document.getElementById('log');
   const typing = document.getElementById('ctyping');
   const jump = document.getElementById('cjump');
@@ -9121,6 +9280,7 @@ async function viewChat() {
         <p>${fmtMessage(m.body)}</p>${renderReacts('clan', m.id, reacts[m.id]||[])}</div></div>`;
     }).join('') : `<div class="empty"><div class="eico">${ICONS.chat}</div><h3>Тишина в чате</h3><p>Напиши первым — сообщение увидят участники клана.</p></div>`;
     if (stick) log.scrollTop = log.scrollHeight;
+    hydrateTacThumbs(log);
     wireReplyJump(log);
     log.querySelectorAll('[data-user]').forEach(b => b.onclick = () => viewUserCard(b.dataset.user, () => { tab = 'chat'; render(); }, { name: b.dataset.gname, avatar: b.dataset.gavatar }));
     log.querySelectorAll('[data-reply="clan"]').forEach(b => b.onclick = () => setReply('clan', byId[b.dataset.mid]));
@@ -9141,7 +9301,9 @@ async function viewChat() {
   if (!canPost) return;
   showTyping = wireTyping(chan, document.getElementById('cmsg'), typing, 'clan', fn => { showTyping = fn; });
   mentionDropdown(document.getElementById('cmsg'), chatNames);
-  const _catt=document.querySelector('#cattach'); if(_catt) attachMenu(_catt.parentElement, sendRaw, canEdit());
+  const cform = document.querySelector('#cattach').closest('.chatform');
+  const cpicker = attachMenu(cform, sendRaw, canEdit());
+  cform.querySelectorAll('[data-pane]').forEach(b => b.onclick = e => { e.stopPropagation(); cpicker.openPane(b.dataset.pane); });
   const send = async () => { sendRaw(val('cmsg').trim()); };
   async function sendRaw(t) {
     if (!t) return;
@@ -9241,7 +9403,7 @@ async function viewThread(body) {
     <div class="card db-tile" data-tile="dm_chat" style="grid-column:span 12"><div class="log chat" id="log"></div>
     <button class="ghost chat-jump" id="djump" hidden>Новые сообщения ↓</button>
     <div id="dreply"></div>
-    ${card ? '<div class="chatform"><textarea id="dmsg" rows="1" placeholder="Сообщение (Enter — отправить, @ник — упоминание)"></textarea><button id="dsend">' + ICONS.send + ' Отправить</button></div>' : ''}</div></div>`;
+    ${card ? '<div class="chatform"><div class="attach-wrap"><button class="ghost attach-btn" id="dattach" aria-label="Добавить">＋</button></div><textarea id="dmsg" rows="1" placeholder="Сообщение (Enter — отправить, @ник — упоминание)"></textarea><div class="side-btns"><button class="ghost side-btn" data-pane="gif" aria-label="GIF" title="GIF">GIF</button><button class="ghost side-btn" data-pane="emoji" aria-label="Эмодзи" title="Эмодзи">☺</button></div><button id="dsend">' + ICONS.send + ' Отправить</button></div>' : ''}</div></div>`;
   const log = document.getElementById('log');
   body.querySelectorAll('[data-user]').forEach(b => b.onclick = () => viewUserCard(pid, () => viewDm(), { name: card ? card.name : '', avatar: card ? card.avatar_url : '' }));
   const jump = document.getElementById('djump');
@@ -9264,6 +9426,7 @@ async function viewThread(body) {
         <p>${fmtMessage(m.body)}</p>${renderReacts('dm', m.id, reacts[m.id]||[])}</div></div>`;
     }).join('') : `<div class="empty"><div class="eico">${ICONS.mail}</div><h3>Тишина в диалоге</h3><p>Напиши первое сообщение.</p></div>`;
     if (stick) log.scrollTop = log.scrollHeight;
+    hydrateTacThumbs(log);
     wireReplyJump(log);
     log.querySelectorAll('[data-dmreport]').forEach(b => b.onclick = () => dmReportMessage(b.dataset.dmreport));
     log.querySelectorAll('[data-reply="dm"]').forEach(b => b.onclick = () => setReply('dm', byId[b.dataset.mid]));
@@ -9286,6 +9449,11 @@ async function viewThread(body) {
   const dmBlockBtn = document.getElementById('dm_block');
   if (dmBlockBtn) dmBlockBtn.onclick = dmBlockPartner;
   if (!card) return;
+  const dmsgEl = document.getElementById('dmsg');
+  const dmInsert = t => { if (!dmsgEl || !t) return; dmsgEl.value = (dmsgEl.value ? dmsgEl.value + ' ' : '') + t; dmsgEl.focus(); dmsgEl.dispatchEvent(new Event('input', { bubbles: true })); };
+  const dform = document.querySelector('#dattach').closest('.chatform');
+  const dpicker = attachMenu(dform, dmInsert, false);
+  dform.querySelectorAll('[data-pane]').forEach(b => b.onclick = e => { e.stopPropagation(); dpicker.openPane(b.dataset.pane); });
   const send = async () => {
     const t = val('dmsg').trim(); if (!t) return;
     if (!requireDiscord('Личные сообщения')) return;
