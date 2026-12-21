@@ -6672,6 +6672,7 @@ async function viewPlayer() {
     ${gear}
     ${modeCard}
     ${hist ? `<div class="card wrap"><h2>Последние бои</h2><table><tr><th>Дата</th><th>K</th><th>D</th><th>П</th><th>Счёт</th></tr>${hist}</table></div>` : '<div class="card mut">За выбранный период боёв нет.</div>'}`;
+  { const w=document.createElement('div'); w.className='db-tiles'; w.id='player_tiles'; const kids=[...body.children]; kids.forEach((el,i)=>{ const isBack = el.id==='pback'; if(!isBack){ el.classList.add('db-tile'); if(!el.dataset.tile) el.dataset.tile='player_'+i; if(!el.style.gridColumn) el.style.gridColumn='span 12'; } w.appendChild(el); }); body.appendChild(w); initTiles(w,'player'); }
   document.getElementById('pback').onclick = () => {
     const back = playerBack; playerBack = null;
     if (back) back(); else { tab = 'rating'; render(); }
