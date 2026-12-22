@@ -141,3 +141,46 @@ create trigger feedback_report_notify
 revoke all on function public.notify_feedback_report() from public;
 revoke all on function public.notify_feedback_report() from anon;
 revoke all on function public.notify_feedback_report() from authenticated;
+
+-- Anti-spam guard for feedback reports.
+create or replace function public.guard_feedback_report()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare recent_count int; last_at timestamptz;
+begin
+  if new.user_id is not null then
+    select count(*), max(created_at) into recent_count, last_at
+    from public.feedback_reports
+    where user_id = new.user_id and created_at > now() - interval '10 minutes';
+    if recent_count >= 3 then
+      raise exception 'Слишком много сообщений. Подожди немного и попробуй снова.';
+    end if;
+    if last_at is not null and last_at > now() - interval '30 seconds' then
+      raise exception 'Сообщение уже отправлено. Подожди 30 секунд перед следующим.';
+    end if;
+  else
+    select count(*) into recent_count
+    from public.feedback_reports
+    where user_id is null and created_at > now() - interval '10 minutes';
+    if recent_count >= 10 then
+      raise exception 'Слишком много сообщений. Подожди немного и попробуй снова.';
+    end if;
+  end if;
+  if exists (
+    select 1 from public.feedback_reports
+    where coalesce(user_id::text,'anon') = coalesce(new.user_id::text,'anon')
+      and lower(trim(message)) = lower(trim(new.message))
+      and created_at > now() - interval '30 minutes'
+  ) then
+    raise exception 'Такое сообщение уже отправлялось недавно.';
+  end if;
+  return new;
+end; $$;
+
+drop trigger if exists feedback_report_guard on public.feedback_reports;
+create trigger feedback_report_guard
+  before insert on public.feedback_reports
+  for each row execute function public.guard_feedback_report();
+
+revoke all on function public.guard_feedback_report() from public;
+revoke all on function public.guard_feedback_report() from anon;
+revoke all on function public.guard_feedback_report() from authenticated;
