@@ -3796,30 +3796,42 @@ async function viewQuests() {
     wins_5: '<path d="m12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/>',
     kills_150: '<path d="M14 4 4 14l6 6 10-10z"/><path d="m4 14-2 6 6-2"/>'
   };
+  const how = {
+    matches_10: 'Считаются все бои клана, записанные за эту неделю.',
+    wins_5: 'Считаются победы из записанных боёв за эту неделю.',
+    kills_150: 'Сумма убийств по подтверждённой статистике боёв за неделю.'
+  };
   const cards = rows.map(r => {
     const p = Math.max(0, Math.min(r.target || 0, r.progress || 0));
     const pct = Math.round(p / Math.max(1, r.target) * 100);
     const ok = !!r.completed_at;
+    const left = Math.max(0, (r.target || 0) - p);
     return `<article class="qcard ${ok ? 'done' : ''}">
       <div class="qtop"><div class="qicon">${svg(19, QI[r.quest_key] || QI.matches_10)}</div><span class="qstatus">${ok ? 'ВЫПОЛНЕНО' : 'В ПРОЦЕССЕ'}</span></div>
       <h3>${esc(r.title)}</h3><p>${esc(r.description || '')}</p>
       <div class="qnums"><b>${p}</b><span>/ ${r.target}</span><em>${pct}%</em></div>
       <div class="qbar"><i style="width:${pct}%"></i></div>
+      <p class="mut" style="font-size:12px;margin:8px 0 0">${ok ? 'Цель закрыта. Награда получена кланом.' : 'Осталось: <b>' + left + '</b>. ' + esc(how[r.quest_key] || 'Прогресс обновляется по итогам боёв.')}</p>
       <div class="qreward">${ICONS.star}<span>Награда: <b>${esc(r.reward || '—')}</b></span></div>
     </article>`;
-  }).join('') || '<p class="mut">Квесты пока не созданы.</p>';
+  }).join('') || '<div class="empty" style="grid-column:1/-1"><div class="eico">' + ICONS.star + '</div><h3>Квесты пока не созданы</h3><p>Они появятся автоматически для активного клана на этой неделе.</p></div>';
+  const nextHint = done >= rows.length && rows.length ? 'Все цели закрыты — можно добить рейтинг и историю боёв.' : 'Прогресс считается автоматически из записанных боёв клана.';
   body.innerHTML = pgHead('Квесты недели', 'Общие цели клана, которые обновляются каждый понедельник', '<button class="ghost" id="q_refresh">↻ Обновить</button>')
     + `<div class="db-tiles" id="quests_tiles">
       <section class="db-tile" data-tile="summary" draggable="true" style="grid-column:span 12">${tileBar()}<div class="qsum" style="margin:0">
         <div class="qsum-i"><span>НЕДЕЛЯ</span><b>${esc(ws)}</b></div>
-        <div class="qsum-i"><span>ВЫПОЛНЕНО</span><b>${done} / ${rows.length}</b></div>
+        <div class="qsum-i"><span>ВЫПОЛНЕНО</span><b>${done} / ${rows.length || 0}</b></div>
         <div class="qsum-i"><span>ДО СБРОСА</span><b>${daysLeft} дн.</b></div>
       </div>${tileResize()}</section>
+      <section class="db-tile" data-tile="actions" draggable="true" style="grid-column:span 12">${tileBar()}<div class="card" style="margin:0"><div class="top" style="margin-bottom:8px"><h3 style="margin:0">Как закрывать квесты</h3><span class="chip ${done >= rows.length && rows.length ? 'ok' : ''}">${done >= rows.length && rows.length ? 'Неделя закрыта' : 'В работе'}</span></div><p class="mut" style="margin:0 0 10px">${nextHint}</p><div class="row" style="gap:8px;flex-wrap:wrap"><button id="q_match">Записать бой</button><button class="ghost" id="q_history">История боёв</button><button class="ghost" id="q_rating">Рейтинг</button></div></div>${tileResize()}</section>
       <section class="db-tile" data-tile="list" draggable="true" style="grid-column:span 12">${tileBar()}<div class="quest-grid">${cards}</div>${tileResize()}</section>
     </div>`;
   initTiles(body.querySelector('#quests_tiles'), 'quests');
   const rb = document.getElementById('q_refresh');
   if (rb) rb.onclick = () => viewQuests();
+  const qm = document.getElementById('q_match'); if (qm) qm.onclick = () => { tab = 'match'; render(); };
+  const qh = document.getElementById('q_history'); if (qh) qh.onclick = () => { tab = 'history'; render(); };
+  const qr2 = document.getElementById('q_rating'); if (qr2) qr2.onclick = () => { tab = 'rating'; render(); };
 }
 const viewSeasons = () => jumpTo(viewStats, 'Зал славы');
 const viewTours = () => jumpTo(viewEvents, 'Турнирный хаб');
