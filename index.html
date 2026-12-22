@@ -812,6 +812,7 @@ button.danger:hover{box-shadow:0 0 18px rgba(225,29,72,.45)}
 .land-nav .logo{justify-self:start}
 .land-nav .land-links{justify-self:center}
 .land-nav .lbtns{justify-self:end}
+.land-nav [data-reveal]{opacity:1!important;transform:none!important;animation:none!important}
 .land-nav .logo{display:flex;align-items:center;gap:10px;font-family:'Russo One',sans-serif;font-size:20px;letter-spacing:.6px;color:var(--tx)}
 .land-nav .logo i{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,var(--btn1),var(--btn2));box-shadow:var(--glow);font-style:normal;color:#fff}.land-nav .logo i svg{width:18px;height:18px;display:block}
 .land-nav .lbtns{display:flex;gap:8px;flex-wrap:wrap}
@@ -877,18 +878,18 @@ button.danger:hover{box-shadow:0 0 18px rgba(225,29,72,.45)}
 .land-foot a{color:var(--mut);text-decoration:none;border-bottom:1px dotted var(--bd2);margin:0 3px}
 .land-foot a:hover{color:var(--ac2);border-color:var(--ac2)}
 /* Окно предпросмотра темы */
-.theme-intro{position:fixed;inset:0;z-index:120;display:flex;align-items:stretch;justify-content:stretch;padding:0;background:rgba(4,8,18,.92);backdrop-filter:blur(10px)}
+.theme-intro{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(4,8,18,.72);backdrop-filter:blur(10px)}
 .theme-intro[hidden]{display:none}
-.theme-intro-box{width:100%;max-width:none;min-height:100dvh;max-height:100dvh;overflow:auto;border:0;border-radius:0;background:linear-gradient(180deg,rgba(var(--ac-rgb),.10),transparent 28%),var(--card);box-shadow:none;padding:24px clamp(18px,4vw,48px);display:flex;flex-direction:column}
-.theme-intro-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:14px}
+.theme-intro-box{width:min(1080px,100%);max-height:min(86dvh,740px);overflow:auto;border:1px solid var(--bd2);border-radius:20px;background:linear-gradient(180deg,rgba(var(--ac-rgb),.10),transparent 28%),var(--card);box-shadow:0 24px 80px rgba(0,0,0,.55);padding:18px clamp(16px,2.4vw,28px);display:flex;flex-direction:column}
+.theme-intro-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:12px}
 .theme-intro-kicker{font:700 11px 'Exo 2';letter-spacing:.16em;text-transform:uppercase;color:var(--ac2)}
-.theme-intro h2{margin:4px 0 6px;font:400 clamp(24px,4vw,36px) 'Russo One','Exo 2',sans-serif;line-height:1.1}
-.theme-intro .sub{margin:0;color:var(--mut);font-size:14px;line-height:1.6}
-.theme-intro-layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,.7fr);gap:16px;align-items:start;flex:1;min-height:0}
-.theme-intro-preview{border:1px solid var(--bd2);border-radius:18px;overflow:hidden;background:var(--bg);min-height:420px;position:relative;box-shadow:inset 0 0 0 1px rgba(255,255,255,.03)}
-.theme-intro-preview-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-bottom:1px solid var(--bd);background:rgba(var(--ac-rgb),.06);font-size:11px;color:var(--mut)}
+.theme-intro h2{margin:3px 0 5px;font:400 clamp(20px,2.8vw,28px) 'Russo One','Exo 2',sans-serif;line-height:1.1}
+.theme-intro .sub{margin:0;color:var(--mut);font-size:13px;line-height:1.5}
+.theme-intro-layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,.72fr);gap:14px;align-items:start;flex:1;min-height:0}
+.theme-intro-preview{border:1px solid var(--bd2);border-radius:16px;overflow:hidden;background:var(--bg);min-height:320px;position:relative;box-shadow:inset 0 0 0 1px rgba(255,255,255,.03)}
+.theme-intro-preview-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-bottom:1px solid var(--bd);background:rgba(var(--ac-rgb),.06);font-size:11px;color:var(--mut)}
 .theme-intro-preview-head b{color:var(--tx)}
-.theme-intro-viewport{position:relative;height:calc(100dvh - 210px);min-height:600px;overflow:hidden;background:var(--bg);pointer-events:none;user-select:none}
+.theme-intro-viewport{position:relative;height:min(52dvh,460px);min-height:300px;overflow:hidden;background:var(--bg);pointer-events:none;user-select:none}
 .theme-intro-viewport .theme-intro-scale{position:absolute;left:0;top:0;width:1280px;transform-origin:top left}
 .theme-intro-viewport .land{min-height:100%;max-width:none;width:100%}
 .theme-intro-viewport *{pointer-events:none!important}
@@ -920,7 +921,7 @@ button.danger:hover{box-shadow:0 0 18px rgba(225,29,72,.45)}
 .theme-intro-note{margin-top:10px;font-size:12px;color:var(--mut);line-height:1.5}
 .theme-intro-winter{margin:10px 0 0;display:flex;gap:8px;align-items:center}
 .theme-intro-winter button{width:100%}
-@media(max-width:900px){.theme-intro-layout{grid-template-columns:1fr}.theme-intro-viewport{height:min(56vh,520px)}}
+@media(max-width:900px){.theme-intro-layout{grid-template-columns:1fr}.theme-intro-viewport{height:min(42vh,360px)}}
 /* Окно предпросмотра на главной (полный экран) */
 .cp-demo{position:fixed;inset:0;z-index:80;display:flex;align-items:stretch;justify-content:stretch;padding:0;background:rgba(5,4,18,.92);backdrop-filter:blur(8px)}
 .cp-demo[hidden]{display:none}
@@ -1829,7 +1830,7 @@ body.map-lock{overflow:hidden}
 .topbar,.content,.tabs{position:relative;z-index:1}
 @media(prefers-reduced-motion:reduce){.main:before,.main:after,.content:before{animation:none!important}}
 </style>
-<script>try{const t=localStorage.getItem('cp_theme')||(matchMedia('(prefers-color-scheme:light)').matches?'light':'dark');document.documentElement.dataset.theme=t;const a=localStorage.getItem('cp_accent');const c=localStorage.getItem('cp_custom');if(c&&/^#[0-9a-f]{6}$/i.test(c)){const n=c.replace('#',''),r=parseInt(n.slice(0,2),16),g=parseInt(n.slice(2,4),16),b=parseInt(n.slice(4,6),16),s=document.documentElement.style;s.setProperty('--ac',c);s.setProperty('--ac-rgb',r+','+g+','+b);s.setProperty('--ac2','#'+[r,g,b].map(x=>Math.round(x*.7+255*.3).toString(16).padStart(2,'0')).join(''));s.setProperty('--btn1',c);s.setProperty('--btn2','#'+[r,g,b].map(x=>Math.round(x*.8).toString(16).padStart(2,'0')).join(''));s.setProperty('--ring','rgba('+r+','+g+','+b+',.35)');s.setProperty('--glow','0 0 18px rgba('+r+','+g+','+b+',.35)');s.setProperty('--g1','rgba('+r+','+g+','+b+',.16)');document.documentElement.dataset.accent='custom';}else{const ok=['ocean','emerald','amber'];if(a==='violet'){delete document.documentElement.dataset.accent;}else{document.documentElement.dataset.accent=(a&&ok.includes(a))?a:'ocean';}}const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?(document.documentElement.dataset.accent==='ocean'?'#eaf2fc':'#f4f3fa'):(document.documentElement.dataset.accent==='ocean'?'#061426':'#0f0f23')}catch(e){document.documentElement.dataset.accent='ocean'}</script>
+<script>try{const t=localStorage.getItem('cp_theme')||'dark';document.documentElement.dataset.theme=t;const a=localStorage.getItem('cp_accent');const c=localStorage.getItem('cp_custom');if(c&&/^#[0-9a-f]{6}$/i.test(c)){const n=c.replace('#',''),r=parseInt(n.slice(0,2),16),g=parseInt(n.slice(2,4),16),b=parseInt(n.slice(4,6),16),s=document.documentElement.style;s.setProperty('--ac',c);s.setProperty('--ac-rgb',r+','+g+','+b);s.setProperty('--ac2','#'+[r,g,b].map(x=>Math.round(x*.7+255*.3).toString(16).padStart(2,'0')).join(''));s.setProperty('--btn1',c);s.setProperty('--btn2','#'+[r,g,b].map(x=>Math.round(x*.8).toString(16).padStart(2,'0')).join(''));s.setProperty('--ring','rgba('+r+','+g+','+b+',.35)');s.setProperty('--glow','0 0 18px rgba('+r+','+g+','+b+',.35)');s.setProperty('--g1','rgba('+r+','+g+','+b+',.16)');document.documentElement.dataset.accent='custom';}else{const ok=['ocean','emerald','amber'];if(a==='violet'){delete document.documentElement.dataset.accent;}else{document.documentElement.dataset.accent=(a&&ok.includes(a))?a:'emerald';}}const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#eaf2fc':'#071a16'}catch(e){document.documentElement.dataset.accent='emerald'}</script>
 <script src="newyear.js?v=22.97"></script>
 <link rel="stylesheet" href="ttk-tab.css?v=22.97">
 <link rel="stylesheet" href="tierlist-tab.css?v=22.97">
@@ -2636,41 +2637,33 @@ const MAXIMIZE = {
   on() { try { MAXIMIZE.set(localStorage.getItem('cp_max') === '1'); } catch (e) { MAXIMIZE.set(false); } }
 };MAXIMIZE.on();
 
-const PERF_KEY_HINT = 'cp_perf_hint';
 const LIGHT_FORCED = /[?&]lite=1(?:&|$)/.test(location.search);
-const LOW_END = LIGHT_FORCED || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) || (navigator.deviceMemory && navigator.deviceMemory <= 4) || (navigator.connection && (navigator.connection.saveData || /2g/.test(navigator.connection.effectiveType||'')));
-// Auto-detect stutter: repeated long frames switch the site to light mode (once).
-try {
-  let __pf = 0, __ps = 0, __pl = performance.now();
-  const watch = t => {
-    __pf++; const dt = t - __pl; __pl = t;
-    if (dt > 90) __ps++;
-    if (__pf >= 40) {
-      if (__ps >= 10 && document.documentElement.dataset.perf !== 'light') {
-        try { localStorage.setItem(PERF_KEY_HINT, '1'); } catch (e) {}
-        document.documentElement.dataset.perf = 'light';
-        try { if (typeof toast === 'function') toast('Включён лёгкий режим для плавности', 'ok'); } catch (e) {}
-        return;
-      }
-      __pf = 0; __ps = 0;
-    }
-    if (document.documentElement.dataset.perf !== 'light') requestAnimationFrame(watch);
-  };
-  requestAnimationFrame(watch);
-} catch (e) {}
+// Лёгкий режим включается только вручную; автоматического включения нет.
 const PERF = {
   key: 'cp_perf_light',
-  on() { const lite = LOW_END || (() => { try { return localStorage.getItem(this.key) === 'light' || localStorage.getItem(PERF_KEY_HINT) === '1'; } catch (e) { return false; } })(); try { document.documentElement.dataset.perf = lite ? 'light' : 'full'; } catch (e) { document.documentElement.dataset.perf = lite ? 'light' : 'full'; } },
-  toggle() { const light = document.documentElement.dataset.perf !== 'light'; try { localStorage.setItem(this.key, light ? 'light' : 'full'); } catch (e) {} this.on(); renderPerfSet(); if (user && !document.querySelector('.land')) { try { render(); } catch (e) { try { renderHub(); } catch (e2) {} } } else { showLanding(); } },
+  on() {
+    const lite = LIGHT_FORCED || (() => { try { return localStorage.getItem(this.key) === 'light'; } catch (e) { return false; } })();
+    document.documentElement.dataset.perf = lite ? 'light' : 'full';
+  },
+  toggle() {
+    const light = !this.light();
+    try { localStorage.setItem(this.key, light ? 'light' : 'full'); } catch (e) {}
+    this.on();
+    syncReduced();
+    renderPerfSet();
+    if (user && !document.querySelector('.land')) { try { render(); } catch (e) { try { renderHub(); } catch (e2) {} } } else { showLanding(); }
+  },
   light() { return document.documentElement.dataset.perf === 'light'; }
-}; PERF.on();
+};
 const renderPerfSet = () => app.querySelectorAll('[data-perf-toggle]').forEach(b => {
   const on = PERF.light();
   b.classList.toggle('on', on);
   b.setAttribute('aria-pressed', String(on));
   b.title = on ? 'Лёгкий режим включён — меньше анимаций' : 'Включить лёгкий режим';
 });
-const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches || PERF.light() || new URLSearchParams(location.search).has('lite');
+let REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches || PERF.light() || LIGHT_FORCED;
+const syncReduced = () => { REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches || PERF.light() || LIGHT_FORCED; };
+PERF.on(); syncReduced();
 const initReveal = () => {
   const els = [...app.querySelectorAll('[data-reveal]')].filter(el => !el.classList.contains('inview'));
   if (REDUCED) { els.forEach(el => el.classList.add('inview')); return; }
@@ -2925,7 +2918,7 @@ function showLanding(errText, invited) {
       <div class="dc d4"></div><div class="dc d5"></div>
     </div>
     <nav class="land-nav"><div class="logo"><i class="logo-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M4.5 12h3l1.8-3.6 3.4 7.2 1.8-3.6h5"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2" opacity=".55"/></svg></i><span>ClanPulse</span><b class="cp-build">v22.117</b></div>
-      <div class="land-links nav-links"><a data-reveal href="#land-features">Что внутри</a><a data-reveal href="#land-systems">Системы и показатели</a><a data-reveal href="#land-flow">Как это работает</a><a data-reveal href="#land-hooks">Хуки и психология</a><a data-reveal href="#land-updates">Обновления</a></div>
+      <div class="land-links nav-links"><a href="#land-features">Что внутри</a><a href="#land-systems">Системы и показатели</a><a href="#land-flow">Как это работает</a><a href="#land-hooks">Хуки и психология</a><a href="#land-updates">Обновления</a></div>
       <div class="lbtns">${back}<button class="ghost feedback-btn" data-feedback-open data-feedback-kind="bug" title="Нашли баг?" aria-label="Нашли баг?">🐞<span class="lbl"> Нашли баг?</span></button><button class="ghost" data-sfx-toggle aria-label="Звуки кнопок" title="Звуки кнопок">${sfxOn ? ICONS.sound : ICONS.mute}</button><button class="ghost" data-max-toggle aria-label="Крупный текст" title="Крупный текст">[М]</button><button class="ghost" data-perf-toggle aria-label="Лёгкий режим" title="Лёгкий режим (меньше анимаций и эффектов)">⚡</button>
         <button class="ghost" data-snow-toggle aria-pressed="${(typeof cpSnowOn === 'function' ? cpSnowOn() : true) ? 'true' : 'false'}" title="Отключить снег" aria-label="Отключить снег">❄</button>
         <button class="ghost" data-newyear-toggle aria-pressed="${(typeof cpFestiveOn === 'function' ? cpFestiveOn() : false) ? 'true' : 'false'}" title="Переключить новогоднюю тему" aria-label="Переключить новогоднюю тему">🎄</button>
@@ -3019,7 +3012,7 @@ function showLanding(errText, invited) {
     const KEY = 'cp_theme_intro_v1';
     const src = document.querySelector('.land') || document.querySelector('.app') || app;
     const presets = Object.entries(ACCENTS);
-    let chosen = curAccent() || 'ocean';
+    let chosen = curAccent() || 'emerald';
     const wrap = document.createElement('div');
     wrap.className = 'theme-intro';
     const winterAvail = (typeof cpNewYearAvailable === 'function') ? cpNewYearAvailable() : true;
@@ -3042,6 +3035,7 @@ function showLanding(errText, invited) {
           <button class="theme-intro-custom" id="intro_custom" type="button" aria-label="Открыть палитру цветов"><span class="tic-swatch" id="intro_swatch"></span><span class="tic-label">Свой цвет <small id="intro_hex">${esc(hexFromCurrent())}</small></span>${ICONS.palette || '<span class="tic-ic">◈</span>'}</button><input type="color" id="intro_pick" value="${esc(hexFromCurrent())}" class="sr-color" tabindex="-1" aria-hidden="true">
           <button class="ghost tp-theme" id="intro_theme_mode" type="button" style="width:100%;margin-bottom:8px">${document.documentElement.dataset.theme === 'light' ? '☀ Светлая' : '☾ Тёмная'} · сменить</button>
           <button class="ghost tp-theme" id="intro_snow" type="button" style="width:100%;margin-bottom:8px">❄ Снег</button>
+          <button class="ghost tp-theme" id="intro_perf" type="button" style="width:100%;margin-bottom:8px">⚡ Лёгкий режим</button>
           ${winterAvail ? `<div class="theme-intro-winter"><button class="ghost" id="intro_winter" type="button" style="width:100%"></button></div>` : ''}
           <div class="theme-intro-actions"><button id="intro_save" type="button">${opts.firstVisit ? 'Выбрать эту тему' : 'Готово'}</button>${opts.firstVisit ? '<button class="ghost" id="intro_skip" type="button">Пропустить</button>' : '<button class="ghost" id="intro_close" type="button">Закрыть</button>'}</div>
           <div class="theme-intro-note" id="intro_note">Нажми на цвет — тема применится к мини-экрана слева.</div>
@@ -3132,9 +3126,9 @@ function showLanding(errText, invited) {
       const apply = () => {
         clearCustom();
         if (k === 'violet') delete document.documentElement.dataset.accent;
-        else document.documentElement.dataset.accent = k || 'ocean';
+        else document.documentElement.dataset.accent = k || 'emerald';
         chosen = k;
-        nameEl.textContent = (ACCENTS[k]||[])[0] || k;
+        nameEl.textContent = (ACCENTS[k]||[])[0] || 'Изумруд';
         paintSwatches(); refreshCustom();
       };
       if (animate && !REDUCED) sweep(apply); else apply();
@@ -3143,11 +3137,13 @@ function showLanding(errText, invited) {
       swWrap.innerHTML = presets.map(([k,v]) => `<button type="button" class="theme-intro-sw ${chosen===k?'on':''}" data-k="${k}" style="background:${v[1]}" title="${esc(v[0])}" aria-label="${esc(v[0])}"></button>`).join('');
       swWrap.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { applyPreset(b.dataset.k, true); note.textContent = 'Нажми «Готово», чтобы сохранить выбор.'; });
     };
-    const refreshWinter = () => { if (!winterBtn) return; const on = (typeof cpFestiveOn === 'function') ? cpFestiveOn() : false; winterBtn.textContent = '🎄 Зимняя тема: ' + (on ? 'вкл' : 'выкл'); winterBtn.classList.toggle('on', on); };
+    const refreshWinter = () => { if (!winterBtn) return; const on = (typeof cpFestiveOn === 'function') ? cpFestiveOn() : false; winterBtn.textContent = '🎄 Зимняя тема: ' + (on ? 'вкл' : 'выкл'); winterBtn.classList.toggle('on', on); refreshSnow(); };
     const snowBtn = wrap.querySelector('#intro_snow');
-    const refreshSnow = () => { if (!snowBtn) return; const on = (typeof cpSnowOn === 'function') ? cpSnowOn() : true; snowBtn.textContent = '❄ Снег: ' + (on ? 'вкл' : 'выкл'); snowBtn.classList.toggle('on', on); };
-    paintSwatches(); refreshCustom(); refreshWinter(); refreshSnow(); refreshMode();
-    nameEl.textContent = (ACCENTS[chosen]||[])[0] || 'Океан';
+    const refreshSnow = () => { if (!snowBtn) return; const winterOn = (typeof cpFestiveOn === 'function') ? cpFestiveOn() : false; const on = (typeof cpSnowOn === 'function') ? cpSnowOn() : false; snowBtn.textContent = '❄ Снег: ' + (on ? 'вкл' : 'выкл'); snowBtn.classList.toggle('on', on); snowBtn.disabled = !winterOn; snowBtn.style.opacity = winterOn ? '' : '.45'; snowBtn.title = winterOn ? 'Включить или выключить снег' : 'Сначала включите зимнюю тему'; };
+    const perfBtn = wrap.querySelector('#intro_perf');
+    const refreshPerf = () => { if (!perfBtn) return; const on = PERF.light(); perfBtn.textContent = '⚡ Лёгкий режим: ' + (on ? 'вкл' : 'выкл'); perfBtn.classList.toggle('on', on); };
+    paintSwatches(); refreshCustom(); refreshWinter(); refreshSnow(); refreshPerf(); refreshMode();
+    nameEl.textContent = (ACCENTS[chosen]||[])[0] || 'Изумруд';
     const customBtn = wrap.querySelector('#intro_custom');
     if (customBtn) customBtn.onclick = () => { if (pick) pick.click(); };
     if (pick) pick.oninput = () => {
@@ -3155,7 +3151,8 @@ function showLanding(errText, invited) {
       const sw = wrap.querySelector('#intro_swatch'); if (sw) sw.style.background = pick.value;
       applyCustom(pick.value); chosen='custom'; nameEl.textContent='Свой цвет'; note.textContent='Свой цвет применён.'; paintSwatches();
     };
-    if (snowBtn) snowBtn.onclick = () => { if (typeof cpSnowToggle === 'function') cpSnowToggle(); refreshSnow(); note.textContent = 'Снег можно включить или выключить.'; };
+    if (snowBtn) snowBtn.onclick = () => { if (snowBtn.disabled) return; if (typeof cpSnowToggle === 'function') cpSnowToggle(); refreshSnow(); note.textContent = 'Снег можно включить или выключить.'; };
+    if (perfBtn) perfBtn.onclick = () => { PERF.toggle(); refreshPerf(); refreshMode(); note.textContent = 'Лёгкий режим ' + (PERF.light() ? 'включён' : 'выключен') + '.'; };
     if (winterBtn) winterBtn.onclick = () => { if (typeof cpFestiveToggle === 'function') cpFestiveToggle(); refreshWinter(); note.textContent = 'Зимнюю тему можно включить или выключить.'; };
     if (modeBtn) modeBtn.onclick = () => {
       const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
@@ -3467,10 +3464,10 @@ const clearCustom = () => {
   try { localStorage.removeItem(CUSTOM_KEY); } catch (e) {}
 };
 const hexFromCurrent = () => localStorage.getItem(CUSTOM_KEY) || (ACCENTS[curAccent()] || [])[1] || '#8b5cf6';
-const curAccent = () => document.documentElement.dataset.accent || (localStorage.getItem('cp_accent') === 'violet' ? 'violet' : 'ocean');
+const curAccent = () => document.documentElement.dataset.accent || (localStorage.getItem('cp_accent') === 'violet' ? 'violet' : 'emerald');
 const setAccent = a => {
   clearCustom();
-  const pick = a || 'ocean';
+  const pick = a || 'emerald';
   if (pick === 'violet') delete document.documentElement.dataset.accent;
   else document.documentElement.dataset.accent = pick;
   try { localStorage.setItem('cp_accent', pick); } catch (e) {}
@@ -4167,8 +4164,8 @@ async function viewSiteSettings() {
   const body = document.getElementById('body');
   const cur = curAccent();
   const theme = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
-  const snowOn = (localStorage.getItem('ny_snow_enabled') !== 'off' && !PERF.light());
-  const nyOn = (localStorage.getItem('ny_theme_enabled') !== 'off');
+  const nyOn = (typeof cpFestiveOn === 'function') ? cpFestiveOn() : false;
+  const snowOn = (typeof cpSnowOn === 'function') ? cpSnowOn() : false;
   const sfxOn = localStorage.getItem('cp_sfx') !== 'off';
   const accRow = '<div class="acc-row" role="group" aria-label="Цветовая схема сайта" style="margin:10px 0 0"><span class="alab">Акцент</span>' + Object.entries(ACCENTS).map(([k, v]) => '<button class="acsw ' + (cur === k ? 'on' : '') + '" data-accent="' + k + '" style="--sw:' + v[1] + '" aria-label="Акцент: ' + esc(v[0]) + '" aria-pressed="' + (cur === k) + '"></button>').join('') + '<label class="acsw acsw-custom" title="Свой цвет" aria-label="Свой цвет"><input type="color" data-custom-color value="' + esc(hexFromCurrent()) + '"></label></div>';
   body.innerHTML = ''
@@ -4176,7 +4173,7 @@ async function viewSiteSettings() {
     + '<div class="card db-tile" data-tile="site_theme" style="grid-column:span 12"><h3 style="margin:0 0 6px">Оформление</h3><div class="mut" style="font-size:13px">Цвета, тема и визуальные эффекты — только для этого устройства.</div>' + accRow
     + '<div class="row" style="margin-top:14px;flex-wrap:wrap">'
     + '<button class="ghost" data-theme-toggle>' + (theme === 'light' ? ICONS.sun : ICONS.moon) + ' <span style="margin-left:6px">Тема: ' + (theme === 'light' ? 'светлая' : 'тёмная') + '</span></button>'
-    + '<button class="ghost" data-snow-toggle>❄ <span style="margin-left:6px">Снег: ' + (snowOn ? 'вкл' : 'выкл') + '</span></button>'
+    + '<button class="ghost" data-snow-toggle' + (nyOn ? '' : ' disabled style="opacity:.45;cursor:not-allowed" title="Сначала включите зимнюю тему"') + '>❄ <span style="margin-left:6px">Снег: ' + (snowOn ? 'вкл' : 'выкл') + '</span></button>'
     + '<button class="ghost" data-newyear-toggle>🎄 <span style="margin-left:6px">Новогодняя тема: ' + (nyOn ? 'вкл' : 'выкл') + '</span></button>'
     + '<button class="ghost" data-sfx-toggle>' + (sfxOn ? ICONS.sound : ICONS.mute) + ' <span style="margin-left:6px">Звуки кнопок: ' + (sfxOn ? 'вкл' : 'выкл') + '</span></button>'
     + '<button class="ghost" data-perf-toggle>⚡ <span style="margin-left:6px">Лёгкий режим: ' + (PERF.light() ? 'вкл' : 'выкл') + '</span></button>'
@@ -4194,8 +4191,8 @@ async function viewSiteSettings() {
   body.querySelectorAll('[data-theme-toggle]').forEach(b => b.onclick = () => { const curT = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'; setTheme(curT === 'light' ? 'dark' : 'light'); viewSiteSettings(); });
   body.querySelectorAll('[data-sfx-toggle]').forEach(b => b.onclick = () => { setSfx(!getSfxOn()); viewSiteSettings(); });
   body.querySelectorAll('[data-perf-toggle]').forEach(b => b.onclick = () => { PERF.toggle(); });
-  body.querySelectorAll('[data-snow-toggle]').forEach(b => b.onclick = () => { localStorage.setItem('ny_snow_enabled', snowOn ? 'off' : 'on'); location.reload(); });
-  body.querySelectorAll('[data-newyear-toggle]').forEach(b => b.onclick = () => { localStorage.setItem('ny_theme_enabled', nyOn ? 'off' : 'on'); location.reload(); });
+  body.querySelectorAll('[data-snow-toggle]').forEach(b => b.onclick = () => { if (b.disabled) return; if (typeof cpSnowToggle === 'function') cpSnowToggle(); viewSiteSettings(); });
+  body.querySelectorAll('[data-newyear-toggle]').forEach(b => b.onclick = () => { if (typeof cpFestiveToggle === 'function') cpFestiveToggle(); viewSiteSettings(); });
   const color = body.querySelector('[data-custom-color]');
   if (color) color.oninput = e => { applyCustom(e.target.value); body.querySelectorAll('[data-accent]').forEach(x => x.classList.toggle('on', false)); };
 

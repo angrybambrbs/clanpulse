@@ -1,23 +1,29 @@
-/* Новогодняя тема: включается сама 1 декабря – 31 января и сама отключается после.
-   Ручной контроль: ?newyear=1 — включить, ?newyear=0 — выключить.
-   Поздравление на кнопке меняется по дате, по клику — конфетти и новая надпись. */
+/* Новогодняя тема: по умолчанию выключена, включается вручную в меню оформления.
+   Ручной контроль в ссылке: ?newyear=1 — включить, ?newyear=0 — выключить.
+   Снег доступен только при включённой зимней теме и по умолчанию выключен. */
 (function () {
   try {
     var SNOW_KEY = 'cp_snow';
-    function snowOn() { try { return localStorage.getItem(SNOW_KEY) !== '0'; } catch (e) { return true; } }
+    var FESTIVE_KEY = 'cp_newyear';
+    function festiveOn() { return document.documentElement.getAttribute('data-festive') === '1'; }
+    function snowOn() { try { return festiveOn() && localStorage.getItem(SNOW_KEY) === '1'; } catch (e) { return false; } }
     function updateSnowButtons() {
       var on = snowOn();
+      var avail = festiveOn();
       document.querySelectorAll('[data-snow-toggle]').forEach(function (b) {
         b.classList.toggle('on', on);
         b.setAttribute('aria-pressed', String(on));
-        b.setAttribute('title', on ? 'Отключить снег' : 'Включить снег');
-        b.setAttribute('aria-label', on ? 'Отключить снег' : 'Включить снег');
+        b.disabled = !avail;
+        b.style.opacity = avail ? '' : '.45';
+        b.style.cursor = avail ? '' : 'not-allowed';
+        b.title = !avail ? 'Сначала включите зимнюю тему' : (on ? 'Отключить снег' : 'Включить снег');
+        b.setAttribute('aria-label', b.title);
         if (b.classList.contains('tp-theme')) b.textContent = '❄ Снег · ' + (on ? 'вкл' : 'выкл');
       });
     }
     function applySnow() { document.documentElement.setAttribute('data-snow', snowOn() ? 'on' : 'off'); updateSnowButtons(); }
     window.cpSnowOn = snowOn;
-    window.cpSnowToggle = function () { try { localStorage.setItem(SNOW_KEY, snowOn() ? '0' : '1'); } catch (e) {} applySnow(); };
+    window.cpSnowToggle = function () { if (!festiveOn()) return; try { localStorage.setItem(SNOW_KEY, snowOn() ? '0' : '1'); } catch (e) {} applySnow(); };
     window.cpSnowApply = applySnow;
     window.cpUpdateSnowButtons = updateSnowButtons;
     document.addEventListener('click', function (e) {
@@ -27,7 +33,6 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applySnow); else applySnow();
     applySnow();
 
-    var FESTIVE_KEY = 'cp_newyear';
     var q = new URLSearchParams(location.search).get('newyear');
     var savedFestive = ''; try { savedFestive = localStorage.getItem(FESTIVE_KEY) || ''; } catch (e) {}
     var now = new Date();
@@ -39,7 +44,7 @@
     else if (q === '0') active = false;
     else if (savedFestive === '1') active = true;
     else if (savedFestive === '0') active = false;
-    else active = inSeason;
+    else active = false;
 
     // До 31 декабря — «наступающий», 1–13 января — «с Новым», с 14 января — «со старым».
     var phase = month === 12 ? 'before' : (day <= 13 ? 'new' : 'old');
@@ -51,7 +56,6 @@
     var list = messages[phase];
     var index = 0;
 
-    function festiveOn() { return document.documentElement.getAttribute('data-festive') === '1'; }
     function updateNewYearButtons() {
       var on = festiveOn();
       document.querySelectorAll('[data-newyear-toggle]').forEach(function (b) {
@@ -76,8 +80,8 @@
       });
       document.body.appendChild(badge);
     }
-    function enableFestive() { document.documentElement.setAttribute('data-festive', '1'); injectFestiveCSS(); makeBadge(); updateNewYearButtons(); }
-    function disableFestive() { document.documentElement.removeAttribute('data-festive'); var badge = document.querySelector('.ny-badge'); if (badge) badge.remove(); updateNewYearButtons(); }
+    function enableFestive() { document.documentElement.setAttribute('data-festive', '1'); injectFestiveCSS(); makeBadge(); updateNewYearButtons(); try { if (window.cpSnowApply) window.cpSnowApply(); } catch (e) {} }
+    function disableFestive() { document.documentElement.removeAttribute('data-festive'); var badge = document.querySelector('.ny-badge'); if (badge) badge.remove(); updateNewYearButtons(); try { if (window.cpSnowApply) window.cpSnowApply(); } catch (e) {} }
     window.cpFestiveOn = festiveOn;
     window.cpUpdateNewYearButtons = updateNewYearButtons;
     window.cpFestiveApply = function (on) { if (on) enableFestive(); else disableFestive(); };
