@@ -1,4 +1,5 @@
 <!doctype html>
+
 <html lang="ru">
 <head>
 <meta charset="utf-8">
@@ -42,6 +43,11 @@
 [data-accent="amber"][data-theme="light"]{--bg:#fdf3e3;--card:#ffffff;--tx:#3d2a10;--mut:#7a5c34;--ac:#b45309;--ac2:#92400e;--ac-rgb:180,83,9;--btn1:#b45309;--btn2:#92400e;--cta:#be123c;--bd:#f0ddb8;--bd2:#e3c48c;--bad:#dc2626;--in:#ffffff;--in2:#fdf8ee;--ok:#059669;--warn:#b45309;--warn-bg:rgba(245,158,11,.14);--bad-bg:rgba(220,38,38,.10);--ring:rgba(180,83,9,.22);--glow:0 4px 14px rgba(180,83,9,.16);--shadow:0 6px 18px rgba(32,29,43,.08);--g1:rgba(180,83,9,.07);--g2:rgba(244,63,94,.05)}
 [data-accent="rose"]{--bg:#1a0810;--card:#240d16;--tx:#f9eaee;--mut:#c79aa8;--ac:#f43f5e;--ac2:#fb7185;--ac-rgb:244,63,94;--btn1:#e11d48;--btn2:#be123c;--cta:#fb7185;--bd:#3d1824;--bd2:#522133;--bad:#f87171;--in:#17070d;--in2:#100509;--ok:#34d399;--warn:#fbbf24;--warn-bg:rgba(251,191,36,.12);--bad-bg:rgba(248,113,113,.12);--ring:rgba(244,63,94,.35);--glow:0 0 18px rgba(244,63,94,.35);--shadow:0 8px 24px rgba(20,4,10,.55);--g1:rgba(244,63,94,.16);--g2:rgba(251,113,133,.07)}
 [data-accent="rose"][data-theme="light"]{--bg:#fff1f3;--card:#ffffff;--tx:#3d1620;--mut:#8a4a5a;--ac:#be123c;--ac2:#9f1239;--ac-rgb:190,18,60;--btn1:#be123c;--btn2:#9f1239;--cta:#e11d48;--bd:#f2ccd5;--bd2:#e8aebc;--bad:#dc2626;--in:#ffffff;--in2:#fff7f8;--ok:#059669;--warn:#b45309;--warn-bg:rgba(245,158,11,.14);--bad-bg:rgba(220,38,38,.10);--ring:rgba(190,18,60,.22);--glow:0 4px 14px rgba(190,18,60,.16);--shadow:0 6px 18px rgba(32,29,43,.08);--g1:rgba(190,18,60,.07);--g2:rgba(244,63,94,.05)}
+/* Инструменты skin (как калькулятор/ТТК) */
+html[data-skin="tools"]{--bg:#0c1014;--bg2:#0f141a;--card:#141a20;--card2:#10161c;--tx:#e8edf2;--mut:#8a98a6;--ac:#f59e0b;--ac2:#fbbf24;--ac-rgb:245,158,11;--bd:rgba(255,176,72,.14);--in:rgba(255,255,255,.04);--ok:#4ade80;--warn:#fbbf24;--err:#fb7185;--glow:rgba(245,158,11,.12);--bg-grad:radial-gradient(circle at 15% -10%,rgba(245,158,11,.10) 0%,transparent 40%),radial-gradient(circle at 85% 0%,rgba(56,189,248,.06) 0%,transparent 35%);--btn1:#f59e0b;--btn2:#d97706;--cta:#f59e0b;--line:rgba(255,176,72,.16);--panel:#12181e}
+html[data-skin="tools"] body{background:var(--bg);background-image:linear-gradient(180deg,rgba(245,158,11,.03),transparent 22%),var(--bg-grad)}
+html[data-skin="tools"] .card,html[data-skin="tools"] .db-tile.card,html[data-skin="tools"] .db-card{background:linear-gradient(180deg,rgba(255,176,72,.03),transparent 18%),var(--card);border-color:rgba(255,176,72,.16)}
+html[data-skin="tools"] .navbtn.on,html[data-skin="tools"] .navbtn:hover{border-color:rgba(245,158,11,.35)}
 [data-accent="cyan"]{--bg:#041418;--card:#082026;--tx:#e5f7fa;--mut:#8eb8c2;--ac:#06b6d4;--ac2:#22d3ee;--ac-rgb:6,182,212;--btn1:#0891b2;--btn2:#0e7490;--cta:#e11d48;--bd:#123842;--bd2:#1a4d59;--bad:#f87171;--in:#051216;--in2:#030c0f;--ok:#34d399;--warn:#fbbf24;--warn-bg:rgba(251,191,36,.12);--bad-bg:rgba(248,113,113,.12);--ring:rgba(6,182,212,.35);--glow:0 0 18px rgba(6,182,212,.35);--shadow:0 8px 24px rgba(2,10,14,.55);--g1:rgba(6,182,212,.16);--g2:rgba(244,63,94,.07)}
 [data-accent="cyan"][data-theme="light"]{--bg:#ecfbfd;--card:#ffffff;--tx:#10363d;--mut:#3f707a;--ac:#0e7490;--ac2:#155e75;--ac-rgb:14,116,144;--btn1:#0e7490;--btn2:#155e75;--cta:#be123c;--bd:#c7e6ec;--bd2:#a3d4de;--bad:#dc2626;--in:#ffffff;--in2:#f2fcfd;--ok:#059669;--warn:#b45309;--warn-bg:rgba(245,158,11,.14);--bad-bg:rgba(220,38,38,.10);--ring:rgba(14,116,144,.22);--glow:0 4px 14px rgba(14,116,144,.16);--shadow:0 6px 18px rgba(32,29,43,.08);--g1:rgba(14,116,144,.07);--g2:rgba(244,63,94,.05)}
 [data-accent="lime"]{--bg:#0f1406;--card:#17200a;--tx:#f0f7e2;--mut:#a9bc86;--ac:#84cc16;--ac2:#a3e635;--ac-rgb:132,204,22;--btn1:#65a30d;--btn2:#4d7c0f;--cta:#e11d48;--bd:#2a3814;--bd2:#3a4d1c;--bad:#f87171;--in:#0d1205;--in2:#090d04;--ok:#34d399;--warn:#fbbf24;--warn-bg:rgba(251,191,36,.12);--bad-bg:rgba(248,113,113,.12);--ring:rgba(132,204,22,.35);--glow:0 0 18px rgba(132,204,22,.35);--shadow:0 8px 24px rgba(8,12,2,.55);--g1:rgba(132,204,22,.16);--g2:rgba(244,63,94,.07)}
@@ -326,8 +332,8 @@ a.navi{text-decoration:none}
 .tb-actions{display:flex;align-items:center;gap:4px;flex:none}
 .tb-actions .ghost{display:inline-flex;align-items:center;gap:6px;padding:7px 9px;border-radius:9px;line-height:1}
 .tb-actions .avb{padding:3px 6px}
-.content{width:100%;max-width:1220px;margin:0 auto;padding:16px clamp(14px,3vw,28px) 56px}
-.tabs{width:100%;max-width:1220px;margin:0 auto;padding:14px clamp(14px,3vw,28px) 0}
+.content{width:100%;max-width:none;margin:0;padding:16px clamp(14px,2.4vw,28px) 56px}
+.tabs{width:100%;max-width:none;margin:0;padding:14px clamp(14px,2.4vw,28px) 0}
 .mob{display:none}
 
 /* ===== Дашборд ===== */
@@ -1782,12 +1788,14 @@ body.map-lock{overflow:hidden}
 .db-tile[hidden]{display:none!important}
 .db-tile:active{cursor:grabbing}
 .db-tile.dragging{opacity:.3;transform:scale(.97);box-shadow:none}
-.db-tile.drop-target{border-color:var(--ac);box-shadow:0 0 0 2px rgba(var(--ac-rgb),.35);transform:translateY(3px)}
-.db-tile-bar{position:absolute;top:9px;right:9px;z-index:6;display:flex;gap:4px;opacity:.35;transition:opacity .18s}
-.db-tile:hover .db-tile-bar{opacity:1}
-.db-tile-bar button{width:26px;height:26px;min-height:0;padding:0;display:grid;place-items:center;border:1px solid var(--bd);border-radius:6px;background:var(--in);color:var(--mut)}
+.db-tile.drop-target{border-color:rgba(var(--ac-rgb),.25);box-shadow:none}
+.db-tile-placeholder{border:2px dashed rgba(var(--ac-rgb),.55);background:rgba(var(--ac-rgb),.06);border-radius:14px;min-height:72px;transition:all .18s ease;box-sizing:border-box}
+.db-tile-bar{position:absolute;top:6px;right:6px;z-index:6;display:flex;gap:4px;opacity:0;transition:opacity .18s;pointer-events:none}
+.db-tile:hover .db-tile-bar,.db-tile:focus-within .db-tile-bar{opacity:.9;pointer-events:auto}
+.db-tile-bar button{width:24px;height:24px;min-height:0;padding:0;display:grid;place-items:center;border:1px solid var(--bd);border-radius:6px;background:color-mix(in srgb,var(--card) 85%,transparent);color:var(--mut);backdrop-filter:blur(4px)}
 .db-tile-bar button:hover{color:var(--tx);border-color:var(--ac);background:rgba(var(--ac-rgb),.12)}
 .db-grip{cursor:grab}.db-grip:active{cursor:grabbing}
+.db-tile>.card>.top,.db-tile>.top,.db-tile>h2,.db-tile>h3,.db-tile .card>.top,.db-tile .card>h2,.db-tile .card>h3{padding-right:28px}
 /* Ручки ресайза: невидимые зоны по краям/углам, тянуть можно с любой стороны */
 .db-rz{position:absolute;z-index:4;touch-action:none;background:transparent}
 .db-rz-e,.db-rz-w{top:14px;bottom:14px;width:9px}
@@ -1804,7 +1812,7 @@ body.map-lock{overflow:hidden}
 .db-rz-sw{bottom:-5px;left:-5px;cursor:nesw-resize}
 .db-tile.resizing{transition:none!important;user-select:none;z-index:6;box-shadow:0 0 0 2px rgba(var(--ac-rgb),.35)}
 .db-tile .db-card-head{padding-right:62px}
-/* ??????? ??????? ?????? */
+/* фиксы плиток и темы */
 .db-tile > h2, .db-tile > h3, .db-tile .card > h2, .db-tile .card > h3{color:var(--ac2)}
 .db-tile.card{border-top:2px solid rgba(var(--ac-rgb),.35)}
 .db-tile .card{border-top:2px solid rgba(var(--ac-rgb),.25)}
@@ -3472,6 +3480,13 @@ const setAccent = a => {
   else document.documentElement.dataset.accent = pick;
   try { localStorage.setItem('cp_accent', pick); } catch (e) {}
 };
+const TOOL_TABS = new Set(['maps','calc','ttk','builds','tierlists','catalog']);
+function applyToolSkin(){
+  let manual = false;
+  try { manual = localStorage.getItem('cp_skin') === 'tools'; } catch(e){}
+  const auto = TOOL_TABS.has(typeof tab !== 'undefined' ? tab : '');
+  document.documentElement.dataset.skin = (manual || auto) ? 'tools' : '';
+}
 const setTheme = t => {
   document.documentElement.dataset.theme = t;
   try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
@@ -3794,7 +3809,9 @@ async function ensureQuestBadges(clanId, questRows) {
     const rewardMap = {
       matches_10: { badge_key:'quest_matches_10', title:'На ходу', icon:'🏃', frame:'blue' },
       wins_5:      { badge_key:'quest_wins_5',      title:'Победный', icon:'🏆', frame:'gold' },
-      kills_150:   { badge_key:'quest_kills_150',   title:'Огонь',    icon:'🔥', frame:'violet' }
+      kills_150:   { badge_key:'quest_kills_150',   title:'Огонь',    icon:'🔥', frame:'violet' },
+      assists_120:{ badge_key:'quest_assists_120',  title:'Поддержка', icon:'🤝', frame:'blue' },
+      players_20: { badge_key:'quest_players_20',   title:'Команда',   icon:'👥', frame:'silver' }
     };
     const haveR = await sb.from('player_badges').select('player_id,badge_key').eq('clan_id', clanId).in('player_id', ids);
     const have = new Set((haveR.data || []).map(b => b.player_id + ':' + b.badge_key));
@@ -3851,7 +3868,7 @@ async function viewQuests() {
         <div class="qsum-i"><span>ВЫПОЛНЕНО</span><b>${done} / ${rows.length || 0}</b></div>
         <div class="qsum-i"><span>ДО СБРОСА</span><b>${daysLeft} дн.</b></div>
       </div>${tileResize()}</section>
-      <section class="db-tile" data-tile="actions" draggable="true" style="grid-column:span 12">${tileBar()}<div class="card" style="margin:0"><div class="top" style="margin-bottom:8px"><h3 style="margin:0">Как закрывать квесты</h3><span class="chip ${done >= rows.length && rows.length ? 'ok' : ''}">${done >= rows.length && rows.length ? 'Неделя закрыта' : 'В работе'}</span></div><p class="mut" style="margin:0 0 10px">${nextHint}</p><div class="row" style="gap:8px;flex-wrap:wrap"><button id="q_match">Записать бой</button><button class="ghost" id="q_history">История боёв</button><button class="ghost" id="q_rating">Рейтинг</button></div></div>${tileResize()}</section>
+      <section class="db-tile" data-tile="actions" draggable="true" style="grid-column:span 12">${tileBar()}<div class="card" style="margin:0"><div class="top" style="margin-bottom:8px"><h3 style="margin:0">Как закрывать квесты</h3><span class="chip ${done >= rows.length && rows.length ? 'ok' : ''}">${done >= rows.length && rows.length ? 'Неделя закрыта' : 'В работе'}</span></div><p class="mut" style="margin:0 0 10px">${nextHint}</p><div class="row" style="gap:8px;flex-wrap:wrap">${can('match') ? '<button id="q_match">Записать бой</button>' : ''}<button class="ghost" id="q_history">История боёв</button><button class="ghost" id="q_rating">Рейтинг</button></div></div>${tileResize()}</section>
       <section class="db-tile" data-tile="list" draggable="true" style="grid-column:span 12">${tileBar()}<div class="quest-grid">${cards}</div>${tileResize()}</section>
     </div>`;
   initTiles(body.querySelector('#quests_tiles'), 'quests');
@@ -4133,6 +4150,7 @@ async function viewPulse() {
 }
 
 function render() {
+  applyToolSkin();
   if (!clan) return renderHub();
   const tabs = [['dash', 'Дашборд'], ['quests', 'Квесты недели'], ['clan', 'Клан'], ['rating', 'Рейтинг']];
   if (can('match')) tabs.push(['match', 'Новый бой']);
@@ -4151,6 +4169,7 @@ function render() {
 }
 
 function renderHub() {
+  applyToolSkin();
   const tabs = [['search', 'Поиск клана'], ['myapps', 'Мои заявки'], ['maps', 'Карты'], ['calc', 'Калькулятор сборки'], ['ttk', 'Калькулятор ТТК'], ['builds', 'Сборки сообщества'], ['tierlists', 'Конструктор тир-листов'], ['start', 'Создать клан'], ['catalog', 'Каталог снаряжения'], ['global', 'Глобальный чат'], ['dm', 'Сообщения'], ['notifs', 'Уведомления'], ['profile', 'Профиль'], ['siteprefs', 'Настройки сайта']];
   if (isAdmin) tabs.push(['admin', 'Модерация']);
   if (!tabs.some(t => t[0] === tab)) tab = 'search';
@@ -4216,6 +4235,7 @@ async function viewSiteSettings() {
     + '<button class="ghost" data-snow-toggle' + (nyOn ? '' : ' disabled style="opacity:.45;cursor:not-allowed" title="Сначала включите зимнюю тему"') + '>❄ <span style="margin-left:6px">Снег: ' + (snowOn ? 'вкл' : 'выкл') + '</span></button>'
     + '<button class="ghost" data-newyear-toggle>🎄 <span style="margin-left:6px">Новогодняя тема: ' + (nyOn ? 'вкл' : 'выкл') + '</span></button>'
     + '<button class="ghost" data-sfx-toggle>' + (sfxOn ? ICONS.sound : ICONS.mute) + ' <span style="margin-left:6px">Звуки кнопок: ' + (sfxOn ? 'вкл' : 'выкл') + '</span></button>'
+    + '<button class="ghost" data-toolskin-toggle>🛠 <span style="margin-left:6px">Тема «Инструменты»: ' + ((localStorage.getItem('cp_skin')==='tools') ? 'вкл' : 'выкл') + '</span></button>'
     + '<button class="ghost" data-perf-toggle>⚡ <span style="margin-left:6px">Лёгкий режим: ' + (PERF.light() ? 'вкл' : 'выкл') + '</span></button>'
     + '</div><p class="mut" style="font-size:12px;margin:10px 0 0">Лёгкий режим отключает анимации, тени и эффекты — помогает на слабых ПК и телефонах.</p></div>'
     + '<div class="card db-tile" data-tile="site_account" style="grid-column:span 12"><h3 style="margin:0 0 6px">Аккаунт и связи</h3><div class="row" style="flex-wrap:wrap">'
@@ -4233,6 +4253,12 @@ async function viewSiteSettings() {
   body.querySelectorAll('[data-perf-toggle]').forEach(b => b.onclick = () => { PERF.toggle(); });
   body.querySelectorAll('[data-snow-toggle]').forEach(b => b.onclick = () => { if (b.disabled) return; if (typeof cpSnowToggle === 'function') cpSnowToggle(); viewSiteSettings(); });
   body.querySelectorAll('[data-newyear-toggle]').forEach(b => b.onclick = () => { if (typeof cpFestiveToggle === 'function') cpFestiveToggle(); viewSiteSettings(); });
+  body.querySelectorAll('[data-toolskin-toggle]').forEach(b => b.onclick = () => {
+    const on = localStorage.getItem('cp_skin') === 'tools';
+    try { localStorage.setItem('cp_skin', on ? '' : 'tools'); } catch(e){}
+    applyToolSkin();
+    viewSiteSettings();
+  });
   const color = body.querySelector('[data-custom-color]');
   if (color) color.oninput = e => { applyCustom(e.target.value); body.querySelectorAll('[data-accent]').forEach(x => x.classList.toggle('on', false)); };
 
@@ -4671,8 +4697,14 @@ async function viewClanCard(cid, backFn) {
     leaderName = owner ? (owner.display_name || '') : '';
     if (!mt.error && mt.count != null) matchesCount = mt.count;
   } else {
-    const cnt = await sb.from('players').select('id', { count: 'exact', head: true }).eq('clan_id', cid).eq('active', true);
+    const [cnt, mt, ownRow] = await Promise.all([
+      sb.from('players').select('id', { count: 'exact', head: true }).eq('clan_id', cid).eq('active', true),
+      sb.from('matches').select('id', { count: 'exact', head: true }).eq('clan_id', cid),
+      c.owner_id ? sb.from('profiles').select('nickname').eq('user_id', c.owner_id).maybeSingle() : Promise.resolve({data:null})
+    ]);
     if (!cnt.error && cnt.count != null) { c.roster_size = cnt.count; memberCount = cnt.count; }
+    if (!mt.error && mt.count != null) matchesCount = mt.count;
+    if (ownRow && ownRow.data && ownRow.data.nickname) leaderName = ownRow.data.nickname;
   }
   const slots = Number(c.open_slots || 0);
   const roster = Number(c.roster_size ?? memberCount ?? 0);
@@ -4712,11 +4744,11 @@ async function viewClanCard(cid, backFn) {
       <section class="db-tile" data-tile="stats" draggable="true" style="grid-column:span 12">
         ${tileBar()}
         <div class="pg-kpis" style="margin:0">
-          <div class="pg-kpi" style="border-bottom:2px solid var(--ac)"><span>? ???????</span><b style="color:var(--ac2)">${esc(String(roster))}</b></div>
-          <div class="pg-kpi" style="border-bottom:2px solid ${slots ? 'var(--ok)' : 'var(--mut)'}"><span>????????? ????</span><b style="color:${slots ? 'var(--ok)' : 'var(--mut)'}">${esc(String(slots))}</b></div>
-          <div class="pg-kpi" style="border-bottom:2px solid var(--warn)"><span>???????</span><b style="font-size:18px;color:var(--warn)">${fact}</b></div>
-          <div class="pg-kpi" style="border-bottom:2px solid ${c.verified_tier ? 'var(--ok)' : 'var(--mut)'}"><span>??????</span><b style="font-size:18px;color:${c.verified_tier ? 'var(--ok)' : 'var(--mut)'}">${esc(ver)}</b></div>
-          ${matchesCount != null ? `<div class="pg-kpi" style="border-bottom:2px solid #f87171"><span>???? ? ????</span><b style="color:#f87171">${esc(String(matchesCount))}</b></div>` : ''}
+          <div class="pg-kpi" style="border-bottom:2px solid var(--ac)"><span>В составе</span><b style="color:var(--ac2)">${esc(String(roster))}</b></div>
+          <div class="pg-kpi" style="border-bottom:2px solid ${slots ? 'var(--ok)' : 'var(--mut)'}"><span>Свободных мест</span><b style="color:${slots ? 'var(--ok)' : 'var(--mut)'}">${esc(String(slots))}</b></div>
+          <div class="pg-kpi" style="border-bottom:2px solid var(--warn)"><span>Фракция</span><b style="font-size:18px;color:var(--warn)">${fact}</b></div>
+          <div class="pg-kpi" style="border-bottom:2px solid ${c.verified_tier ? 'var(--ok)' : 'var(--mut)'}"><span>Статус</span><b style="font-size:18px;color:${c.verified_tier ? 'var(--ok)' : 'var(--mut)'}">${esc(ver)}</b></div>
+          ${matchesCount != null ? `<div class="pg-kpi" style="border-bottom:2px solid #f87171"><span>Боёв в базе</span><b style="color:#f87171">${esc(String(matchesCount))}</b></div>` : ''}
         </div>
         ${tileResize()}
       </section>
@@ -4975,7 +5007,7 @@ const attachMenu = (host, onSend, allowTactic) => {
   const attach = document.createElement('div'); attach.className = 'attach-menu'; attach.hidden = true; host.appendChild(attach);
   const media = document.createElement('div'); media.className = 'attach-menu media-menu align-right'; media.hidden = true; host.appendChild(media);
   let gifTimer = null;
-  const close = () => { attach.hidden = true; media.hidden = true; };
+  const close = () => { attach.hidden = true; media.hidden = true; media.dataset.active=''; attach.dataset.active=''; };
 
   const GIF_MOODS = [
     ['Тренды', ''], ['Избранное', '__fav__'], ['Смешное', 'funny'], ['Радость', 'happy'], ['Грусть', 'sad'],
@@ -5057,7 +5089,7 @@ const attachMenu = (host, onSend, allowTactic) => {
     const body = media.querySelector('.attach-body'); if (!body) return;
     if (name === 'emoji') renderEmojiPane(body); else renderGifPane(body);
   };
-  const openMedia = name => {
+  const openMedia = name => { media.dataset.active = name || 'gif';
     if (!media.children.length) {
       media.innerHTML = `<div class="attach-tabs">
         <button type="button" data-pane="gif">🎞 GIF</button>
@@ -5070,7 +5102,14 @@ const attachMenu = (host, onSend, allowTactic) => {
     setMediaTab(name || 'gif');
   };
   host.querySelectorAll('[data-pane="gif"],[data-pane="emoji"]').forEach(b => {
-    b.onclick = e => { e.stopPropagation(); if (!media.hidden && media.querySelector('.attach-tabs .on')?.dataset.pane === b.dataset.pane) return close(); openMedia(b.dataset.pane); };
+    b.onclick = e => {
+      e.stopPropagation();
+      const want = b.dataset.pane;
+      const active = (!media.hidden && (media.querySelector('.attach-tabs .on')?.dataset.pane || media.dataset.active));
+      if (active === want) return close();
+      openMedia(want);
+      media.dataset.active = want;
+    };
     if (b.dataset.pane === 'emoji') {
       const emojiPool = '😀😃😄😁😆😅😂🤣😊😇🙂🙃😉😌😍🥰😘😋😎🤩🥳🤔😏😴🤯😱🤗🫡🤠🥸😈👻🤖👽💀'.match(/\p{Extended_Pictographic}/gu) || ['😀'];
       const base = b.textContent || '😀';
@@ -5135,11 +5174,35 @@ const attachMenu = (host, onSend, allowTactic) => {
     if (!clan || !sb) { body.innerHTML = '<div class="attach-pane"><p class="mut" style="font-size:12px">Опросы доступны в чате клана.</p></div>'; return; }
     body.innerHTML = `<div class="attach-pane"><h4>Новый опрос</h4>
       <div class="fld" style="margin-bottom:8px"><span>Вопрос</span><input id="cpollq" maxlength="140" placeholder="О чём голосуем?"></div>
-      <div class="fld" style="margin-bottom:8px"><span>Варианты (по одному в строке)</span><textarea id="cpollopts" rows="4" placeholder="Вариант 1\nВариант 2"></textarea></div>
+      <div class="fld" style="margin-bottom:6px"><span>Варианты</span>
+        <div id="cpollopts" style="display:flex;flex-direction:column;gap:6px"></div>
+      </div>
+      <div class="row" style="gap:8px;margin-bottom:10px"><button type="button" class="ghost sm" id="cpolladd">+ Добавить вариант</button><span class="mut" style="font-size:12px" id="cpollhint"></span></div>
       <button class="go" id="cpollsend">📊 Создать опрос</button><div class="mut attach-hint">Опрос появится во вкладке «Опросы».</div></div>`;
+    const wrap = body.querySelector('#cpollopts');
+    const hint = body.querySelector('#cpollhint');
+    const paint = () => {
+      const rows = [...wrap.querySelectorAll('.cpoll-opt')];
+      rows.forEach((row, i) => {
+        const inp = row.querySelector('input'); if(inp) inp.placeholder = 'Вариант ' + (i+1);
+        const del = row.querySelector('[data-del]'); if(del) del.style.visibility = rows.length > 2 ? 'visible' : 'hidden';
+      });
+      if(hint) hint.textContent = rows.length + '/8';
+    };
+    const addOpt = (val='') => {
+      if(wrap.querySelectorAll('.cpoll-opt').length >= 8) return;
+      const row = document.createElement('div'); row.className='cpoll-opt'; row.style.cssText='display:flex;gap:6px;align-items:center';
+      row.innerHTML = `<input maxlength="80" value="${escAttr(val)}" placeholder="Вариант" style="flex:1;min-width:0"><button type="button" class="ghost sm" data-del aria-label="Удалить вариант" title="Удалить" style="padding:4px 8px;min-height:32px">✕</button>`;
+      row.querySelector('[data-del]').onclick = () => { if(wrap.querySelectorAll('.cpoll-opt').length <= 2) return; row.remove(); paint(); };
+      const inp = row.querySelector('input');
+      inp.addEventListener('keydown', e => { if(e.key==='Enter'){ e.preventDefault(); const rows=[...wrap.querySelectorAll('.cpoll-opt input')]; const idx=rows.indexOf(inp); if(rows[idx+1]) rows[idx+1].focus(); else { addOpt(); const n=[...wrap.querySelectorAll('.cpoll-opt input')]; (n[n.length-1]||n[0]).focus(); } } });
+      wrap.appendChild(row); paint();
+    };
+    addOpt(''); addOpt('');
+    body.querySelector('#cpolladd').onclick = () => { addOpt(''); const ins=[...wrap.querySelectorAll('.cpoll-opt input')]; (ins[ins.length-1]||{}).focus?.(); };
     body.querySelector('#cpollsend').onclick = async () => {
       const question = (body.querySelector('#cpollq').value || '').trim();
-      const options = (body.querySelector('#cpollopts').value || '').split('\n').map(s => s.trim()).filter(Boolean).slice(0, 8);
+      const options = [...wrap.querySelectorAll('.cpoll-opt input')].map(i => (i.value||'').trim()).filter(Boolean).slice(0, 8);
       if (!question) return alert('Введи вопрос');
       if (options.length < 2) return alert('Нужно минимум 2 варианта');
       const { error } = await sb.from('clan_polls').insert({ clan_id: clan.id, question, options, created_by: user.id, status: 'active' });
@@ -5797,8 +5860,17 @@ async function viewAdmin() {
     _wrapAdminTiles();
     bindFeedbackAdminEvents(); return;
   }
+  let tierOnly = [];
+  try {
+    const tr = await sb.from('clans').select('id,name,tier,verified_tier,owner_id,updated_at').not('tier','is',null).is('verified_tier',null).order('updated_at',{ascending:false}).limit(50);
+    if (!tr.error) {
+      const pendingIds = new Set((data||[]).map(v => v.clan_id || v.clanId));
+      tierOnly = (tr.data||[]).filter(c => c.tier && !pendingIds.has(c.id));
+    }
+  } catch (_) {}
+  const tierOnlyCard = tierOnly.length ? '<div class="card" style="margin-top:14px"><div class="top"><h2 style="margin:0">Тир указан в профиле, но заявки нет</h2><span class="mut" style="font-size:12px">Проверьте эти кланы</span></div><div class="wrap"><table><tr><th>Клан</th><th>Тир в профиле</th><th>Статус</th></tr>' + tierOnly.map(c => '<tr><td>'+esc(c.name||c.id)+'</td><td>'+esc(c.tier||'—')+'</td><td class="mut">Нет заявки на верификацию</td></tr>').join('') + '</table></div></div>' : '';
   const urls = await Promise.all(data.map(v => sb.storage.from('verification-proofs').createSignedUrl(v.proof_path, 900)));
-  body.innerHTML = adminInspectCard + feedbackCard + metricsCard + errorsCard + reportsCard + (data.length ? data.map((v, i) => { const u = urls[i].data && urls[i].data.signedUrl; return `<div class="card">
+  body.innerHTML = adminInspectCard + feedbackCard + metricsCard + errorsCard + reportsCard + tierOnlyCard + (data.length ? data.map((v, i) => { const u = urls[i].data && urls[i].data.signedUrl; return `<div class="card">
     <h2>${esc(v.clan_name)} · тир ${v.requested_tier}</h2>
     <p class="mut">Название в игре: ${esc(v.ingame_name || '—')}${v.note ? ' · ' + esc(v.note) : ''}</p>
     ${u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer"><img src="${esc(u)}" alt="" style="max-width:100%;border-radius:8px"></a>` : '<p class="err">Скриншот не загрузился</p>'}
@@ -5929,7 +6001,7 @@ const AUDIT = { member_joined: 'Вступил в клан', member_removed: 'У
 const auditRank = k => CLAN_RANKS[k] || k || '—';
 const auditRole = k => ROLE[k] || k || '—';
 
-let statGroup = 'day', statPeriod = 30;
+let statGroup = 'day', statPeriod = 30, statSeasonRange = null;
 let cmpSeasonA = '', cmpSeasonB = '';
 function downloadCsv(filename, header, rows) {
   const cell = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
@@ -5940,11 +6012,16 @@ function downloadCsv(filename, header, rows) {
 }
 async function viewStats() {
   const body = document.getElementById('body');
-  const since = statPeriod ? new Date(Date.now() - statPeriod * 864e5).toISOString() : '1970-01-01T00:00:00Z';
+  const seasonOverride = (typeof statSeasonRange !== 'undefined' && statSeasonRange && statSeasonRange.from) ? statSeasonRange : null;
+  const since = seasonOverride ? seasonOverride.from : (statPeriod ? new Date(Date.now() - statPeriod * 864e5).toISOString() : '1970-01-01T00:00:00Z');
+  const until = seasonOverride && seasonOverride.to ? seasonOverride.to : null;
+  let msQ = sb.from('matches').select('id,played_at,result,place,mode,extra').eq('clan_id', clan.id).gte('played_at', since);
+  let stQ = sb.from('match_stats').select('player_id,kills,deaths,assists,score,matches!inner(id,played_at,mode,extra)')
+      .eq('clan_id', clan.id).eq('confirmed', true).gte('matches.played_at', since);
+  if (until) { msQ = msQ.lte('played_at', until); stQ = stQ.lte('matches.played_at', until); }
   const [ms, st, pl] = await Promise.all([
-    sb.from('matches').select('id,played_at,result,place,mode,extra').eq('clan_id', clan.id).gte('played_at', since),
-    sb.from('match_stats').select('player_id,kills,deaths,assists,score,matches!inner(id,played_at,mode,extra)')
-      .eq('clan_id', clan.id).eq('confirmed', true).gte('matches.played_at', since),
+    msQ,
+    stQ,
     sb.from('players').select('id,nick,joined_at').eq('clan_id', clan.id).eq('active', true)
   ]);
   const err = ms.error || st.error || pl.error;
@@ -6089,18 +6166,23 @@ async function viewStats() {
     + rows('Больше всего помощи', vals.filter(a => a.n).sort((a, b) => b.ast - a.ast).slice(0, 3).map(a => ({ name: a.nick, value: a.ast + ' П' })))
     + rows('Лучшая явка', vals.filter(a => a.tot >= 2).sort((a, b) => b.n / b.tot - a.n / a.tot).slice(0, 3).map(a => ({ name: a.nick, value: Math.round(a.n / a.tot * 100) + '%' })))
     + rows('Лучший новичок', newcomers);
-  const bp = (v, l) => `<button class="ghost ${statPeriod === v ? 'on' : ''}" data-sp="${v}">${l}</button>`;
+  const bp = (v, l) => `<button class="ghost ${(!statSeasonRange && statPeriod === v) ? 'on' : ''}" data-sp="${v}">${l}</button>`;
   const bg = (v, l) => `<button class="ghost ${statGroup === v ? 'on' : ''}" data-sg="${v}">${l}</button>`;
   const season = seasonRange(new Date());
-  let seasonRows = [], hall = [], curSeason = null;
+  let seasonRows = [], hall = [], curSeason = null, activeSeason = null;
   try {
-    const cs = await sb.from('clan_seasons').select('*').eq('clan_id', clan.id).eq('name', season.name).maybeSingle();
-    curSeason = cs.data || null;
-    const [sr, hr] = await Promise.all([
-      curSeason ? sb.from('clan_season_results').select('*,players(nick)').eq('clan_id', clan.id).eq('season_id', curSeason.id).order('rank', { ascending: true }).limit(20) : Promise.resolve({ data: [] }),
-      sb.from('clan_seasons').select('*').eq('clan_id', clan.id).order('starts_at', { ascending: false }).limit(8)
+    const [cs, hr, ar] = await Promise.all([
+      sb.from('clan_seasons').select('*').eq('clan_id', clan.id).eq('name', season.name).maybeSingle(),
+      sb.from('clan_seasons').select('*').eq('clan_id', clan.id).order('starts_at', { ascending: false }).limit(12),
+      sb.from('clan_seasons').select('*').eq('clan_id', clan.id).eq('status','active').order('starts_at',{ascending:false}).limit(1).maybeSingle()
     ]);
-    seasonRows = sr.data || []; hall = hr.data || [];
+    curSeason = cs.data || null;
+    hall = hr.data || [];
+    activeSeason = ar.data || (hall.find(s=>s.status==='active') || null);
+    const showSeason = activeSeason || curSeason;
+    const sr = showSeason ? await sb.from('clan_season_results').select('*,players(nick)').eq('clan_id', clan.id).eq('season_id', showSeason.id).order('rank', { ascending: true }).limit(20) : { data: [] };
+    seasonRows = sr.data || [];
+    if (showSeason) curSeason = showSeason;
   } catch (_) {}
   // Прогресс игроков: первая половина боёв против второй.
   const nickOf = id => (pl.data.find(p => p.id === id) || {}).nick || '—';
@@ -6130,9 +6212,14 @@ async function viewStats() {
     <div class="row"><label class="fld" style="flex:1"><span>Сезон A</span><select id="cmp_a">${seasonOpts}</select></label><label class="fld" style="flex:1"><span>Сезон B</span><select id="cmp_b">${seasonOpts}</select></label></div>
     <div id="season_compare_body" class="wrap"><p class="mut">Выбери два сезона для сравнения.</p></div>
     <h3 style="font-size:14px;margin:14px 0 8px">Прогресс игроков (K/D: первая половина → вторая)</h3>${progressRows}${tileResize()}</section>`;
-  const seasonCard = `<section class="db-tile card" data-tile="season" draggable="true" style="grid-column:span 12">${tileBar()}<div class="top"><h3>Сезон ${esc(season.name)}</h3><div class="mut">${season.start} — ${season.end}</div></div><p class="mut">Косметические награды по итогам сезона. Роли не меняются автоматически.</p>${seasonRows.length?`<div class="wrap"><table><tr><th>#</th><th>Игрок</th><th>Очки</th><th>MVP</th><th>Награда</th></tr>${seasonRows.map(r=>`<tr><td>${r.rank||''}</td><td>${esc((r.players&&r.players.nick)||r.nick||'—')}</td><td>${r.score||0}</td><td>${r.mvp_count||0}</td><td>${esc(r.reward||'')}</td></tr>`).join('')}</table></div>`:'<p class="mut">Итоги сезона ещё не зафиксированы.</p>'}<div class="row" style="margin-top:10px">${canEdit()?'<button class="ghost" id="season_finalize">Зафиксировать сезон</button>':''}</div><h4 style="margin-top:14px">Зал славы</h4>${hall.length?hall.map(h=>`<div class="rowline"><span><b>${esc(h.name)}</b> <span class="mut">${esc(h.starts_at||'')}—${esc(h.ends_at||'')}</span></span><span class="mut">${esc(h.status||'')}</span></div>`).join(''):'<p class="mut">Пока нет закрытых сезонов.</p>'}<${tileResize()}</section>`;
-body.innerHTML = pgHead('Аналитика', 'Динамика боёв, винрейт и эффективность игроков.',
-      `${bp(7, 'Неделя')}${bp(30, 'Месяц')}${bp(90, 'Сезон')}${bp(0, 'Всё время')}<button class="ghost" id="stats_layout_reset" title="Сбросить расположение плиток">⟲ Плитки</button>`)
+  const seasonCard = `<section class="db-tile card" data-tile="season" draggable="true" style="grid-column:span 12">${tileBar()}<div class="top"><h3>Сезон ${esc(season.name)}</h3><div class="mut">${season.start} — ${season.end}</div></div><p class="mut">Косметические награды по итогам сезона. Роли не меняются автоматически.</p>${seasonRows.length?`<div class="wrap"><table><tr><th>#</th><th>Игрок</th><th>Очки</th><th>MVP</th><th>Награда</th></tr>${seasonRows.map(r=>`<tr><td>${r.rank||''}</td><td>${esc((r.players&&r.players.nick)||r.nick||'—')}</td><td>${r.score||0}</td><td>${r.mvp_count||0}</td><td>${esc(r.reward||'')}</td></tr>`).join('')}</table></div>`:'<p class="mut">Итоги сезона ещё не зафиксированы.</p>'}<div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap">
+      ${canEdit() && !activeSeason ? '<button class="ghost" id="season_start">Начать сезон</button>' : ''}
+      ${canEdit() ? '<button class="ghost" id="season_finalize">'+(activeSeason ? 'Завершить активный сезон' : 'Зафиксировать сезон')+'</button>' : ''}
+      ${activeSeason ? '<span class="chip ok">Активный: '+esc(activeSeason.name||'сезон')+'</span>' : '<span class="mut" style="font-size:12px">Активного сезона нет — считается календарный период.</span>'}
+    </div><h4 style="margin-top:14px">Зал славы</h4>${hall.length?hall.map(h=>`<div class="rowline"><span><b>${esc(h.name)}</b> <span class="mut">${esc(h.starts_at||'')}—${esc(h.ends_at||'')}</span></span><span class="mut">${esc(h.status||'')}</span></div>`).join(''):'<p class="mut">Пока нет закрытых сезонов.</p>'}<${tileResize()}</section>`;
+const seasonPick = hall.length ? `<label style="display:inline-flex;align-items:center;gap:6px"><span class="mut" style="font-size:12px">Сезон</span><select id="stats_season_pick" style="min-width:160px"><option value="">Выбрать сезон…</option>${hall.map(s=>`<option value="${esc(s.id)}">${esc(s.name)} (${esc((s.status||'').toLowerCase()==='active'?'активный':(s.status||'закрыт'))})</option>`).join('')}</select></label>` : '';
+  body.innerHTML = pgHead('Аналитика', 'Динамика боёв, винрейт и эффективность игроков.',
+      `${bp(7, 'Неделя')}${bp(30, 'Месяц')}${bp(90, '90 дней')}${bp(0, 'Всё время')}${seasonPick}<button class="ghost" id="stats_layout_reset" title="Сбросить расположение плиток">⟲ Плитки</button>`)
     + `<div class="db-tiles" id="stats_tiles">
     <section class="db-tile card" data-tile="activity" draggable="true" style="grid-column:span 12">${tileBar()}<h2>Активность клана</h2><div class="topcard">
     <div class="stat"><b>${allN}</b><span>боёв</span></div><div class="stat"><b>${allW}</b><span>побед</span></div>
@@ -6145,19 +6232,47 @@ body.innerHTML = pgHead('Аналитика', 'Динамика боёв, вин
     ${levelCard}
     ${reportsCard}
     </div>`;
-  body.querySelectorAll('[data-sp]').forEach(b => b.onclick = () => { statPeriod = Number(b.dataset.sp); viewStats(); });
+  body.querySelectorAll('[data-sp]').forEach(b => b.onclick = () => { statPeriod = Number(b.dataset.sp); statSeasonRange = null; viewStats(); });
+  const sPick = document.getElementById('stats_season_pick');
+  if (sPick) {
+    if (statSeasonRange && statSeasonRange.id) sPick.value = statSeasonRange.id;
+    sPick.onchange = () => {
+    const id = sPick.value;
+    const s = (hall || []).find(x => x.id === id);
+    if (!s) { statSeasonRange = null; viewStats(); return; }
+    statSeasonRange = { id: s.id, from: new Date(s.starts_at || (s.start+'T00:00:00Z')).toISOString(), to: s.ends_at ? new Date(s.ends_at).toISOString() : new Date().toISOString() };
+    viewStats();
+  };
+  }
   // группировка всегда по неделям
   initTiles(body.querySelector('#stats_tiles'), 'stats');
   const slr = body.querySelector('#stats_layout_reset');
   if (slr) slr.onclick = () => { try { localStorage.removeItem(tileLayoutKey('stats')); } catch(e){} viewStats(); toast('Расположение плиток сброшено'); };
+  const ss = document.getElementById('season_start');
+  if (ss) ss.onclick = async () => {
+    if (!canEdit()) return;
+    const def = 'Сезон ' + new Date().toLocaleDateString('ru-RU', { month:'long', year:'numeric' });
+    const name = prompt('Название сезона', def);
+    if (name === null) return;
+    ss.disabled = true;
+    const { error } = await sb.from('clan_seasons').insert({ clan_id: clan.id, name: (name || def).trim().slice(0,60), starts_at: new Date().toISOString(), status: 'active', created_by: user.id });
+    ss.disabled = false;
+    if (error) return alert(error.message);
+    toast('Сезон начат');
+    viewStats();
+  };
   const sf = document.getElementById('season_finalize');
   if (sf) sf.onclick = async () => {
     if (!canEdit()) return;
-    if (!confirm('Зафиксировать сезон ' + season.name + ' (' + season.start + ' — ' + season.end + ')? Итоги сезона будут перезаписаны.')) return;
+    const target = activeSeason || curSeason || season;
+    const tName = target.name || season.name;
+    const tStart = target.starts_at ? String(target.starts_at).slice(0,10) : season.start;
+    const tEnd = activeSeason ? new Date().toISOString().slice(0,10) : (target.ends_at ? String(target.ends_at).slice(0,10) : season.end);
+    if (!confirm('Завершить сезон "' + tName + '" (' + tStart + ' — ' + tEnd + ')? Итоги будут сохранены.')) return;
     sf.disabled = true;
     try {
-      const fromIso = new Date(season.start + 'T00:00:00Z').toISOString();
-      const toIso = new Date(season.end + 'T23:59:59Z').toISOString();
+      const fromIso = target.starts_at ? new Date(target.starts_at).toISOString() : new Date(season.start + 'T00:00:00Z').toISOString();
+      const toIso = activeSeason ? new Date().toISOString() : (target.ends_at ? new Date(target.ends_at).toISOString() : new Date(season.end + 'T23:59:59Z').toISOString());
       const mr = await sb.from('matches')
         .select('id,played_at,result,place,extra,match_stats(player_id,nick_raw,kills,deaths,assists,score)')
         .eq('clan_id', clan.id).gte('played_at', fromIso).lte('played_at', toIso).limit(2000);
@@ -6180,8 +6295,8 @@ body.innerHTML = pgHead('Аналитика', 'Динамика боёв, вин
       if (!rows.length) { alert('В этом сезоне ещё нет статистики игроков — фиксировать нечего.'); return; }
       rows.sort((a, b) => (b.score + b.mvp_count * 50 + b.wins * 30) - (a.score + a.mvp_count * 50 + a.wins * 30) || b.kills - a.kills);
       rows.forEach((a, i) => { a.rank = i + 1; a.is_mvp = i === 0; a.reward = i === 0 ? 'Титул "MVP сезона"' : (i < 3 ? 'Рамка "Топ-3 сезона"' : 'Бейдж "Участник сезона"'); });
-      const summary = { season: season.name, start: season.start, end: season.end, players: rows.length, mvp: rows[0].nick || null, finalized_at: new Date().toISOString() };
-      let seasonId = curSeason && curSeason.id;
+      const summary = { season: tName, start: tStart, end: tEnd, players: rows.length, mvp: rows[0].nick || null, finalized_at: new Date().toISOString() };
+      let seasonId = (activeSeason && activeSeason.id) || (curSeason && curSeason.id);
       if (seasonId) {
         const up = await sb.from('clan_seasons').update({ status: 'closed', starts_at: season.start, ends_at: season.end, summary }).eq('id', seasonId);
         if (up.error) return alert(up.error.message);
@@ -6488,7 +6603,8 @@ function manualMeta() {
   const opps = [...document.querySelectorAll('.opp')].map(r => ({ name: r.querySelector('.oname').value.trim().slice(0, 40),
     score: toInt(r.querySelector('.oscore').value), place: toInt(r.querySelector('.oplace').value) })).filter(t => t.name);
   const teams = opps.length || place != null || score != null ? [{ name: clan.name, score, place, own: true }, ...opps] : [];
-  return { place, team_score: score, extra: { source: 'manual', teams, map: val('mmap') || null } };
+  const kind = (document.getElementById('mkind')?.value || 'scrim');
+  return { place, team_score: score, extra: { source: 'manual', kind, teams, map: val('mmap') || null } };
 }
 
 const ICON_BASE = 'https://raw.githubusercontent.com/EXBO-Studio/stalzone-database/main/ru';
@@ -6775,7 +6891,7 @@ async function viewPlayer() {
 
 const idleStat = s => s.kills === 0 && s.deaths === 0 && s.assists === 0 && s.score === 0;
 
-let dashRange = 7, dashMetric = 'kd', dashPage = 0;
+let dashRange = Number(localStorage.getItem('cp_dash_range')||30) || 30, dashMetric = 'kd', dashPage = 0;
 let dashMode = 'tiles';
 try { dashMode = localStorage.getItem('cp_dash_mode') || 'tiles'; } catch (e) {}
 const isWinMatch = m => /побед/i.test(m.result || '') || m.place === 1;
@@ -6820,17 +6936,26 @@ async function ensureWeeklyQuests(clanId){
       {quest_key:'matches_10',title:'Сыграть 10 боёв',description:'Клан проводит 10 боёв за неделю',target:10,reward:'Рамка "На ходу"'},
       {quest_key:'wins_5',title:'5 побед',description:'Выиграть 5 боёв за неделю',target:5,reward:'Титул "Победный"'},
       {quest_key:'kills_150',title:'150 фрагов',description:'Набрать 150 убийств суммарно',target:150,reward:'Бейдж "Огонь"'},
+      {quest_key:'assists_120',title:'120 ассистов',description:'Набрать 120 ассистов суммарно за неделю',target:120,reward:'Бейдж "Поддержка"'},
+      {quest_key:'players_20',title:'20 выходов на бой',description:'Суммарно 20 подтверждённых участий игроков в боях недели',target:20,reward:'Титул "Команда"'},
     ];
     let rows=qr.data||[];
-    if(!rows.length){
-      const ins=defs.map(d=>({clan_id:clanId,week_start:ws,...d,progress:0,updated_at:new Date().toISOString()}));
-      const ir=await sb.from('clan_weekly_quests').insert(ins).select('*');
-      rows=ir.data||ins;
+    const have = new Set(rows.map(r=>r.quest_key));
+    const missing = defs.filter(d=>!have.has(d.quest_key)).map(d=>({clan_id:clanId,week_start:ws,...d,progress:0,updated_at:new Date().toISOString()}));
+    if(missing.length){
+      const ir=await sb.from('clan_weekly_quests').insert(missing).select('*');
+      rows = rows.concat((ir && ir.data) ? ir.data : missing);
     }
     const from=new Date(ws+'T00:00:00Z').toISOString();
-    const mr=await sb.from('matches').select('id,result,match_stats(kills)').eq('clan_id',clanId).gte('played_at',from).limit(500);
+    const mr=await sb.from('matches').select('id,result,match_stats(kills,assists,player_id)').eq('clan_id',clanId).gte('played_at',from).limit(500);
     const ms=mr.data||[];
-    const prog={matches_10:ms.length, wins_5:ms.filter(m=>/поб|win/i.test(String(m.result||''))).length, kills_150:ms.reduce((a,m)=>a+(m.match_stats||[]).reduce((k,r)=>k+(+r.kills||0),0),0)};
+    const prog={
+      matches_10:ms.length,
+      wins_5:ms.filter(m=>/поб|win/i.test(String(m.result||''))).length,
+      kills_150:ms.reduce((a,m)=>a+(m.match_stats||[]).reduce((k,r)=>k+(+r.kills||0),0),0),
+      assists_120:ms.reduce((a,m)=>a+(m.match_stats||[]).reduce((k,r)=>k+(+r.assists||0),0),0),
+      players_20:ms.reduce((a,m)=>a+(m.match_stats||[]).filter(r=>r && r.player_id).length,0)
+    };
     for(const r of rows){
       const p=Math.min(r.target, prog[r.quest_key]||0);
       const done=p>=r.target;
@@ -6902,7 +7027,6 @@ const tileResize = () => ['n','s','e','w','ne','nw','se','sw'].map(d => `<div cl
 function initTiles(wrap, key){
   if(!wrap || !key) return;
   applyTileLayout(wrap, key);
-  // Generic reset control — available on every tab that uses tiles.
   const host = wrap.parentElement || wrap;
   if(host && !host.querySelector('[data-tile-reset="' + CSS.escape(key) + '"]')){
     const btn = document.createElement('button');
@@ -6914,58 +7038,128 @@ function initTiles(wrap, key){
     host.insertBefore(btn, wrap);
   }
   let dragging = null;
+  let placeholder = null;
+  const tiles = () => [...wrap.querySelectorAll('.db-tile')];
+  const ensurePlaceholder = (tile) => {
+    if(!placeholder){
+      placeholder = document.createElement('div');
+      placeholder.className = 'db-tile-placeholder';
+    }
+    const span = tileCurrentSpan(wrap, tile);
+    const h = Math.max(72, Math.round(tile.getBoundingClientRect().height));
+    placeholder.style.gridColumn = 'span ' + span;
+    placeholder.style.height = h + 'px';
+    return placeholder;
+  };
+  const clearPlaceholder = () => {
+    if(placeholder && placeholder.parentNode) placeholder.parentNode.removeChild(placeholder);
+    wrap.querySelectorAll('.db-tile').forEach(x => x.classList.remove('drop-target'));
+  };
+  const placePlaceholder = (tile, e) => {
+    if(!dragging) return;
+    const ph = ensurePlaceholder(dragging);
+    const over = tile;
+    if(over === dragging) return;
+    const r = over.getBoundingClientRect();
+    // 2D grid: decide before/after by pointer relative to center; bias by Y when clearly above/below.
+    const relY = (e.clientY - r.top) / Math.max(1, r.height);
+    const relX = (e.clientX - r.left) / Math.max(1, r.width);
+    const after = (relY > 0.65) ? true : (relY < 0.35 ? false : relX > 0.5);
+    const ref = after ? over.nextSibling : over;
+    if(ref === ph || ph.nextSibling === ref) return;
+    wrap.querySelectorAll('.db-tile').forEach(x => x.classList.remove('drop-target'));
+    over.classList.add('drop-target');
+    wrap.insertBefore(ph, ref);
+  };
+
   wrap.querySelectorAll('.db-tile').forEach(tile => {
     tile.addEventListener('dragstart', e => {
       if(e.target.closest('button,a,input,select,textarea,label,[contenteditable="true"],[data-drag-pid],[data-rz]') && !e.target.closest('.db-grip')){ e.preventDefault(); return; }
       dragging = tile; tile.classList.add('dragging');
       try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', tile.dataset.tile || ''); } catch(err){}
+      // show placeholder at current position
+      const ph = ensurePlaceholder(tile);
+      if(tile.nextSibling !== ph) wrap.insertBefore(ph, tile.nextSibling);
     });
     tile.addEventListener('dragend', () => {
+      if(dragging && placeholder && placeholder.parentNode){
+        wrap.insertBefore(dragging, placeholder);
+      }
       tile.classList.remove('dragging');
-      wrap.querySelectorAll('.db-tile').forEach(x => x.classList.remove('drop-target'));
-      dragging = null; saveTileLayout(wrap, key);
+      clearPlaceholder();
+      dragging = null;
+      saveTileLayout(wrap, key);
     });
     tile.addEventListener('dragover', e => {
       if(!dragging || dragging === tile) return;
-      e.preventDefault(); e.dataTransfer.dropEffect = 'move';
-      const r = tile.getBoundingClientRect();
-      const after = (e.clientX - r.left) > r.width / 2;
-      const ref = after ? tile.nextSibling : tile;
-      if(ref === dragging || dragging.nextSibling === ref) return; // no-op — don't jitter
-      wrap.querySelectorAll('.db-tile').forEach(x => x.classList.remove('drop-target'));
-      tile.classList.add('drop-target');
-      wrap.insertBefore(dragging, ref);
+      e.preventDefault();
+      try { e.dataTransfer.dropEffect = 'move'; } catch(err){}
+      placePlaceholder(tile, e);
     });
-    tile.addEventListener('drop', e => { e.preventDefault(); tile.classList.remove('drop-target'); });
+    tile.addEventListener('drop', e => {
+      e.preventDefault();
+      if(dragging && placeholder && placeholder.parentNode){
+        wrap.insertBefore(dragging, placeholder);
+      }
+      clearPlaceholder();
+    });
   });
+
+  // Allow dropping into empty space of the grid
+  wrap.addEventListener('dragover', e => {
+    if(!dragging) return;
+    if(e.target.closest('.db-tile')) return;
+    e.preventDefault();
+    const ph = ensurePlaceholder(dragging);
+    if(ph.nextSibling) wrap.appendChild(ph);
+    else if(!ph.parentNode) wrap.appendChild(ph);
+  });
+  wrap.addEventListener('drop', e => {
+    if(!dragging) return;
+    if(e.target.closest('.db-tile')) return;
+    e.preventDefault();
+    if(placeholder && placeholder.parentNode){ wrap.insertBefore(dragging, placeholder); }
+    clearPlaceholder();
+  });
+
+  // Resize: live grid-span update so other tiles reflow (no overlap).
   wrap.querySelectorAll('.db-rz').forEach(h => {
     h.addEventListener('pointerdown', e => {
       e.preventDefault(); e.stopPropagation();
       const tile = h.closest('.db-tile'); if(!tile) return;
       const dir = h.dataset.rz || '';
       const startX = e.clientX, startY = e.clientY;
-      const startW = tile.offsetWidth, startH = tile.offsetHeight;
-      const maxW = Math.max(180, wrap.clientWidth);
+      const startW = tile.getBoundingClientRect().width;
+      const startH = tile.getBoundingClientRect().height;
+      const maxW = Math.max(180, wrap.getBoundingClientRect().width);
+      const startSpan = tileCurrentSpan(wrap, tile);
       tile.classList.add('resizing');
       try { h.setPointerCapture(e.pointerId); } catch(err){}
       const move = ev => {
         const dx = ev.clientX - startX, dy = ev.clientY - startY;
-        // Pixel-smooth live feedback; persisted as an adaptive column span on release.
-        tile.style.gridColumn = 'auto';
-        if(dir.includes('e')) tile.style.width = Math.max(180, Math.min(maxW, startW + dx)) + 'px';
-        if(dir.includes('w')) tile.style.width = Math.max(180, Math.min(maxW, startW - dx)) + 'px';
-        if(dir.includes('s')) tile.style.height = Math.max(80, Math.min(1400, startH + dy)) + 'px';
-        if(dir.includes('n')) tile.style.height = Math.max(80, Math.min(1400, startH - dy)) + 'px';
+        let newW = startW;
+        let newH = startH;
+        if(dir.includes('e')) newW = startW + dx;
+        if(dir.includes('w')) newW = startW - dx;
+        if(dir.includes('s')) newH = startH + dy;
+        if(dir.includes('n')) newH = startH - dy;
+        newW = Math.max(180, Math.min(maxW, newW));
+        newH = Math.max(80, Math.min(1400, newH));
+        // Live span update keeps grid flow -> no overlap during resize.
+        const span = tileSpanFromPx(wrap, newW);
+        tile.style.gridColumn = 'span ' + span;
+        tile.style.height = newH + 'px';
+        tile.style.width = '';
       };
       const up = () => {
         document.removeEventListener('pointermove', move);
         document.removeEventListener('pointerup', up);
         try { h.releasePointerCapture(e.pointerId); } catch(err){}
         tile.classList.remove('resizing');
-        tile.style.gridColumn = 'span ' + tileSpanFromPx(wrap, tile.offsetWidth);
+        const finalSpan = tileSpanFromPx(wrap, tile.getBoundingClientRect().width || startW);
+        tile.style.gridColumn = 'span ' + Math.min(TILE_COLS, Math.max(1, finalSpan || startSpan || 12));
         tile.style.width = ''; tile.style.marginLeft = ''; tile.style.marginTop = '';
         saveTileLayout(wrap, key);
-        toast('Расположение плиток сохранено');
       };
       document.addEventListener('pointermove', move);
       document.addEventListener('pointerup', up);
@@ -7081,29 +7275,29 @@ async function viewDashboard() {
       <div class="db-kpi y"><span>Win-rate</span><b>${wr}%</b></div></div>
     <div class="db-tiles" id="db_tiles">
       <section class="db-card db-tile" data-tile="top" draggable="true" style="grid-column:span 6">
-        <div class="db-tile-bar"><button class="db-grip" title="Перетащить плитку" aria-label="Перетащить плитку">${svg(14, '<circle cx="9" cy="6" r=".6"/><circle cx="15" cy="6" r=".6"/><circle cx="9" cy="12" r=".6"/><circle cx="15" cy="12" r=".6"/><circle cx="9" cy="18" r=".6"/><circle cx="15" cy="18" r=".6"/>')}</button></div>
+        ${tileBar()}
         <div class="db-card-head"><div><h3>${svg(15, '<circle cx="12" cy="8" r="5"/><path d="M4 21a8 8 0 0 1 16 0"/>')} ТОП-5 ИГРОКОВ</div><button class="db-link" data-go="rating">Все игроки →</button></div>
         <p class="sub">Лучшие игроки за выбранный период</p>
         <div class="db-tabs">${[['kd', 'K/D'], ['kda', 'KDA'], ['kills', 'УБИЙСТВА'], ['avg', 'СР.ГР.']].map(([v, l]) => `<button data-metric="${v}" class="${dashMetric === v ? 'on' : ''}">${l}</button>`).join('')}</div>
-        ${topHtml}<div class="db-resize" title="Потяните углом, чтобы изменить ширину" aria-label="Изменить размер плитки">${svg(16, '<path d="M14 10v10H4M20 4v10H10"/>')}</div></section>
+        ${topHtml}${tileResize()}</section>
       <section class="db-card db-tile" data-tile="ach" draggable="true" style="grid-column:span 6">
-        <div class="db-tile-bar"><button class="db-grip" title="Перетащить плитку" aria-label="Перетащить плитку">${svg(14, '<circle cx="9" cy="6" r=".6"/><circle cx="15" cy="6" r=".6"/><circle cx="9" cy="12" r=".6"/><circle cx="15" cy="12" r=".6"/><circle cx="9" cy="18" r=".6"/><circle cx="15" cy="18" r=".6"/>')}</button></div>
+        ${tileBar()}
         <div class="db-card-head"><div><h3>${svg(15, '<path d="M12 2 4 6v6c0 5 3.4 8.4 8 10 4.6-1.6 8-5 8-10V6z"/>')} ДОСТИЖЕНИЯ</div></div>
-        <p class="sub">Рекорды клана за период</p>${achHtml}<div class="db-resize" title="Потяните углом, чтобы изменить ширину" aria-label="Изменить размер плитки">${svg(16, '<path d="M14 10v10H4M20 4v10H10"/>')}</div></section>
+        <p class="sub">Рекорды клана за период</p>${achHtml}${tileResize()}</section>
       <section class="db-card db-tile" data-tile="squads" draggable="true" style="grid-column:span 12">
-        <div class="db-tile-bar"><button class="db-grip" title="Перетащить плитку" aria-label="Перетащить плитку">${svg(14, '<circle cx="9" cy="6" r=".6"/><circle cx="15" cy="6" r=".6"/><circle cx="9" cy="12" r=".6"/><circle cx="15" cy="12" r=".6"/><circle cx="9" cy="18" r=".6"/><circle cx="15" cy="18" r=".6"/>')}</button></div>
+        ${tileBar()}
         <div class="db-card-head"><div><h3>${svg(15, '<path d="M9 3 3 6v15l6-3 6 3 6-3V3l-6 3z"/><path d="M9 3v15M15 6v15"/>')} ТОП ОТРЯДОВ</div></div><button class="db-link" data-go="team">Все отряды →</button>
-        <p class="sub">По среднему K/D и винрейту</p>${sqHtml}<div class="db-resize" title="Потяните углом, чтобы изменить ширину" aria-label="Изменить размер плитки">${svg(16, '<path d="M14 10v10H4M20 4v10H10"/>')}</div></section>
+        <p class="sub">По среднему K/D и винрейту</p>${sqHtml}${tileResize()}</section>
       <section class="db-card db-tile" data-tile="quests" draggable="true" style="grid-column:span 12">
-        <div class="db-tile-bar"><button class="db-grip" title="Перетащить плитку" aria-label="Перетащить плитку">${svg(14, '<circle cx="9" cy="6" r=".6"/><circle cx="15" cy="6" r=".6"/><circle cx="9" cy="12" r=".6"/><circle cx="15" cy="12" r=".6"/><circle cx="9" cy="18" r=".6"/><circle cx="15" cy="18" r=".6"/>')}</button></div>
+        ${tileBar()}
         <div class="db-card-head"><div><h3>${svg(15, '<path d="M12 2l2.5 5 5.5.8-4 3.9.9 5.6-4.9-2.6-4.9 2.6.9-5.6-4-3.9 5.5-.8z"/>')} КВЕСТЫ НЕДЕЛИ</div><div class="mut">${esc(weekStartIso())}</div></div>
-        <p class="sub">Общие цели клана, награды косметические</p>${(typeof quests!=='undefined'?quests:[]).length?(typeof quests!=='undefined'?quests:[]).map(q=>{const pct=Math.max(0,Math.min(100,Math.round((q.progress||0)/(q.target||1)*100)));return `<div style="margin:10px 0"><div class="top"><b>${esc(q.title)}</b><span class="mut">${q.progress||0}/${q.target}</span></div><div class="mut" style="font-size:12px">${esc(q.description||'')}</div><div class="bar" style="margin-top:6px"><i style="width:${pct}%"></i></div><div class="mut" style="font-size:12px;margin-top:4px">Награда: ${esc(q.reward||'—')} ${q.completed_at?'• выполнено':''}</div></div>`;}).join(''):'<p class="mut">Нет данных по квестам.</p>'}<div class="db-resize" title="Потяните углом, чтобы изменить ширину" aria-label="Изменить размер плитки">${svg(16, '<path d="M14 10v10H4M20 4v10H10"/>')}</div></section>
+        <p class="sub">Общие цели клана, награды косметические</p>${(typeof quests!=='undefined'?quests:[]).length?(typeof quests!=='undefined'?quests:[]).map(q=>{const pct=Math.max(0,Math.min(100,Math.round((q.progress||0)/(q.target||1)*100)));return `<div style="margin:10px 0"><div class="top"><b>${esc(q.title)}</b><span class="mut">${q.progress||0}/${q.target}</span></div><div class="mut" style="font-size:12px">${esc(q.description||'')}</div><div class="bar" style="margin-top:6px"><i style="width:${pct}%"></i></div><div class="mut" style="font-size:12px;margin-top:4px">Награда: ${esc(q.reward||'—')} ${q.completed_at?'• выполнено':''}</div></div>`;}).join(''):'<p class="mut">Нет данных по квестам.</p>'}${tileResize()}</section>
       <section class="db-card db-tile" data-tile="games" draggable="true" style="grid-column:span 12">
-        <div class="db-tile-bar"><button class="db-grip" title="Перетащить плитку" aria-label="Перетащить плитку">${svg(14, '<circle cx="9" cy="6" r=".6"/><circle cx="15" cy="6" r=".6"/><circle cx="9" cy="12" r=".6"/><circle cx="15" cy="12" r=".6"/><circle cx="9" cy="18" r=".6"/><circle cx="15" cy="18" r=".6"/>')}</button></div>
+        ${tileBar()}
         <div class="db-card-head"><div><h3>${svg(15, '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/>')} МОИ ИГРЫ</div></div><button class="db-link" data-go="history">Все игры →</button>
         <p class="sub">${matches.length} матчей за период · Страница ${dashPage + 1} из ${pages}</p>
         <div class="db-match-grid">${cards}</div>
-        <div class="db-pager"><button data-page="-1" ${dashPage <= 0 ? 'disabled' : ''}>← Назад</button><span>Страница ${dashPage + 1} из ${pages}</span><button data-page="1" ${dashPage >= pages - 1 ? 'disabled' : ''}>Вперёд →</button></div><div class="db-resize" title="Потяните углом, чтобы изменить ширину" aria-label="Изменить размер плитки">${svg(16, '<path d="M14 10v10H4M20 4v10H10"/>')}</div></section>
+        <div class="db-pager"><button data-page="-1" ${dashPage <= 0 ? 'disabled' : ''}>← Назад</button><span>Страница ${dashPage + 1} из ${pages}</span><button data-page="1" ${dashPage >= pages - 1 ? 'disabled' : ''}>Вперёд →</button></div>${tileResize()}</section>
     </div>
   </div>`;
   initDashTiles(body.querySelector('#db_tiles'));
@@ -7111,7 +7305,7 @@ async function viewDashboard() {
   if (lr) lr.onclick = () => { try { localStorage.removeItem(DASH_LAYOUT_KEY); } catch(e){} viewDashboard(); toast('Расположение плиток сброшено'); };
   wirePl(body);
   body.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { tab = b.dataset.go; render(); });
-  body.querySelectorAll('[data-range]').forEach(b => b.onclick = () => { dashRange = Number(b.dataset.range); dashPage = 0; viewDashboard(); });
+  body.querySelectorAll('[data-range]').forEach(b => b.onclick = () => { dashRange = Number(b.dataset.range); try{localStorage.setItem('cp_dash_range',String(dashRange));}catch(e){} dashPage = 0; viewDashboard(); });
   body.querySelectorAll('[data-metric]').forEach(b => b.onclick = () => { dashMetric = b.dataset.metric; viewDashboard(); });
   body.querySelectorAll('[data-page]').forEach(b => b.onclick = () => { dashPage = Math.max(0, dashPage + Number(b.dataset.page)); viewDashboard(); document.getElementById('body').scrollIntoView({ behavior: 'smooth' }); });
   body.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { dashMode = b.dataset.mode; try { localStorage.setItem('cp_dash_mode', dashMode); } catch (e) {} viewDashboard(); });
@@ -7800,6 +7994,14 @@ async function viewMatch() {
     <td><input type="number" min="0" class="k"></td><td><input type="number" min="0" class="d"></td>
     <td><input type="number" min="0" class="ast"></td><td><input type="number" min="0" class="sc"></td></tr>`).join('');
   body.innerHTML = `${importCardHtml()}<div class="card"><h2>Или внеси бой вручную</h2>
+    <div class="row" style="margin-bottom:8px;align-items:center;gap:8px;flex-wrap:wrap">
+      <span class="mut" style="font-size:12px">Тип боя:</span>
+      <div class="db-seg" id="mkind_seg">
+        <button type="button" data-mkind="scrim" class="on">Потасовка</button>
+        <button type="button" data-mkind="tournament">Турнир</button>
+      </div>
+      <input type="hidden" id="mkind" value="scrim">
+    </div>
     <div class="row"><input type="datetime-local" id="dt" value="${now}">
     <select id="mode">${selOpts(MATCH_MODES, '', 'Режим (необязательно)')}</select>
     <select id="mmap">${selOpts(Object.fromEntries(Object.entries(TAC_MAPS).map(([k, v]) => [k, v.name])), '', 'Карта (необязательно)')}</select>
@@ -7835,6 +8037,7 @@ async function viewMatch() {
   const mgoto = document.getElementById('mgoto');
   if (mgoto) mgoto.onclick = () => { tab = 'roster'; render(); };
   cnt();
+  body.querySelectorAll('[data-mkind]').forEach(b => { if(b.tagName==='BUTTON') b.onclick = () => { body.querySelectorAll('#mkind_seg [data-mkind]').forEach(x=>x.classList.toggle('on', x===b)); const inp=document.getElementById('mkind'); if(inp) inp.value=b.dataset.mkind||'scrim'; }; });
   wireImport(body);
   document.getElementById('oppadd').onclick = () => { if (document.querySelectorAll('.opp').length < 6) document.getElementById('opps').insertAdjacentHTML('beforeend', oppRow()); };
   const num = el => el.value === '' ? null : Number(el.value);
@@ -10726,7 +10929,7 @@ const calcName = x => (x && x.name && (x.name.ru || x.name.en)) || '';
 const calcIcon = x => x && x.iconURL ? `<img referrerpolicy="no-referrer" src="${esc(x.iconURL)}" alt="">` : '';
 const calcQLabel = q => ({ ordinary: 'Обычный', unordinary: 'Необычный', special: 'Особый', rare: 'Редкий', exclusive: 'Исключительный', legend: 'Легендарный', unique: 'Уникальный' })[q] || q;
 const calcQColor = q => ({ ordinary: '#9ca3af', unordinary: '#34d399', special: '#60a5fa', rare: '#a78bfa', exclusive: '#f87171', legend: '#fbbf24', unique: '#fb7185' })[q] || '#9ca3af';
-const calcRankColor = c => ({ DEFAULT: '#9ca3af', RANK_NEWBIE: '#34d399', RANK_STALKER: '#60a5fa', RANK_VETERAN: '#a78bfa', RANK_MASTER: '#f87171', RANK_LEGEND: '#fbbf24' })[c] || '#9ca3af';
+const calcRankColor = c => ({ DEFAULT: '#9ca3af', RANK_NEWBIE: '#9aa3ad', RANK_STALKER: '#7bd97b', RANK_VETERAN: '#6cb8ff', RANK_MASTER: '#d28bff', RANK_LEGEND: '#ffbf5f' })[c] || '#9ca3af';
 const calcStatText = s => (s && s.formattedValue && (s.formattedValue.ru || s.formattedValue.en)) || (s && s.value) || '';
 function calcStatPreview(x, n) {
   const arr = (x && x.stats) || [];
@@ -11725,6 +11928,9 @@ async function viewMaps() {
   mapState.search = '';
   mapState.preset = 'all';
   mapState.popup = null;
+  // Сбрасываем скрытые слои на открытии карты, чтобы события/маркеры не "пропадали" из-за старого состояния.
+  mapState.hidden[meta.slug] = new Set();
+  try { localStorage.removeItem('cp_map_hidden_' + meta.slug); } catch (e) {}
   const st = data.settings;
   let markerCount = 0, areaCount = 0;
   for (const g of data.markerGroups || []) for (const t of g.types || []) markerCount += (t.markers || []).length;
@@ -12014,7 +12220,7 @@ async function viewEvents() {
   body.querySelectorAll('[data-tdel]').forEach(b=>b.onclick=async()=>{ if(!confirm('Удалить запись турнира?')) return; const {error}=await sb.from('clan_tournaments').delete().eq('id',b.dataset.tdel).eq('clan_id',clan.id); if(error) return alert(error.message); viewEvents(); });
   initTiles(body.querySelector('#events_tiles'), 'events');
   const evReset = body.querySelector('#events_layout_reset');
-  if (evReset) evReset.onclick = () => { try { localStorage.removeItem(tileLayoutKey('events')); } catch (e) {} viewEvents(); toast('???????????? ?????? ????????'); };
+  if (evReset) evReset.onclick = () => { try { localStorage.removeItem(tileLayoutKey('events')); } catch (e) {} viewEvents(); toast('Расположение плиток сброшено'); };
 }
 
 function openEventModal(e, by, mine, matches, slots = [], signups = [], names = {}){
