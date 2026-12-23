@@ -35,6 +35,18 @@
     { id: 'F', label: 'F', color: '#7fff7f' }
   ];
 
+  var TL_TEMPLATES = [
+    { id:'empty', name:'Пустой (S-F)', desc:'Чистый лист со стандартными тирами.', apply:function(){ TL.title='MY TIER LIST'; TL.tiers=cloneDefaults(); TL.addTo=''; } },
+    { id:'weapons_demo', name:'Пример: оружие', desc:'Готовая раскладка, чтобы понять как работает конструктор. Можно переделать под себя.', apply:function(){
+      TL.title='Оружие — пример'; TL.tiers=cloneDefaults();
+      var map={S:['weapon|zz7y2','weapon|knm0v'],A:['weapon|vjr1n','weapon|7lrz3'],B:['weapon|S8kK0D62','weapon|zz7d2'],C:['weapon|7lrm3'],D:['weapon|wtNFFzkU']};
+      TL.tiers.forEach(function(t){ t.items=(map[t.id]||[]).slice(); }); TL.cat='weapon'; TL.addTo='';
+    } },
+    { id:'meta5', name:'5 уровней (META)', desc:'Короткая шкала S/A/B/C/D без F — удобно для быстрых рейтингов.', apply:function(){
+      TL.title='MY TIER LIST'; TL.tiers=[{id:'S',label:'S',color:'#ff7f7f',items:[]},{id:'A',label:'A',color:'#ffbf7f',items:[]},{id:'B',label:'B',color:'#ffdf7f',items:[]},{id:'C',label:'C',color:'#ffff7f',items:[]},{id:'D',label:'D',color:'#bfff7f',items:[]}]; TL.addTo='';
+    } }
+  ];
+
   var TL = {
     title: 'MY TIER LIST',
     tiers: [],          // [{id,label,color,items:[k,...]}]
@@ -208,6 +220,29 @@
 
   function openSettings() { var ov = (typeof window.modal === 'function') ? window.modal('') : null; if (ov) { ov.classList.add('tl-modal'); renderSettings(ov); ov._tlSettings = true; } }
 
+  function renderTemplates(ov) {
+    if (!ov) return;
+    ov.innerHTML = '<div class="tac-dlg-box tl-dlg" style="text-align:left">' +
+      '<button class="ttk-close" type="button" data-tl-action="settings-close" aria-label="Закрыть">×</button>' +
+      '<h2>Шаблоны тир-листа</h2>' +
+      '<p class="tl-dlg-sub">Быстрый старт: выберите шаблон. Текущая раскладка будет заменена.</p>' +
+      '<div class="tl-set-list">' + TL_TEMPLATES.map(function(t){
+        return '<div class="tl-set-row" style="align-items:flex-start;gap:10px"><div style="flex:1;min-width:0"><b style="display:block">' + E(t.name) + '</b><span class="mut" style="font-size:12px">' + E(t.desc) + '</span></div><button type="button" class="ghost" data-tl-action="template-apply" data-template="' + E(t.id) + '">Применить</button></div>';
+      }).join('') + '</div>' +
+      '<div class="tl-dlg-actions"><button type="button" class="ghost" data-tl-action="settings-close">Закрыть</button></div></div>';
+  }
+  function openTemplates() { var ov = (typeof window.modal === 'function') ? window.modal('') : null; if (ov) { ov.classList.add('tl-modal'); renderTemplates(ov); } }
+  function applyTemplate(id) {
+    var t = TL_TEMPLATES.find(function(x){ return x.id === id; });
+    if (!t) return;
+    if (!window.confirm('Применить шаблон «' + t.name + '»? Текущая раскладка будет заменена.')) return;
+    t.apply();
+    persist();
+    if (window.closeModal) window.closeModal();
+    renderTierLists();
+    toast('Шаблон применён');
+  }
+
   function renderCommunityHTML() {
     if (!TL.community) return '';
     var rows = TL.communityRows;
@@ -216,7 +251,7 @@
     else if (rows === null) body = '<div class="tl-empty">Загружаю опубликованные тир-листы…</div>';
     else {
       var safeRows = (Array.isArray(rows) ? rows : []).filter(function (row) { return row && typeof row === 'object' && !Array.isArray(row); });
-      if (!safeRows.length) body = '<div class="tl-empty">Пока никто ничего не опубликовал. Будьте первым.</div>';
+      if (!safeRows.length) body = '<div class="tl-empty">Пока никто ничего не опубликовал. Соберите свой тир-лист (можно начать с «Шаблонов») и нажмите «Опубликовать».</div>';
       else body = safeRows.map(function (row) {
         var snap = row.data && typeof row.data === 'object' && !Array.isArray(row.data) ? row.data : {};
         var rawTiers = Array.isArray(snap.tiers) ? snap.tiers : [];
@@ -252,6 +287,7 @@
         '<div class="tl-title"><span class="tl-kicker">Коммьюнити · тир-листы</span><h2>Конструктор тир-листов</h2><p>Оружие, броня, артефакты, обвесы, контейнеры и рюкзаки STALZONE — ранжируйте, делитесь и публикуйте.</p></div>' +
         '<div class="tl-actions">' +
           '<button type="button" class="tl-primary" data-tl-action="publish">Опубликовать</button>' +
+          '<button type="button" class="ghost" data-tl-action="templates-open">Шаблоны</button>' +
           '<button type="button" class="ghost" data-tl-action="share-link">Копировать ссылку</button>' +
           '<button type="button" class="ghost" data-tl-action="settings-open">Настройки</button>' +
           '<button type="button" class="ghost" data-tl-action="community-toggle">' + (TL.community ? 'Скрыть список' : 'Список тир-листов') + '</button>' +
@@ -264,7 +300,7 @@
       '</div>' +
       '<div class="tl-main">' +
         '<section class="tl-board"><div class="tl-tiers">' + board + '</div>' +
-          '<div class="tl-hint">1. Выберите категорию справа. 2. Перетащите предмет в тир <b>или</b> нажмите тир выше, затем предмет. 3. Порядок и перенос между тирами — перетаскиванием; удалить — ×.</div></section>' +
+          '<div class="tl-hint">Быстрый старт: нажмите <b>Шаблоны</b>. Дальше — выберите категорию справа, перетащите предмет в тир <b>или</b> нажмите тир выше, затем предмет. Порядок и перенос — перетаскиванием; убрать — ×.</div></section>' +
         renderPool() +
       '</div>' +
       '<div data-tl-community="1">' + renderCommunityHTML() + '</div>' +
@@ -375,6 +411,8 @@
       if (action === 'add-to') { TL.addTo = (TL.addTo === tierId) ? '' : tierId; renderTierLists(); return; }
       if (action === 'item-remove') { var k = btn.getAttribute('data-key') || ''; removeKey(k); persist(); renderTierLists(); return; }
       if (action === 'reset') { resetTierLists(); return; }
+      if (action === 'templates-open') { openTemplates(); return; }
+      if (action === 'template-apply') { var tid = btn.getAttribute('data-template') || ''; applyTemplate(tid); return; }
       if (action === 'settings-open') { openSettings(); return; }
       if (action === 'settings-close') { if (window.closeModal) window.closeModal(); return; }
       if (action === 'publish') { publishTierList(); return; }
