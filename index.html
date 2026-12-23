@@ -5555,6 +5555,12 @@ async function viewVerification() {
         : up.error.message);
       const { error } = await sb.rpc('request_verification', { p_cid: clan.id, p_tier: tier, p_ingame: txt('v_name'), p_proof: path, p_note: txt('v_note') });
       if (error) return alert(error.message);
+      try {
+        const hook = (window.CP_DISCORD_VERIFY_WEBHOOK || localStorage.getItem('cp_discord_verify_webhook') || '').trim();
+        if (hook) {
+          await fetch(hook, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ content: 'Клан "' + (clan.name||'Без названия') + '" отправил заявку на проверку (тир ' + (tier||'—') + '). Посмотрите модерацию.' }) });
+        }
+      } catch (_) {}
       alert('Заявка отправлена');
       viewSettings();
     } catch (e) { alert('Не удалось отправить: ' + e.message); }
