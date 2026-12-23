@@ -3783,11 +3783,39 @@ const jumpTo = async (view, marker) => {
   el.style.outline = '2px solid var(--ac)';
   setTimeout(() => { el.style.outline = ''; }, 1800);
 };
+async function ensureQuestBadges(clanId, questRows) {
+  try {
+    if (!user || !clanId || !Array.isArray(questRows) || !questRows.length) return;
+    const done = questRows.filter(r => r && r.completed_at);
+    if (!done.length) return;
+    const mine = await sb.from('players').select('id').eq('clan_id', clanId).eq('user_id', user.id);
+    const ids = [...new Set((mine.data || []).map(p => p.id).filter(Boolean))];
+    if (!ids.length) return;
+    const rewardMap = {
+      matches_10: { badge_key:'quest_matches_10', title:'На ходу', icon:'🏃', frame:'blue' },
+      wins_5:      { badge_key:'quest_wins_5',      title:'Победный', icon:'🏆', frame:'gold' },
+      kills_150:   { badge_key:'quest_kills_150',   title:'Огонь',    icon:'🔥', frame:'violet' }
+    };
+    const haveR = await sb.from('player_badges').select('player_id,badge_key').eq('clan_id', clanId).in('player_id', ids);
+    const have = new Set((haveR.data || []).map(b => b.player_id + ':' + b.badge_key));
+    const ins = [];
+    ids.forEach(pid => done.forEach(q => {
+      const rw = rewardMap[q.quest_key]; if (!rw) return;
+      const key = pid + ':' + rw.badge_key;
+      if (have.has(key)) return;
+      have.add(key);
+      ins.push({ clan_id: clanId, player_id: pid, badge_key: rw.badge_key, title: rw.title, icon: rw.icon, meta: { source:'weekly_quest', quest_key:q.quest_key, week_start:q.week_start, frame:rw.frame }, earned_at: q.completed_at || new Date().toISOString() });
+    }));
+    if (ins.length) await sb.from('player_badges').insert(ins);
+  } catch (e) { console.warn('ensureQuestBadges', e); }
+}
+
 async function viewQuests() {
   const body = document.getElementById('body');
   body.innerHTML = '<div class="skels"><div class="skel skel-hero"></div><div class="skel skel-row"></div></div>';
   const ws = weekStartIso();
   const rows = await ensureWeeklyQuests(clan.id);
+  await ensureQuestBadges(clan.id, rows);
   const done = rows.filter(r => r.completed_at).length;
   const endMs = new Date(ws + 'T00:00:00Z').getTime() + 7 * 864e5;
   const daysLeft = Math.max(0, Math.ceil((endMs - Date.now()) / 864e5));
@@ -4248,14 +4276,29 @@ async function viewProfile() {
     } catch (_) {}
   }
   const frameLabel = { gold: 'Золотая', silver: 'Серебряная', blue: 'Синяя', violet: 'Фиолетовая' };
+    const frameLabelMap = { '':'Обычная', gold:'Золотая', silver:'Серебряная', blue:'Синяя', violet:'Фиолетовая' };
+  const earnedFrames = [...new Set(myBadges.map(b => (b.meta && b.meta.frame) || '').filter(Boolean))];
+  const frameOpts = ['', ...earnedFrames].filter((v,i,a)=>a.indexOf(v)===i);
+  const titleOpts = ['', ...new Set(myBadges.map(b => b.title || '').filter(Boolean))];
   const cosmeticCard = `<div class="card"><div class="top"><h2 style="margin:0">Косметика и достижения</h2></div>
     <p class="mut">Титулы, рамки и бейджи — награды за сезоны и квесты. На роли в клане они не влияют.</p>
     <div class="row" style="gap:8px;flex-wrap:wrap">
       <span class="chip ${v.showcase_title ? 'ok' : ''}">Титул: ${esc(v.showcase_title || 'не выбран')}</span>
-      <span class="chip ${v.profile_frame ? 'ok' : ''}">Рамка: ${esc(frameLabel[v.profile_frame] || v.profile_frame || 'обычная')}</span></div>
-    <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px">${myBadges.length ? myBadges.map(b => `<span class="chip" title="${esc((b.meta && b.meta.desc) || '')}">${esc(b.icon || '🏅')} ${esc(b.title || b.badge_key)}</span>`).join('') : '<span class="mut">Бейджей пока нет — они присуждаются автоматически за бои и MVP.</span>'}</div>
+      <span class="chip ${v.profile_frame ? 'ok' : ''}">Рамка: ${esc(frameLabelMap[v.profile_frame] || v.profile_frame || 'обычная')}</span></div>
+    <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px">${myBadges.length ? myBadges.map(b => `<span class="chip" title="${esc((b.meta && b.meta.desc) || ((b.meta && b.meta.source === 'weekly_quest') ? 'Награда за квест недели' : ''))}">${esc(b.icon || '🏅')} ${esc(b.title || b.badge_key)}</span>`).join('') : '<span class="mut">Бейджей пока нет — они даются за бои, MVP и выполненные квесты недели.</span>'}</div>
+    <div style="margin-top:12px;border-top:1px dashed var(--bd);padding-top:10px">
+      <div class="mut" style="font-size:12px;margin-bottom:8px">Кастомизация (из заработанных наград)</div>
+      <div class="row" style="gap:8px;flex-wrap:wrap;align-items:flex-end">
+        <label style="min-width:180px;flex:1"><span class="mut" style="font-size:12px;display:block;margin-bottom:4px">Титул</span>
+          <select id="cos_title"><option value="">Не выбран</option>${titleOpts.filter(Boolean).map(t => `<option value="${esc(t)}" ${(v.showcase_title||'')===t?'selected':''}>${esc(t)}</option>`).join('')}</select></label>
+        <label style="min-width:180px;flex:1"><span class="mut" style="font-size:12px;display:block;margin-bottom:4px">Рамка</span>
+          <select id="cos_frame">${frameOpts.map(f => `<option value="${esc(f)}" ${(v.profile_frame||'')===f?'selected':''}>${esc(frameLabelMap[f] || f || 'Обычная')}</option>`).join('')}</select></label>
+        <button class="ghost" id="cos_save">Сохранить</button>
+      </div>
+      <div class="mut" style="font-size:12px;margin-top:8px">Новые титулы/рамки открываются наградами. Квесты недели выдают бейджи автоматически при выполнении.</div>
+    </div>
   </div>`;
-  const nicksCard = clan ? `<div class="card"><h2>Мои игровые ники</h2>
+const nicksCard = clan ? `<div class="card"><h2>Мои игровые ники</h2>
     <p class="mut">Один аккаунт Discord может отвечать за несколько ников в составе — статистика привязанных ников суммируется. Ник привязывается, если совпадает с именем Discord, иначе его подтверждает офицер. Чтобы заменить ник, нажми «Отвязать».</p>
     <div class="row">${minePlayers.length ? minePlayers.map(p => `<span class="chip ok">${esc(p.nick)}<button class="ghost sm" data-unclaim="${p.id}" title="Отвязать ник" aria-label="Отвязать ${esc(p.nick)}">${ICONS.x} Отвязать</button></span>`).join('') : '<span class="mut">Ники не привязаны</span>'}</div>
     ${pendingClaims.length ? `<p class="mut" style="margin-top:10px">Ожидают подтверждения офицером:</p><div class="row">${pendingClaims.map(c => `<span class="chip warn">${esc((c.players || {}).nick || 'ник')} · на проверке</span>`).join('')}</div>` : ''}
@@ -4338,6 +4381,15 @@ async function viewProfile() {
     <button id="p_save">Сохранить профиль</button>${tileResize()}</section>
     </div>`;
   gearEditor(document.getElementById('gear_edit'), G, byIdOf(cat));
+  const cosSave = document.getElementById('cos_save');
+  if (cosSave) cosSave.onclick = async () => {
+    const showcase_title = (document.getElementById('cos_title')?.value || '').trim() || null;
+    const profile_frame = (document.getElementById('cos_frame')?.value || '').trim() || null;
+    const { error } = await sb.from('profiles').update({ showcase_title, profile_frame }).eq('user_id', user.id);
+    if (error) return alert(error.message);
+    toast('Косметика сохранена');
+    viewProfile();
+  };
   initTiles(body.querySelector('#profile_tiles'), 'profile');
   const prReset = body.querySelector('#profile_layout_reset');
   if (prReset) prReset.onclick = () => { try { localStorage.removeItem(tileLayoutKey('profile')); } catch (e) {} viewProfile(); toast('Расположение плиток сброшено'); };
@@ -5194,6 +5246,16 @@ async function viewGlobalChat() {
   body.innerHTML = `<div class="db-tiles" id="global_tiles">
     <div class="card db-tile" data-tile="global_head" style="grid-column:span 12"><div class="top" style="margin-bottom:0"><h2 style="margin:0">Глобальный чат</h2>
       <div class="row" style="gap:8px"><input id="gsearch" placeholder="Поиск по сообщениям" style="max-width:240px"><span class="mut" id="gcount"></span></div></div></div>
+    <div class="card db-tile" data-tile="global_topics" style="grid-column:span 12"><div style="display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap">
+      <div style="min-width:220px;flex:1"><div class="mut" style="font-size:12px;margin-bottom:8px">Быстрые темы</div>
+      <div class="row" style="gap:8px;flex-wrap:wrap">
+        <button class="ghost sm" data-gtopic="Ищу клан, играю активно.">Ищу клан</button>
+        <button class="ghost sm" data-gtopic="Собираю пати на сегодня, кто в игре?">Собираю пати</button>
+        <button class="ghost sm" data-gtopic="Вопрос по сборке: ">Вопрос по сборке</button>
+        <button class="ghost sm" data-gtopic="Новости/патч: ">Новости патча</button>
+      </div></div>
+      <div class="mut" style="font-size:12px;max-width:320px;line-height:1.5">Общий чат сообщества. Пишите по делу, без спама и токсичности.</div>
+    </div></div>
     <div class="card db-tile" data-tile="global_chat" style="grid-column:span 12"><div id="gpinned" class="pinned-bar" hidden></div>
     <div class="log chat" id="glog"></div>
     <button class="ghost chat-jump" id="gjump" hidden>Новые сообщения ↓</button>
@@ -5203,6 +5265,7 @@ async function viewGlobalChat() {
       <textarea id="gmsg" rows="1" placeholder="Сообщение (Enter — отправить, @ник — упоминание)"></textarea>
       <div class="side-btns"><button class="ghost side-btn" data-pane="emoji" aria-label="Эмодзи" title="Эмодзи">😀</button><button class="ghost side-btn" data-pane="gif" aria-label="GIF" title="GIF">GIF</button></div>
       <button id="gsend">${ICONS.send} Отправить</button></div></div></div>`;
+  body.querySelectorAll('[data-gtopic]').forEach(b => b.onclick = () => { const ta = document.getElementById('gmsg'); if(!ta) return; ta.value = b.dataset.gtopic || ''; ta.focus(); ta.selectionStart = ta.selectionEnd = ta.value.length; });
   const log = document.getElementById('glog');
   const typing = document.getElementById('gtyping');
   const jump = document.getElementById('gjump');
@@ -6453,8 +6516,16 @@ function searchCatalog(cat, group, q, rank) {
   return cat.filter(x => (!group || CAT_GROUPS[group][1](x.c)) && (!rank || x.r === rank) && words.every(w => (x.n + ' ' + x.e).toLowerCase().includes(w)))
     .sort((a, b) => RANK_ORDER.indexOf(a.r) - RANK_ORDER.indexOf(b.r) || a.n.localeCompare(b.n, 'ru'));
 }
-const catRow = (x, attr) => `<div class="prow" ${attr || ''}>${iconImg(x.p)}<div style="flex:1;min-width:0"><b>${esc(x.n)}</b>${x.e && x.e !== x.n ? `<div class="mut" style="font-size:12px">${esc(x.e)}</div>` : ''}
-  <div class="mut" style="font-size:12px">${CAT_RU[x.c] || esc(x.c)}</div></div>${x.r ? `<span class="chip" style="margin:0">${RANKS[x.r]}</span>` : ''}</div>`;
+const catActions = (x) => {
+  const name = esc(x.n || x.e || '');
+  return `<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">
+    <button class="ghost sm" data-cat-go="builds" data-cat-q="${name}">В сборках</button>
+    <button class="ghost sm" data-cat-go="ttk">В ТТК</button>
+    <button class="ghost sm" data-cat-go="calc">В калькулятор</button>
+  </div>`;
+};
+const catRow = (x, attr, opts) => `<div class="prow" ${attr || ''} style="align-items:flex-start">${iconImg(x.p)}<div style="flex:1;min-width:0"><b>${esc(x.n)}</b>${x.e && x.e !== x.n ? `<div class="mut" style="font-size:12px">${esc(x.e)}</div>` : ''}
+  <div class="mut" style="font-size:12px">${CAT_RU[x.c] || esc(x.c)}</div>${(opts && opts.actions) ? catActions(x) : ''}</div>${x.r ? `<span class="chip" style="margin:0">${RANKS[x.r]}</span>` : ''}</div>`;
 
 async function openPicker(group, onPick) {
   let cat;
@@ -6501,10 +6572,18 @@ async function viewCatalog() {
   const paint = () => {
     const res = searchCatalog(cat, catGroup, catQ, catRank);
     document.getElementById('c_n').textContent = 'Найдено предметов: ' + res.length;
-    document.getElementById('c_list').innerHTML = (res.slice(0, catLimit).map(x => catRow(x)).join('') || '<p class="mut">Ничего не найдено.</p>')
+    document.getElementById('c_list').innerHTML = (res.slice(0, catLimit).map(x => catRow(x, '', {actions:true})).join('') || '<p class="mut">Ничего не найдено.</p>')
       + (res.length > catLimit ? '<div class="row" style="margin-top:10px"><button class="ghost" id="c_more">Показать ещё</button></div>' : '');
     const more = document.getElementById('c_more');
     if (more) more.onclick = () => { catLimit += 60; paint(); };
+    document.querySelectorAll('#c_list [data-cat-go]').forEach(b => b.onclick = (e) => {
+      e.preventDefault(); e.stopPropagation();
+      const go = b.dataset.catGo;
+      const q = b.dataset.catQ || '';
+      if (go === 'builds') { try { window.buildsQuery = q; } catch (_) {} tab = 'builds'; saveTab(); render(); return; }
+      if (go === 'ttk') { tab = 'ttk'; saveTab(); render(); return; }
+      if (go === 'calc') { tab = 'calc'; saveTab(); render(); return; }
+    });
   };
   document.getElementById('c_q').oninput = e => { catQ = e.target.value; catLimit = 60; paint(); };
   document.getElementById('c_g').onchange = e => { catGroup = e.target.value; catLimit = 60; paint(); };

@@ -4,7 +4,7 @@ let pendingCalcBuild = null;
 let buildsRows = [];
 let myLikedBuilds = new Set();
 let buildsSort = 'new';
-let buildsQuery = '';
+let buildsQuery = (typeof window!=='undefined' && window.buildsQuery) ? window.buildsQuery : '';
 let buildsContainer = 'all';
 
 const buildsEsc = s => (typeof esc === 'function' ? esc(s) : String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));
@@ -144,7 +144,7 @@ function renderBuildsShell() {
     <div class="builds-grid" id="builds_grid"></div>
   </div>`;
   body.querySelectorAll('[data-build-publish]').forEach(b => b.onclick = () => openPublishBuild());
-  const search = body.querySelector('#build_search');
+  if (typeof window!=='undefined' && window.buildsQuery) { buildsQuery = window.buildsQuery; window.buildsQuery=''; } const search = body.querySelector('#build_search');
   if (search) search.oninput = renderBuildsGrid;
   const sel = body.querySelector('#build_container');
   if (sel) sel.onchange = () => { buildsContainer = sel.value; renderBuildsGrid(); };
