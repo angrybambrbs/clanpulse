@@ -6788,7 +6788,7 @@ async function viewCatalog() {
 const GEAR_KINDS = { armor: 'Броня', weapon: 'Основной ган', secondary: 'Вторичка', container: 'Рюкзак / контейнер' };
 const byIdOf = cat => cat ? Object.fromEntries(cat.map(x => [x.i, x])) : {};
 
-const RARITY_COLOR = { NEWBIE:'#9aa3ad', STALKER:'#7bd97b', VETERAN:'#6cb8ff', MASTER:'#f472b6', LEGEND:'#ffbf5f' };
+const RARITY_COLOR = { NEWBIE:'#9aa3ad', STALKER:'#7bd97b', VETERAN:'#6cb8ff', MASTER:'#f87171', LEGEND:'#ffbf5f' };
 const rarityOf = (it, byId) => {
   if (!it) return '';
   const id = typeof it === 'object' ? (it.id || it.i || '') : it;
@@ -10735,8 +10735,7 @@ function mapFit() {
   const st = mapState.data.settings;
   const vw = el.view.clientWidth, vh = el.view.clientHeight;
   if (!vw || !vh) return;
-  const cover = vw <= 700 && vh > vw * 1.1;
-  const s = (cover ? Math.max(vw / st.width, vh / st.height) : Math.min(vw / st.width, vh / st.height)) * 0.98;
+  const s = Math.max(vw / st.width, vh / st.height) * 0.98;
   mapState.fit = s;
   mapState.scale = s;
   mapState.tx = (vw - st.width * s) / 2;
@@ -11041,7 +11040,7 @@ const calcName = x => (x && x.name && (x.name.ru || x.name.en)) || '';
 const calcIcon = x => x && x.iconURL ? `<img referrerpolicy="no-referrer" src="${esc(x.iconURL)}" alt="">` : '';
 const calcQLabel = q => ({ ordinary: 'Обычный', unordinary: 'Необычный', special: 'Особый', rare: 'Редкий', exclusive: 'Исключительный', legend: 'Легендарный', unique: 'Уникальный' })[q] || q;
 const calcQColor = q => ({ ordinary: '#9ca3af', unordinary: '#34d399', special: '#60a5fa', rare: '#a78bfa', exclusive: '#f472b6', legend: '#fbbf24', unique: '#f87171' })[q] || '#9ca3af';
-const calcRankColor = c => ({ DEFAULT: '#9ca3af', RANK_NEWBIE: '#9aa3ad', RANK_STALKER: '#7bd97b', RANK_VETERAN: '#6cb8ff', RANK_MASTER: '#f472b6', RANK_LEGEND: '#ffbf5f' })[c] || '#9ca3af';
+const calcRankColor = c => ({ DEFAULT: '#9ca3af', RANK_NEWBIE: '#9aa3ad', RANK_STALKER: '#7bd97b', RANK_VETERAN: '#6cb8ff', RANK_MASTER: '#f87171', RANK_LEGEND: '#ffbf5f' })[c] || '#9ca3af';
 const calcStatText = s => (s && s.formattedValue && (s.formattedValue.ru || s.formattedValue.en)) || (s && s.value) || '';
 function calcStatPreview(x, n) {
   const arr = (x && x.stats) || [];
