@@ -1166,6 +1166,13 @@ html[data-max="1"] .hstat b,html[data-max="1"] .pg-kpi b,html[data-max="1"] .db-
 .role-badge.owner{color:var(--warn);border-color:rgba(251,191,36,.5);background:rgba(251,191,36,.12)}
 .role-badge.officer{color:var(--ac2);border-color:rgba(var(--ac-rgb),.45);background:var(--g1)}
 .role-badge svg{width:11px;height:11px;flex:none}
+@media(max-width:959px){
+  .topbar .role-badge{display:none!important}
+  .topbar .feedback-label,.topbar [data-home],.topbar [data-theme-panel]{display:none}
+  .topbar .tb-actions{gap:4px}
+  .topbar .tb-actions .ghost{padding:6px 8px;min-width:34px}
+  .topbar #menu{flex:none}
+}
 /* ===== Дашборд клана (плитки) ===== */
 .db-head{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
 .db-brand{display:flex;gap:12px;align-items:center}
@@ -10705,7 +10712,8 @@ function mapApply() {
   const st = mapState.data.settings, s = mapState.scale;
   el.world.style.transform = `translate3d(${mapState.tx}px,${mapState.ty}px,0) scale(${s})`;
   const zoom = st.defaultZoom + Math.log2(s);
-  const factor = 1.35 * Math.max(0.5, Math.pow(0.88, zoom - st.defaultZoom));
+  let factor = 1.35 * Math.max(0.5, Math.pow(0.88, zoom - st.defaultZoom));
+  factor = Math.min(factor, (window.innerWidth <= 700 ? 24 : 36) / 24);
   const inv = 1 / s;
   el.markers.style.setProperty('--ms', (factor * inv).toFixed(4) + 'px');
   el.areas.style.setProperty('--lvl', Math.max(10, 14 * inv).toFixed(2) + 'px');
@@ -10727,7 +10735,8 @@ function mapFit() {
   const st = mapState.data.settings;
   const vw = el.view.clientWidth, vh = el.view.clientHeight;
   if (!vw || !vh) return;
-  const s = Math.min(vw / st.width, vh / st.height) * 0.98;
+  const cover = vw <= 700 && vh > vw * 1.1;
+  const s = (cover ? Math.max(vw / st.width, vh / st.height) : Math.min(vw / st.width, vh / st.height)) * 0.98;
   mapState.fit = s;
   mapState.scale = s;
   mapState.tx = (vw - st.width * s) / 2;
