@@ -69,7 +69,7 @@ html{scroll-behavior:smooth;scroll-padding-top:16px;overscroll-behavior-y:contai
 body{margin:0;font:16px/1.5 'Exo 2',system-ui,sans-serif;background:radial-gradient(1000px 520px at 85% -140px,var(--g1),transparent 60%),radial-gradient(800px 420px at -120px 35vh,var(--g2),transparent 55%),var(--bg);background-attachment:fixed;color:var(--tx)}
 main{max-width:none;margin:0;padding:0;position:relative}
 body.has-app main{max-width:1480px;margin:0 auto}
-html[data-layout="wide"] body.has-app main{max-width:none}
+html[data-layout="wide"] body.has-app main, body.layout-wide.has-app main{max-width:none}
 /* side decor fill (default centered layout) */
 html:not([data-layout="wide"]) body.has-app::before,html:not([data-layout="wide"]) body.has-app::after{content:"";position:fixed;top:0;bottom:0;width:max(0px,calc((100vw - min(1480px,100vw))/2));pointer-events:none;z-index:0;opacity:.9}
 html:not([data-layout="wide"]) body.has-app::before{left:0;background:
@@ -3523,9 +3523,11 @@ const setAccent = a => {
 const TOOL_TABS = new Set(['maps','calc','ttk','builds','tierlists','catalog']);
 function applyLayoutMode(){
   let wide=false; try { wide = localStorage.getItem('cp_layout') === 'wide'; } catch(e){}
-  document.documentElement.dataset.layout = wide ? 'wide' : 'normal';
+  document.documentElement.dataset.layout = wide ? 'wide' : '';
+  document.body.classList.toggle('layout-wide', wide);
 }
 applyLayoutMode();
+document.addEventListener('DOMContentLoaded', applyLayoutMode);
 function applyToolSkin(){
   let manual = false;
   try { manual = localStorage.getItem('cp_skin') === 'tools'; } catch(e){}
