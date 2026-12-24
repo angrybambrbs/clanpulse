@@ -6788,7 +6788,7 @@ async function viewCatalog() {
 const GEAR_KINDS = { armor: 'Броня', weapon: 'Основной ган', secondary: 'Вторичка', container: 'Рюкзак / контейнер' };
 const byIdOf = cat => cat ? Object.fromEntries(cat.map(x => [x.i, x])) : {};
 
-const RARITY_COLOR = { NEWBIE:'#9aa3ad', STALKER:'#7bd97b', VETERAN:'#6cb8ff', MASTER:'#f87171', LEGEND:'#ffbf5f' };
+const RARITY_COLOR = { NEWBIE:'#9aa3ad', STALKER:'#68dc9a', VETERAN:'#a773db', MASTER:'#f87171', LEGEND:'#f9c571' };
 const rarityOf = (it, byId) => {
   if (!it) return '';
   const id = typeof it === 'object' ? (it.id || it.i || '') : it;
@@ -11040,7 +11040,7 @@ const calcName = x => (x && x.name && (x.name.ru || x.name.en)) || '';
 const calcIcon = x => x && x.iconURL ? `<img referrerpolicy="no-referrer" src="${esc(x.iconURL)}" alt="">` : '';
 const calcQLabel = q => ({ ordinary: 'Обычный', unordinary: 'Необычный', special: 'Особый', rare: 'Редкий', exclusive: 'Исключительный', legend: 'Легендарный', unique: 'Уникальный' })[q] || q;
 const calcQColor = q => ({ ordinary: '#d4d4d8', unordinary: '#17c964', special: '#3b9eff', rare: '#a855f7', exclusive: '#f05252', legend: '#f5a524', unique: '#fcb3cd' })[q] || '#d4d4d8';
-const calcRankColor = c => ({ DEFAULT: '#9ca3af', RANK_NEWBIE: '#9aa3ad', RANK_STALKER: '#7bd97b', RANK_VETERAN: '#6cb8ff', RANK_MASTER: '#f87171', RANK_LEGEND: '#ffbf5f' })[c] || '#9ca3af';
+const calcRankColor = c => ({ DEFAULT: '#d4d4d8', RANK_NEWBIE: '#9aa3ad', RANK_STALKER: '#68dc9a', RANK_VETERAN: '#a773db', RANK_MASTER: '#f87171', RANK_LEGEND: '#f9c571' })[c] || '#d4d4d8';
 const calcStatText = s => (s && s.formattedValue && (s.formattedValue.ru || s.formattedValue.en)) || (s && s.value) || '';
 function calcStatPreview(x, n) {
   const arr = (x && x.stats) || [];
