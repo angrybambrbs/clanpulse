@@ -932,6 +932,7 @@ button.danger:hover{box-shadow:0 0 18px rgba(225,29,72,.45)}
 @keyframes themeSweepLine{0%{transform:translateX(0)}100%{transform:translateX(240%)}}
 .theme-intro-side{border:1px solid var(--bd);border-radius:18px;background:var(--in);padding:16px}
 .theme-intro-side h3{margin:0 0 8px;font:600 18px 'Exo 2',sans-serif}
+.tp-spec-title{margin:12px 0 8px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);border-top:1px solid var(--bd2);padding-top:10px}
 .theme-intro-side p{margin:0 0 12px;color:var(--mut);font-size:13px;line-height:1.6}
 .theme-intro-name{display:inline-flex;align-items:center;gap:8px;margin:0 0 12px;padding:8px 12px;border-radius:999px;background:rgba(var(--ac-rgb),.14);border:1px solid rgba(var(--ac-rgb),.32);color:var(--tx);font-size:13px;font-weight:700}
 .theme-intro-name i{width:10px;height:10px;border-radius:50%;background:var(--ac);box-shadow:0 0 0 4px rgba(var(--ac-rgb),.16)}
@@ -2738,6 +2739,8 @@ window.openThemePicker = (opts) => {
         <div class="theme-intro-swatches" id="intro_swatches"></div>
         <button class="theme-intro-custom" id="intro_custom" type="button" aria-label="Открыть палитру цветов"><span class="tic-swatch" id="intro_swatch"></span><span class="tic-label">Свой цвет <small id="intro_hex">${esc(hexFromCurrent())}</small></span>${ICONS.palette || '<span class="tic-ic">◈</span>'}</button><input type="color" id="intro_pick" value="${esc(hexFromCurrent())}" class="sr-color" tabindex="-1" aria-hidden="true">
         <button class="ghost tp-theme" id="intro_theme_mode" type="button" style="width:100%;margin-bottom:8px">${document.documentElement.dataset.theme === 'light' ? '☀ Светлая' : '☾ Тёмная'} · сменить</button>
+        <div class="tp-spec-title">Спец возможности</div>
+        <button class="ghost tp-theme" id="intro_sfx" type="button" style="width:100%;margin-bottom:8px">🔊 Звуки кнопок</button>
         <button class="ghost tp-theme" id="intro_snow" type="button" style="width:100%;margin-bottom:8px">❄ Снег</button>
         <button class="ghost tp-theme" id="intro_perf" type="button" style="width:100%;margin-bottom:8px">⚡ Лёгкий режим</button>
         <button class="ghost tp-theme" id="intro_toolskin" type="button" style="width:100%;margin-bottom:8px">🛠 Тема «Инструменты»</button>
@@ -2846,13 +2849,15 @@ window.openThemePicker = (opts) => {
   const refreshWinter = () => { if (!winterBtn) return; const on = (typeof cpFestiveOn === 'function') ? cpFestiveOn() : false; winterBtn.textContent = '🎄 Зимняя тема: ' + (on ? 'вкл' : 'выкл'); winterBtn.classList.toggle('on', on); refreshSnow(); };
   const snowBtn = wrap.querySelector('#intro_snow');
   const refreshSnow = () => { if (!snowBtn) return; const winterOn = (typeof cpFestiveOn === 'function') ? cpFestiveOn() : false; const on = (typeof cpSnowOn === 'function') ? cpSnowOn() : false; snowBtn.textContent = '❄ Снег: ' + (on ? 'вкл' : 'выкл'); snowBtn.classList.toggle('on', on); snowBtn.disabled = !winterOn; snowBtn.style.opacity = winterOn ? '' : '.45'; snowBtn.title = winterOn ? 'Включить или выключить снег' : 'Сначала включите зимнюю тему'; };
-  const perfBtn = wrap.querySelector('#intro_perf');
+  const sfxBtn = wrap.querySelector('#intro_sfx');
+const refreshSfx = () => { if (!sfxBtn) return; const on = typeof getSfxOn === 'function' ? getSfxOn() : localStorage.getItem('cp_sfx') !== 'off'; sfxBtn.textContent = '🔊 Звуки кнопок: ' + (on ? 'вкл' : 'выкл'); sfxBtn.classList.toggle('on', on); };
+const perfBtn = wrap.querySelector('#intro_perf');
   const refreshPerf = () => { if (!perfBtn) return; const on = PERF.light(); perfBtn.textContent = '⚡ Лёгкий режим: ' + (on ? 'вкл' : 'выкл'); perfBtn.classList.toggle('on', on); };
   const toolBtn = wrap.querySelector('#intro_toolskin');
   const refreshTool = () => { if (!toolBtn) return; const on = localStorage.getItem('cp_skin') === 'tools'; toolBtn.textContent = '🛠 Тема «Инструменты»: ' + (on ? 'вкл' : 'выкл'); toolBtn.classList.toggle('on', on); };
   const layoutBtn = wrap.querySelector('#intro_layout');
   const refreshLayout = () => { if (!layoutBtn) return; const on = localStorage.getItem('cp_layout') === 'wide'; layoutBtn.textContent = '↔ Широкая раскладка: ' + (on ? 'вкл' : 'выкл'); layoutBtn.classList.toggle('on', on); };
-  paintSwatches(); refreshCustom(); refreshWinter(); refreshSnow(); refreshPerf(); refreshTool(); refreshLayout(); refreshMode();
+  paintSwatches(); refreshCustom(); refreshWinter(); refreshSnow(); refreshPerf(); refreshSfx(); refreshTool(); refreshLayout(); refreshMode();
   nameEl.textContent = (ACCENTS[chosen]||[])[0] || 'Изумруд';
   const customBtn = wrap.querySelector('#intro_custom');
   if (customBtn) customBtn.onclick = () => { if (pick) pick.click(); };
@@ -2862,7 +2867,8 @@ window.openThemePicker = (opts) => {
     applyCustom(pick.value); chosen='custom'; nameEl.textContent='Свой цвет'; note.textContent='Свой цвет применён.'; paintSwatches();
   };
   if (snowBtn) snowBtn.onclick = () => { if (snowBtn.disabled) return; if (typeof cpSnowToggle === 'function') cpSnowToggle(); refreshSnow(); note.textContent = 'Снег можно включить или выключить.'; };
-  if (perfBtn) perfBtn.onclick = () => { PERF.toggle(); refreshPerf(); refreshMode(); note.textContent = 'Лёгкий режим ' + (PERF.light() ? 'включён' : 'выключен') + '.'; };
+  if (sfxBtn) sfxBtn.onclick = () => { const on = typeof getSfxOn === 'function' ? getSfxOn() : localStorage.getItem('cp_sfx') !== 'off'; if (typeof setSfx === 'function') setSfx(!on); refreshSfx(); note.textContent = 'Звуки кнопок ' + (on ? 'выключены' : 'включены') + '.'; };
+if (perfBtn) perfBtn.onclick = () => { PERF.toggle(); refreshPerf(); refreshMode(); note.textContent = 'Лёгкий режим ' + (PERF.light() ? 'включён' : 'выключен') + '.'; };
   if (toolBtn) toolBtn.onclick = () => { const on = localStorage.getItem('cp_skin') === 'tools'; try { localStorage.setItem('cp_skin', on ? '' : 'tools'); } catch(e){} applyToolSkin(); refreshTool(); note.textContent = 'Тема «Инструменты» ' + (!on ? 'включена' : 'выключена') + '.'; };
   if (layoutBtn) layoutBtn.onclick = () => { const wide = localStorage.getItem('cp_layout') === 'wide'; try { localStorage.setItem('cp_layout', wide ? 'normal' : 'wide'); } catch(e){} applyLayoutMode(); refreshLayout(); note.textContent = 'Широкая раскладка ' + (!wide ? 'включена' : 'выключена') + '.'; };
   if (winterBtn) winterBtn.onclick = () => { if (typeof cpFestiveToggle === 'function') cpFestiveToggle(); refreshWinter(); note.textContent = 'Зимнюю тему можно включить или выключить.'; };
@@ -3774,7 +3780,6 @@ function shell(title, tabs, views, again, icon, primary) {
           <button class="ghost ${tab === 'notifs' ? 'on' : ''}" data-t="notifs" aria-label="Уведомления">${ICONS.bell}${ncnt}</button>
           <button class="ghost avb tb-profile ${tab === 'profile' ? 'on' : ''}" data-t="profile" aria-label="Профиль" title="Профиль">${ava}<span class="tb-profile-label">Профиль</span></button>
           <button class="ghost" data-theme-panel aria-label="Оформление" title="Оформление">${ICONS.palette || ICONS.gear}</button>
-          <button class="ghost ${tab === 'siteprefs' ? 'on' : ''}" data-t="siteprefs" aria-label="Настройки сайта" title="Настройки сайта">${ICONS.gear}</button>
         </div>
       </header>
       <div class="tabs">${quick}</div>
@@ -4221,7 +4226,7 @@ function render() {
   if (can('audit')) tabs.push(['audit', 'Журнал']);
   if (can('treasury')) tabs.push(['treasury', 'Казна']);
   if (myRole === 'owner') tabs.push(['settings', 'Клан в поиске']);
-  tabs.push(['search', 'Поиск клана'], ['catalog', 'Каталог снаряжения'], ['global', 'Глобальный чат'], ['dm', 'Сообщения'], ['notifs', 'Уведомления'], ['badges', 'Достижения'], ['profile', 'Профиль'], ['siteprefs', 'Настройки сайта']);
+  tabs.push(['search', 'Поиск клана'], ['catalog', 'Каталог снаряжения'], ['global', 'Глобальный чат'], ['dm', 'Сообщения'], ['notifs', 'Уведомления'], ['badges', 'Достижения'], ['profile', 'Профиль']);
   if (isAdmin) tabs.push(['admin', 'Модерация']);
   if (tab !== 'player' && !tabs.some(t => t[0] === tab)) tab = 'dash';
   saveTab();
@@ -4231,7 +4236,7 @@ function render() {
 
 function renderHub() {
   applyToolSkin();
-  const tabs = [['search', 'Поиск клана'], ['myapps', 'Мои заявки'], ['maps', 'Карты'], ['calc', 'Калькулятор сборки'], ['ttk', 'Калькулятор ТТК'], ['builds', 'Сборки сообщества'], ['tierlists', 'Конструктор тир-листов'], ['start', 'Создать клан'], ['catalog', 'Каталог снаряжения'], ['global', 'Глобальный чат'], ['dm', 'Сообщения'], ['notifs', 'Уведомления'], ['profile', 'Профиль'], ['siteprefs', 'Настройки сайта']];
+  const tabs = [['search', 'Поиск клана'], ['myapps', 'Мои заявки'], ['maps', 'Карты'], ['calc', 'Калькулятор сборки'], ['ttk', 'Калькулятор ТТК'], ['builds', 'Сборки сообщества'], ['tierlists', 'Конструктор тир-листов'], ['start', 'Создать клан'], ['catalog', 'Каталог снаряжения'], ['global', 'Глобальный чат'], ['dm', 'Сообщения'], ['notifs', 'Уведомления'], ['profile', 'Профиль']];
   if (isAdmin) tabs.push(['admin', 'Модерация']);
   if (!tabs.some(t => t[0] === tab)) tab = 'search';
   saveTab();
