@@ -1337,7 +1337,7 @@ body:has(.calc-wrap) .tac-dlg{background:rgba(0,0,0,.74)}
 .calc-qc{display:inline-flex;align-items:center;gap:5px;border:1px solid currentColor!important;border-radius:999px!important;padding:5px 10px!important;font-size:11px!important;letter-spacing:.02em;background:transparent;cursor:pointer;transition:background .14s,box-shadow .14s}
 .calc-qc:before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
 .calc-qc.on{background:rgba(128,128,128,.16);box-shadow:inset 0 0 0 1px currentColor}
-.qlt-ordinary{color:#9ca3af}.qlt-unordinary{color:#34d399}.qlt-special{color:#60a5fa}.qlt-rare{color:#a78bfa}.qlt-exclusive{color:#f87171}.qlt-legend{color:#fbbf24}.qlt-unique{color:#fb7185}
+.qlt-ordinary{color:#9ca3af}.qlt-unordinary{color:#34d399}.qlt-special{color:#60a5fa}.qlt-rare{color:#a78bfa}.qlt-exclusive{color:#f472b6}.qlt-legend{color:#fbbf24}.qlt-unique{color:#f87171}
 .calc-slot.qlt-line{border-left:3px solid currentColor}
 .calc-stat-src,.calc-stat{display:flex;justify-content:space-between;gap:12px;padding:7px 2px;border-bottom:1px solid var(--bd);font-size:12.5px}
 .calc-stat-src span:last-child,.calc-stat b{white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -6788,7 +6788,7 @@ async function viewCatalog() {
 const GEAR_KINDS = { armor: 'Броня', weapon: 'Основной ган', secondary: 'Вторичка', container: 'Рюкзак / контейнер' };
 const byIdOf = cat => cat ? Object.fromEntries(cat.map(x => [x.i, x])) : {};
 
-const RARITY_COLOR = { NEWBIE:'#9aa3ad', STALKER:'#7bd97b', VETERAN:'#6cb8ff', MASTER:'#d28bff', LEGEND:'#ffbf5f' };
+const RARITY_COLOR = { NEWBIE:'#9aa3ad', STALKER:'#7bd97b', VETERAN:'#6cb8ff', MASTER:'#f472b6', LEGEND:'#ffbf5f' };
 const rarityOf = (it, byId) => {
   if (!it) return '';
   const id = typeof it === 'object' ? (it.id || it.i || '') : it;
@@ -11040,8 +11040,8 @@ const calcState = { builds: [CALC_NEW()], active: 0, reaction: '', showAll: fals
 const calcName = x => (x && x.name && (x.name.ru || x.name.en)) || '';
 const calcIcon = x => x && x.iconURL ? `<img referrerpolicy="no-referrer" src="${esc(x.iconURL)}" alt="">` : '';
 const calcQLabel = q => ({ ordinary: 'Обычный', unordinary: 'Необычный', special: 'Особый', rare: 'Редкий', exclusive: 'Исключительный', legend: 'Легендарный', unique: 'Уникальный' })[q] || q;
-const calcQColor = q => ({ ordinary: '#9ca3af', unordinary: '#34d399', special: '#60a5fa', rare: '#a78bfa', exclusive: '#f87171', legend: '#fbbf24', unique: '#fb7185' })[q] || '#9ca3af';
-const calcRankColor = c => ({ DEFAULT: '#9ca3af', RANK_NEWBIE: '#9aa3ad', RANK_STALKER: '#7bd97b', RANK_VETERAN: '#6cb8ff', RANK_MASTER: '#d28bff', RANK_LEGEND: '#ffbf5f' })[c] || '#9ca3af';
+const calcQColor = q => ({ ordinary: '#9ca3af', unordinary: '#34d399', special: '#60a5fa', rare: '#a78bfa', exclusive: '#f472b6', legend: '#fbbf24', unique: '#f87171' })[q] || '#9ca3af';
+const calcRankColor = c => ({ DEFAULT: '#9ca3af', RANK_NEWBIE: '#9aa3ad', RANK_STALKER: '#7bd97b', RANK_VETERAN: '#6cb8ff', RANK_MASTER: '#f472b6', RANK_LEGEND: '#ffbf5f' })[c] || '#9ca3af';
 const calcStatText = s => (s && s.formattedValue && (s.formattedValue.ru || s.formattedValue.en)) || (s && s.value) || '';
 function calcStatPreview(x, n) {
   const arr = (x && x.stats) || [];
@@ -11585,7 +11585,7 @@ function renderCalc() {
     <div class="row" style="gap:6px;flex-wrap:wrap">${(E.QUALITY_CLASSES || []).map(k => `<button class="ghost calc-qc qlt-${k} ${art.qualityClass === k ? 'on' : ''}" data-calc-qc="${k}" style="padding:4px 8px;font-size:11px;color:${esc(calcQColor(k))}">${esc(calcQLabel(k))}</button>`).join('')}</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px">
       <label class="mut" style="font-size:12px">Качество ${art.quality}<input type="range" min="85" max="190" value="${art.quality}" data-calc-quality style="width:100%"></label>
-      <label class="mut" style="font-size:12px">Уровень +${art.level || 0}<input type="range" min="0" max="15" value="${art.level || 0}" data-calc-artlevel style="width:100%"></label>
+      <div class="mut" style="font-size:12px">Уровень +<span style="display:inline-flex;align-items:center;gap:5px;vertical-align:middle"><button class="ghost" data-calc-artlevel-step="-1" style="padding:2px 8px;font-size:13px" aria-label="Уменьшить уровень артефакта">−</button><input type="number" min="0" max="15" step="1" value="${art.level || 0}" data-calc-artlevel style="width:52px;text-align:center" aria-label="Уровень артефакта"><button class="ghost" data-calc-artlevel-step="1" style="padding:2px 8px;font-size:13px" aria-label="Увеличить уровень артефакта">+</button></span></div>
     </div>
     <button class="ghost" data-calc-addstats style="margin-top:8px;font-size:12px">Доп. характеристики: ${(art.selectedAddStatKeys || []).length}</button>
   </div>` : '';
@@ -11622,7 +11622,7 @@ function renderCalc() {
       <div class="card calc-stack" style="margin:0">
         <div class="calc-sec" style="margin-top:0"><div class="calc-sec-head"><h3>Броня</h3><button class="ghost" data-calc-open="armor" style="font-size:12px">${b.armor ? 'Изменить' : '+ Добавить'}</button></div>
         <button class="calc-slot" ${b.armor ? `style="color:${esc(calcRankColor(b.armor.color))}"` : ''} data-calc-open="armor">${b.armor ? calcIcon(b.armor) : ''}<span style="flex:1;min-width:0"><b>${esc(b.armor ? calcName(b.armor) : 'Броня не выбрана')}</b></span></button>
-        ${b.armor ? `<div style="display:flex;align-items:center;gap:8px;margin-top:8px"><span class="mut" style="font-size:12px">Уровень</span><button class="ghost" data-calc-armor-level="0" style="padding:3px 8px;font-size:11px">0</button><input type="range" min="0" max="15" value="${b.armorLevel}" data-calc-level style="flex:1"><button class="ghost" data-calc-armor-level="15" style="padding:3px 8px;font-size:11px">15</button><b>${b.armorLevel}</b></div>` : ''}
+        ${b.armor ? `<div style="display:flex;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap"><span class="mut" style="font-size:12px">Уровень</span><button class="ghost" data-calc-level-step="-1" style="padding:3px 10px;font-size:14px" aria-label="Уменьшить уровень">−</button><input type="number" min="0" max="15" step="1" value="${b.armorLevel}" data-calc-level style="width:56px;text-align:center" aria-label="Уровень брони"><button class="ghost" data-calc-level-step="1" style="padding:3px 10px;font-size:14px" aria-label="Увеличить уровень">+</button></div>` : ''}
         </div>
         <div class="calc-sec"><div class="calc-sec-head"><h3>Усиления</h3><div class="row" style="gap:6px"><span class="mut" style="font-size:11px">${b.boosts.length}</span><button class="ghost" data-calc-open="boost">Каталог</button>${b.boosts.length ? '<button class="ghost" data-calc-boosts-clear>Очистить</button>' : ''}</div></div>
         <div class="calc-boost-grid">${b.boosts.map(x => `<div class="calc-boost-tile" style="color:${esc(calcRankColor(x.color))}" title="${esc(calcStatPreview(x, 5))}">${x.iconURL ? `<img referrerpolicy="no-referrer" src="${esc(x.iconURL)}" alt="">` : ''}<span><b>${esc(calcName(x))}</b><small>${esc(calcBoostPurpose(x))}</small></span><button class="ghost x" data-calc-unboost="${esc(x.id)}" title="Убрать" aria-label="Убрать усиление">×</button></div>`).join('')}<button class="calc-boost-add" data-calc-open="boost"><span>+</span>Добавить усиление</button></div>
@@ -11648,9 +11648,11 @@ function renderCalc() {
   body.querySelector('[data-calc-copy-cancel]') && (body.querySelector('[data-calc-copy-cancel]').onclick = () => calcCancelCopy());
   body.querySelectorAll('[data-calc-unboost]').forEach(x => x.onclick = () => calcToggleBoost(x.dataset.calcUnboost));
   const set = (sel, fn) => { const x = body.querySelector(sel); if (x) x.onchange = fn; };
-  set('[data-calc-level]', e => { b.armorLevel = Number(e.target.value); calcPersist(); renderCalc(); });
+  set('[data-calc-level]', e => { b.armorLevel = Math.max(0, Math.min(15, Math.round(Number(e.target.value) || 0))); calcPersist(); renderCalc(); });
+  body.querySelectorAll('[data-calc-level-step]').forEach(x => x.onclick = () => { b.armorLevel = Math.max(0, Math.min(15, (b.armorLevel || 0) + Number(x.dataset.calcLevelStep))); calcPersist(); renderCalc(); });
   set('[data-calc-quality]', e => { const a = b.artifacts[artIdx]; if (!a) return; a.quality = Number(e.target.value); if (E.qualityClass) a.qualityClass = E.qualityClass(a.quality); calcPersist(); renderCalc(); });
-  set('[data-calc-artlevel]', e => { const a = b.artifacts[artIdx]; if (!a) return; a.level = Number(e.target.value); calcPersist(); renderCalc(); });
+  set('[data-calc-artlevel]', e => { const a = b.artifacts[artIdx]; if (!a) return; a.level = Math.max(0, Math.min(15, Math.round(Number(e.target.value) || 0))); calcPersist(); renderCalc(); });
+  body.querySelectorAll('[data-calc-artlevel-step]').forEach(x => x.onclick = () => { const a = b.artifacts[artIdx]; if (!a) return; a.level = Math.max(0, Math.min(15, (a.level || 0) + Number(x.dataset.calcArtlevelStep))); calcPersist(); renderCalc(); });
   set('[data-calc-enabled]', e => { b.enabled = e.target.checked; calcPersist(); renderCalc(); });
   body.querySelectorAll('[data-calc-armor-level]').forEach(x => x.onclick = () => { b.armorLevel = Number(x.dataset.calcArmorLevel); calcPersist(); renderCalc(); });
   body.querySelectorAll('[data-calc-qc]').forEach(x => x.onclick = () => { const a = b.artifacts[artIdx]; if (!a) return; a.qualityClass = x.dataset.calcQc; calcPersist(); renderCalc(); });
