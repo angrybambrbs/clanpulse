@@ -7502,6 +7502,28 @@ async function syncRoster(members, profiles, players) {
 
 const RS = { q: '', rank: '', squad: '', faction: '', inactive: false };
 const SQ_CAP = 5;
+function sqRolesKey(){ return 'cp_squad_roles_' + ((window.clan && clan.id) || 'x'); }
+function sqRolesMap(){ try { return JSON.parse(localStorage.getItem(sqRolesKey()) || '{}') || {}; } catch(e){ return {}; } }
+function saveSqRolesMap(m){ try { localStorage.setItem(sqRolesKey(), JSON.stringify(m||{})); } catch(e){} }
+function sqRole(squadId, pid){
+  const m = sqRolesMap(); const r = m[squadId] || {};
+  if (r.leader === pid) return 'leader';
+  if (r.deputy === pid) return 'deputy';
+  return null;
+}
+function setSqRole(squadId, pid, role){
+  const m = sqRolesMap(); const r = m[squadId] || {leader:null,deputy:null};
+  if (role === 'leader') { r.leader = (r.leader === pid ? null : pid); if (r.deputy === pid) r.deputy = null; }
+  else if (role === 'deputy') { r.deputy = (r.deputy === pid ? null : pid); if (r.leader === pid) r.leader = null; }
+  else { if (r.leader === pid) r.leader = null; if (r.deputy === pid) r.deputy = null; }
+  m[squadId] = r; saveSqRolesMap(m); return r;
+}
+function sqRoleBadge(role){
+  if (role === 'leader') return '<span class="chip ok" style="margin-left:6px;font-size:10px;padding:2px 6px">Лидер</span>';
+  if (role === 'deputy') return '<span class="chip" style="margin-left:6px;font-size:10px;padding:2px 6px">Зам</span>';
+  return '';
+}
+
 const SQ_ICONS = [
   '<path d="m14.5 17.5-11-11V3h3l11 11M13 19l6-6M16 16l5 5M19 21l2-2"/>',
   '<path d="M12 2v20M4 6l16 12M20 6 4 18"/><path d="M9 4l3 3 3-3M9 20l3-3 3 3"/>',
@@ -7604,7 +7626,7 @@ async function viewRoster() {
       <span class="sq2-name">${esc(x.name)}</span>
       <span class="sq2-chip" title="Соотношение убийств к смертям всего отряда">K/D ${kdOf(s)}</span><span class="sq2-chip" title="Всего убийств отряда">K ${s.k}</span></div>
       <div class="sq2-tb"><div class="sq2-row th"><span>ИГРОК</span><span title="Убийства">K</span><span title="Смерти">D</span><span title="Помощь">П</span><span title="K/D">K/D</span><span title="Счёт">Очки</span><span></span></div>
-      ${mem.length ? mem.map(p => `<div class="sq2-row" ${canEdit() ? `draggable="true" data-drag-pid="${p.id}" title="Перетащи в другой отряд или в лавку"` : ''}>${plLink(p.id, p.nick)}${statCells(p)}${canEdit() ? `<button class="ico x" data-unsq="${p.id}" title="Убрать из отряда" aria-label="Убрать ${esc(p.nick)} из отряда">${ICONS.x}</button>` : '<span></span>'}</div>`).join('') : '<div class="sq2-empty">Нет игроков</div>'}</div></div>`;
+      ${mem.length ? mem.map(p => { const role=sqRole(x.id,p.id); return `<div class=\"sq2-row\" ${canEdit() ? `draggable=\"true\" data-drag-pid=\"${p.id}\" title=\"Перетащи в другой отряд или в лобби\"` : ''}><span style=\"min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap\">${plLink(p.id, p.nick)}${sqRoleBadge(role)}</span>${statCells(p)}${canEdit() ? `<button class=\"ico x\" data-unsq=\"${p.id}\" title=\"Убрать из отряда\" aria-label=\"Убрать ${esc(p.nick)} из отряда\">${ICONS.x}</button>` : '<span></span>'}</div>`; }).join('') : '<div class="sq2-empty">Нет игроков</div>'}</div></div>`;
   }).join('');
   const manageCards = squads.map((x, i) => {
     const color = SQ_COLORS[i % SQ_COLORS.length];
@@ -7617,7 +7639,7 @@ async function viewRoster() {
       <div class="sq2-slots">${Array.from({ length: SQ_CAP }, (_, s) => {
         const p = mem[s];
         return p
-          ? `<div class="sq2-slot occupied" draggable="true" data-drag-pid="${p.id}" data-drop-slot="${s}" title="Перетащи, чтобы поменять место"><span class="sq2-drag">⠿</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.nick)}</span><button class="ico" data-unsq="${p.id}" title="Убрать из отряда">✕</button></div>`
+          ? `<div class="sq2-slot occupied" draggable="true" data-drag-pid="${p.id}" data-drop-slot="${s}" title="Перетащи, чтобы поменять место"><span class="sq2-drag">⋮⋮</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.nick)}${sqRoleBadge(sqRole(x.id,p.id))}</span><button class="ico" data-sqrole="leader" data-sqid="${x.id}" data-pid="${p.id}" title="Назначить лидером" aria-label="Назначить лидером">★</button><button class="ico" data-sqrole="deputy" data-sqid="${x.id}" data-pid="${p.id}" title="Назначить замом" aria-label="Назначить замом">☆</button><button class="ico" data-unsq="${p.id}" title="Убрать из отряда">×</button></div>`
           : `<div class="sq2-slot empty" data-drop-slot="${s}">Свободный слот</div>`;
       }).join('')}</div></div>`;
   }).join('');
@@ -7842,7 +7864,9 @@ async function viewRoster() {
       if (!c.mem.length) txt('Нет игроков', x + 26, y + 136, "400 14px 'Exo 2',sans-serif", mut);
       c.mem.forEach((p, k) => {
         const ry = y + 132 + k * 32, s = statOf(p);
-        txt(p.nick || 'без ника', x + 26, ry, "500 14px 'Exo 2',sans-serif", tx);
+        const role = sqRole(c.s.id, p.id);
+        const nick = (role==='leader' ? '★ ' : role==='deputy' ? '☆ ' : '') + (p.nick || 'без ника');
+        txt(nick, x + 26, ry, "500 14px 'Exo 2',sans-serif", role==='leader' ? '#34d399' : role==='deputy' ? '#93c5fd' : tx);
         [s.k, s.d, s.a, kdOf(s), s.sc].forEach((v, z) => txt(String(v), x + CW - 250 + z * 48, ry, "500 14px 'Exo 2',sans-serif", z === 0 ? '#34d399' : z === 1 ? '#f87171' : tx, 'center'));
       });
     });
@@ -7971,7 +7995,15 @@ async function viewRoster() {
     if (error) return alert(error.message);
     again();
   });
-  body.querySelectorAll('[data-unsq]').forEach(b => b.onclick = async () => {
+  
+  body.querySelectorAll('[data-sqrole]').forEach(b => b.onclick = () => {
+    const squadId = b.dataset.sqid;
+    const pid = b.dataset.pid;
+    const role = b.dataset.sqrole;
+    setSqRole(squadId, pid, role);
+    again();
+  });
+body.querySelectorAll('[data-unsq]').forEach(b => b.onclick = async () => {
     const p = players.find(x => x.id === b.dataset.unsq);
     const { error } = await sb.from('players').update({ squad_id: null }).eq('id', b.dataset.unsq);
     if (error) return alert(error.message);
