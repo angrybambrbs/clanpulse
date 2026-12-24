@@ -475,7 +475,11 @@ a.navi{text-decoration:none}
 .sq2-name{font-family:'Russo One','Exo 2',sans-serif;font-size:13px;color:var(--sq);text-transform:uppercase;letter-spacing:.4px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sq2-chip{font-size:10px;padding:3px 7px;border-radius:8px;border:1px solid color-mix(in srgb,var(--sq) 45%,transparent);color:var(--sq);font-variant-numeric:tabular-nums;white-space:nowrap}
 .sq2-tb{margin-top:6px}
-.sq2-row{display:grid;grid-template-columns:minmax(0,1fr) 32px 32px 32px 44px 46px 26px;gap:4px;align-items:center;padding:5px 4px;font-size:11px;border-bottom:1px dashed var(--bd);min-width:0}
+.sq2-row{display:grid;grid-template-columns:minmax(0,1fr) 32px 32px 32px 44px 46px 74px;gap:4px;align-items:center;padding:5px 4px;font-size:11px;border-bottom:1px dashed var(--bd);min-width:0}
+.sq2-row .sq-role{display:inline-flex;gap:2px;justify-content:flex-end;align-items:center}
+.sq2-row .sq-role .ico{width:20px;height:20px;min-width:20px;min-height:20px;padding:0;line-height:1;font-size:12px;opacity:.45}
+.sq2-row .sq-role .ico.on{opacity:1;color:var(--ok);border-color:rgba(52,211,153,.5);background:rgba(52,211,153,.12)}
+.sq2-row .sq-role .ico.on.dep{color:#93c5fd;border-color:rgba(147,197,253,.5);background:rgba(147,197,253,.12)}
 .sq2-row[data-drag-pid],.lrow[data-drag-pid]{cursor:grab}
 .sq2-row.dragging,.lrow.dragging{opacity:.4}
 .sq2.drop-target,.lobby2.drop-target{outline:2px dashed var(--ac);outline-offset:2px;background:var(--g1)}
@@ -7502,7 +7506,7 @@ async function syncRoster(members, profiles, players) {
 
 const RS = { q: '', rank: '', squad: '', faction: '', inactive: false };
 const SQ_CAP = 5;
-function sqRolesKey(){ return 'cp_squad_roles_' + ((window.clan && clan.id) || 'x'); }
+function sqRolesKey(){ return 'cp_squad_roles_' + ((typeof clan !== 'undefined' && clan && clan.id) || 'x'); }
 function sqRolesMap(){ try { return JSON.parse(localStorage.getItem(sqRolesKey()) || '{}') || {}; } catch(e){ return {}; } }
 function saveSqRolesMap(m){ try { localStorage.setItem(sqRolesKey(), JSON.stringify(m||{})); } catch(e){} }
 function sqRole(squadId, pid){
@@ -7626,7 +7630,7 @@ async function viewRoster() {
       <span class="sq2-name">${esc(x.name)}</span>
       <span class="sq2-chip" title="Соотношение убийств к смертям всего отряда">K/D ${kdOf(s)}</span><span class="sq2-chip" title="Всего убийств отряда">K ${s.k}</span></div>
       <div class="sq2-tb"><div class="sq2-row th"><span>ИГРОК</span><span title="Убийства">K</span><span title="Смерти">D</span><span title="Помощь">П</span><span title="K/D">K/D</span><span title="Счёт">Очки</span><span></span></div>
-      ${mem.length ? mem.map(p => { const role=sqRole(x.id,p.id); return `<div class=\"sq2-row\" ${canEdit() ? `draggable=\"true\" data-drag-pid=\"${p.id}\" title=\"Перетащи в другой отряд или в лобби\"` : ''}><span style=\"min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap\">${plLink(p.id, p.nick)}${sqRoleBadge(role)}</span>${statCells(p)}${canEdit() ? `<button class=\"ico x\" data-unsq=\"${p.id}\" title=\"Убрать из отряда\" aria-label=\"Убрать ${esc(p.nick)} из отряда\">${ICONS.x}</button>` : '<span></span>'}</div>`; }).join('') : '<div class="sq2-empty">Нет игроков</div>'}</div></div>`;
+      ${mem.length ? mem.map(p => { const role=sqRole(x.id,p.id); return `<div class=\"sq2-row\" ${canEdit() ? `draggable=\"true\" data-drag-pid=\"${p.id}\" title=\"Перетащи в другой отряд или в лобби\"` : ''}><span style=\"min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap\">${plLink(p.id, p.nick)}${sqRoleBadge(role)}</span>${statCells(p)}${canEdit() ? `<span class=\"sq-role\"><button class=\"ico ${role==='leader'?'on':''}\" data-sqrole=\"leader\" data-sqid=\"${x.id}\" data-pid=\"${p.id}\" title=\"Назначить лидером отряда\" aria-label=\"Назначить лидером ${esc(p.nick)}\">★</button><button class=\"ico dep ${role==='deputy'?'on':''}\" data-sqrole=\"deputy\" data-sqid=\"${x.id}\" data-pid=\"${p.id}\" title=\"Назначить замом отряда\" aria-label=\"Назначить замом ${esc(p.nick)}\">☆</button><button class=\"ico x\" data-unsq=\"${p.id}\" title=\"Убрать из отряда\" aria-label=\"Убрать ${esc(p.nick)} из отряда\">${ICONS.x}</button></span>` : '<span></span>'}</div>`; }).join('') : '<div class="sq2-empty">Нет игроков</div>'}</div></div>`;
   }).join('');
   const manageCards = squads.map((x, i) => {
     const color = SQ_COLORS[i % SQ_COLORS.length];
@@ -7639,7 +7643,7 @@ async function viewRoster() {
       <div class="sq2-slots">${Array.from({ length: SQ_CAP }, (_, s) => {
         const p = mem[s];
         return p
-          ? `<div class="sq2-slot occupied" draggable="true" data-drag-pid="${p.id}" data-drop-slot="${s}" title="Перетащи, чтобы поменять место"><span class="sq2-drag">⋮⋮</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.nick)}${sqRoleBadge(sqRole(x.id,p.id))}</span><button class="ico" data-sqrole="leader" data-sqid="${x.id}" data-pid="${p.id}" title="Назначить лидером" aria-label="Назначить лидером">★</button><button class="ico" data-sqrole="deputy" data-sqid="${x.id}" data-pid="${p.id}" title="Назначить замом" aria-label="Назначить замом">☆</button><button class="ico" data-unsq="${p.id}" title="Убрать из отряда">×</button></div>`
+          ? `<div class="sq2-slot occupied" draggable="true" data-drag-pid="${p.id}" data-drop-slot="${s}" title="Перетащи, чтобы поменять место"><span class="sq2-drag">⋮⋮</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.nick)}${sqRoleBadge(sqRole(x.id,p.id))}</span><span class="sq-role"><button class="ico ${sqRole(x.id,p.id)==='leader'?'on':''}" data-sqrole="leader" data-sqid="${x.id}" data-pid="${p.id}" title="Назначить лидером" aria-label="Назначить лидером">★</button><button class="ico dep ${sqRole(x.id,p.id)==='deputy'?'on':''}" data-sqrole="deputy" data-sqid="${x.id}" data-pid="${p.id}" title="Назначить замом" aria-label="Назначить замом">☆</button></span><button class="ico" data-unsq="${p.id}" title="Убрать из отряда">×</button></div>`
           : `<div class="sq2-slot empty" data-drop-slot="${s}">Свободный слот</div>`;
       }).join('')}</div></div>`;
   }).join('');
