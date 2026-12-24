@@ -1337,7 +1337,7 @@ body:has(.calc-wrap) .tac-dlg{background:rgba(0,0,0,.74)}
 .calc-qc{display:inline-flex;align-items:center;gap:5px;border:1px solid currentColor!important;border-radius:999px!important;padding:5px 10px!important;font-size:11px!important;letter-spacing:.02em;background:transparent;cursor:pointer;transition:background .14s,box-shadow .14s}
 .calc-qc:before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
 .calc-qc.on{background:rgba(128,128,128,.16);box-shadow:inset 0 0 0 1px currentColor}
-.qlt-ordinary{color:#9ca3af}.qlt-unordinary{color:#34d399}.qlt-special{color:#60a5fa}.qlt-rare{color:#a78bfa}.qlt-exclusive{color:#f472b6}.qlt-legend{color:#fbbf24}.qlt-unique{color:#f87171}
+.qlt-ordinary{color:#d4d4d8}.qlt-unordinary{color:#17c964}.qlt-special{color:#3b9eff}.qlt-rare{color:#a855f7}.qlt-exclusive{color:#f05252}.qlt-legend{color:#f5a524}.qlt-unique{color:#fcb3cd;text-shadow:0 0 10px rgba(252,179,205,.45)}
 .calc-slot.qlt-line{border-left:3px solid currentColor}
 .calc-stat-src,.calc-stat{display:flex;justify-content:space-between;gap:12px;padding:7px 2px;border-bottom:1px solid var(--bd);font-size:12.5px}
 .calc-stat-src span:last-child,.calc-stat b{white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -11039,7 +11039,7 @@ const calcState = { builds: [CALC_NEW()], active: 0, reaction: '', showAll: fals
 const calcName = x => (x && x.name && (x.name.ru || x.name.en)) || '';
 const calcIcon = x => x && x.iconURL ? `<img referrerpolicy="no-referrer" src="${esc(x.iconURL)}" alt="">` : '';
 const calcQLabel = q => ({ ordinary: 'Обычный', unordinary: 'Необычный', special: 'Особый', rare: 'Редкий', exclusive: 'Исключительный', legend: 'Легендарный', unique: 'Уникальный' })[q] || q;
-const calcQColor = q => ({ ordinary: '#9ca3af', unordinary: '#34d399', special: '#60a5fa', rare: '#a78bfa', exclusive: '#f472b6', legend: '#fbbf24', unique: '#f87171' })[q] || '#9ca3af';
+const calcQColor = q => ({ ordinary: '#d4d4d8', unordinary: '#17c964', special: '#3b9eff', rare: '#a855f7', exclusive: '#f05252', legend: '#f5a524', unique: '#fcb3cd' })[q] || '#d4d4d8';
 const calcRankColor = c => ({ DEFAULT: '#9ca3af', RANK_NEWBIE: '#9aa3ad', RANK_STALKER: '#7bd97b', RANK_VETERAN: '#6cb8ff', RANK_MASTER: '#f87171', RANK_LEGEND: '#ffbf5f' })[c] || '#9ca3af';
 const calcStatText = s => (s && s.formattedValue && (s.formattedValue.ru || s.formattedValue.en)) || (s && s.value) || '';
 function calcStatPreview(x, n) {
@@ -11162,6 +11162,9 @@ function calcSetContainer(id) {
   calcNorm(cb()); calcPersist(); closeModal(); renderCalc();
 }
 const cloneArtifact = src => Object.assign({}, src, {
+  quality: src.quality || 130,
+  qualityClass: src.qualityClass || (window.CALC_ENGINE && window.CALC_ENGINE.qualityClass ? window.CALC_ENGINE.qualityClass(130) : 'rare'),
+  level: src.level != null ? src.level : 15,
   stats: (src.stats || []).slice(),
   addStats: (src.addStats || []).slice(),
   selectedAddStatKeys: (src.selectedAddStatKeys || []).map(s => Object.assign({}, s))
@@ -11583,7 +11586,7 @@ function renderCalc() {
     <div class="top" style="margin-bottom:8px"><h3 style="margin:0;font-size:14px">Настройка артефакта ${artIdx + 1}: ${esc(calcName(art))}</h3><span class="row" style="gap:6px"><button class="ghost" data-calc-replace="${artIdx}" style="padding:3px 8px;font-size:11px">Заменить</button><button class="ghost x" data-calc-art-clear="${artIdx}" title="Убрать">×</button></span></div>
     <div class="row" style="gap:6px;flex-wrap:wrap">${(E.QUALITY_CLASSES || []).map(k => `<button class="ghost calc-qc qlt-${k} ${art.qualityClass === k ? 'on' : ''}" data-calc-qc="${k}" style="padding:4px 8px;font-size:11px;color:${esc(calcQColor(k))}">${esc(calcQLabel(k))}</button>`).join('')}</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px">
-      <label class="mut" style="font-size:12px">Качество ${art.quality}<input type="range" min="85" max="190" value="${art.quality}" data-calc-quality style="width:100%"></label>
+      <div class="mut" style="font-size:12px">Качество <span style="display:inline-flex;align-items:center;gap:5px;vertical-align:middle"><button class="ghost" data-calc-quality-step="-1" style="padding:2px 8px;font-size:13px" aria-label="Уменьшить качество">−</button><input type="number" min="85" max="190" step="1" value="${art.quality}" data-calc-quality style="width:58px;text-align:center" aria-label="Качество артефакта"><button class="ghost" data-calc-quality-step="1" style="padding:2px 8px;font-size:13px" aria-label="Увеличить качество">+</button></span></div>
       <div class="mut" style="font-size:12px">Уровень +<span style="display:inline-flex;align-items:center;gap:5px;vertical-align:middle"><button class="ghost" data-calc-artlevel-step="-1" style="padding:2px 8px;font-size:13px" aria-label="Уменьшить уровень артефакта">−</button><input type="number" min="0" max="15" step="1" value="${art.level || 0}" data-calc-artlevel style="width:52px;text-align:center" aria-label="Уровень артефакта"><button class="ghost" data-calc-artlevel-step="1" style="padding:2px 8px;font-size:13px" aria-label="Увеличить уровень артефакта">+</button></span></div>
     </div>
     <button class="ghost" data-calc-addstats style="margin-top:8px;font-size:12px">Доп. характеристики: ${(art.selectedAddStatKeys || []).length}</button>
@@ -11649,7 +11652,8 @@ function renderCalc() {
   const set = (sel, fn) => { const x = body.querySelector(sel); if (x) x.onchange = fn; };
   set('[data-calc-level]', e => { b.armorLevel = Math.max(0, Math.min(15, Math.round(Number(e.target.value) || 0))); calcPersist(); renderCalc(); });
   body.querySelectorAll('[data-calc-level-step]').forEach(x => x.onclick = () => { b.armorLevel = Math.max(0, Math.min(15, (b.armorLevel || 0) + Number(x.dataset.calcLevelStep))); calcPersist(); renderCalc(); });
-  set('[data-calc-quality]', e => { const a = b.artifacts[artIdx]; if (!a) return; a.quality = Number(e.target.value); if (E.qualityClass) a.qualityClass = E.qualityClass(a.quality); calcPersist(); renderCalc(); });
+  set('[data-calc-quality]', e => { const a = b.artifacts[artIdx]; if (!a) return; a.quality = Math.max(85, Math.min(190, Math.round(Number(e.target.value) || 85))); if (E.qualityClass) a.qualityClass = E.qualityClass(a.quality); calcPersist(); renderCalc(); });
+  body.querySelectorAll('[data-calc-quality-step]').forEach(x => x.onclick = () => { const a = b.artifacts[artIdx]; if (!a) return; a.quality = Math.max(85, Math.min(190, (a.quality || 100) + Number(x.dataset.calcQualityStep))); if (E.qualityClass) a.qualityClass = E.qualityClass(a.quality); calcPersist(); renderCalc(); });
   set('[data-calc-artlevel]', e => { const a = b.artifacts[artIdx]; if (!a) return; a.level = Math.max(0, Math.min(15, Math.round(Number(e.target.value) || 0))); calcPersist(); renderCalc(); });
   body.querySelectorAll('[data-calc-artlevel-step]').forEach(x => x.onclick = () => { const a = b.artifacts[artIdx]; if (!a) return; a.level = Math.max(0, Math.min(15, (a.level || 0) + Number(x.dataset.calcArtlevelStep))); calcPersist(); renderCalc(); });
   set('[data-calc-enabled]', e => { b.enabled = e.target.checked; calcPersist(); renderCalc(); });
