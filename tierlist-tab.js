@@ -7,6 +7,8 @@
   var MAX_ON_BOARD = 100;
   var VERSION = '22.97';
 
+  function E(s) { return typeof window.esc === 'function' ? window.esc(s) : String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+
   var CATEGORIES = [
     { key: 'weapon', label: 'Оружие' },
     { key: 'armor', label: 'Броня' },
