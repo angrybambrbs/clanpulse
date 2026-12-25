@@ -7155,19 +7155,16 @@ function initTiles(wrap, key){
     if(!dragging) return;
     const ph = ensurePlaceholder(dragging);
     const over = tile;
-    if(over === dragging) return;
-    const r = over.getBoundingClientRect();
-    // 2D grid: decide before/after by pointer relative to center; bias by Y when clearly above/below.
-    const relY = (e.clientY - r.top) / Math.max(1, r.height);
-    const relX = (e.clientX - r.left) / Math.max(1, r.width);
-    const after = (relY > 0.65) ? true : (relY < 0.35 ? false : relX > 0.5);
-    const ref = after ? over.nextSibling : over;
+    if(over === dragging || over === ph) return;
+    // Keep drag reversible: hovering a tile before the placeholder moves it up,
+    // hovering a tile after the placeholder moves it down. No early-return dead zones.
+    const overBeforePh = !!(over.compareDocumentPosition(ph) & Node.DOCUMENT_POSITION_FOLLOWING);
+    const ref = overBeforePh ? over : over.nextSibling;
     if(ref === ph || ph.nextSibling === ref) return;
     wrap.querySelectorAll('.db-tile').forEach(x => x.classList.remove('drop-target'));
     over.classList.add('drop-target');
     wrap.insertBefore(ph, ref);
   };
-
   wrap.querySelectorAll('.db-tile').forEach(tile => {
     tile.addEventListener('dragstart', e => {
       if(e.target.closest('button,a,input,select,textarea,label,[contenteditable="true"],[data-drag-pid],[data-rz]') && !e.target.closest('.db-grip')){ e.preventDefault(); return; }
