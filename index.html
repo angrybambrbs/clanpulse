@@ -7518,21 +7518,23 @@ async function syncRoster(members, profiles, players) {
 
 const RS = { q: '', rank: '', squad: '', faction: '', inactive: false };
 const SQ_CAP = 5;
-function sqRolesKey(){ return 'cp_squad_roles_' + ((typeof clan !== 'undefined' && clan && clan.id) || 'x'); }
-function sqRolesMap(){ try { return JSON.parse(localStorage.getItem(sqRolesKey()) || '{}') || {}; } catch(e){ return {}; } }
-function saveSqRolesMap(m){ try { localStorage.setItem(sqRolesKey(), JSON.stringify(m||{})); } catch(e){} }
+let CP_SQUADS = [];
 function sqRole(squadId, pid){
-  const m = sqRolesMap(); const r = m[squadId] || {};
-  if (r.leader === pid) return 'leader';
-  if (r.deputy === pid) return 'deputy';
+  const s = CP_SQUADS.find(x => x.id === squadId);
+  if (!s || !pid) return null;
+  if (s.leader_id === pid) return 'leader';
+  if (s.deputy_id === pid) return 'deputy';
   return null;
 }
-function setSqRole(squadId, pid, role){
-  const m = sqRolesMap(); const r = m[squadId] || {leader:null,deputy:null};
-  if (role === 'leader') { r.leader = (r.leader === pid ? null : pid); if (r.deputy === pid) r.deputy = null; }
-  else if (role === 'deputy') { r.deputy = (r.deputy === pid ? null : pid); if (r.leader === pid) r.leader = null; }
-  else { if (r.leader === pid) r.leader = null; if (r.deputy === pid) r.deputy = null; }
-  m[squadId] = r; saveSqRolesMap(m); return r;
+async function setSqRole(squadId, pid, role){
+  const s = CP_SQUADS.find(x => x.id === squadId);
+  if (!s) return;
+  let leader_id = s.leader_id || null, deputy_id = s.deputy_id || null;
+  if (role === 'leader') { leader_id = (leader_id === pid ? null : pid); if (deputy_id === pid) deputy_id = null; }
+  else if (role === 'deputy') { deputy_id = (deputy_id === pid ? null : pid); if (leader_id === pid) leader_id = null; }
+  const { error } = await sb.from('squads').update({ leader_id, deputy_id }).eq('id', squadId);
+  if (error) { if (typeof toast === 'function') toast(error.message, 'err'); return; }
+  s.leader_id = leader_id; s.deputy_id = deputy_id;
 }
 function sqRoleBadge(role){
   if (role === 'leader') return '<span class="chip ok" style="margin-left:6px;font-size:10px;padding:2px 6px">Лидер</span>';
@@ -7569,6 +7571,7 @@ async function viewRoster() {
       sb.from('match_stats').select('player_id,kills,deaths,assists,score,confirmed')
     ]);
   } catch (e) { return body.innerHTML = failBox(e); }
+  CP_SQUADS = squads || [];
   const err = mb.error || pf.error || stt.error;
   if (err) return body.innerHTML = failBox(err);
   const members = mb.data || [], profiles = pf.data || [];
@@ -8012,11 +8015,8 @@ async function viewRoster() {
     again();
   });
   
-  body.querySelectorAll('[data-sqrole]').forEach(b => b.onclick = () => {
-    const squadId = b.dataset.sqid;
-    const pid = b.dataset.pid;
-    const role = b.dataset.sqrole;
-    setSqRole(squadId, pid, role);
+  body.querySelectorAll('[data-sqrole]').forEach(b => b.onclick = async () => {
+    await setSqRole(b.dataset.sqid, b.dataset.pid, b.dataset.sqrole);
     again();
   });
 body.querySelectorAll('[data-unsq]').forEach(b => b.onclick = async () => {
