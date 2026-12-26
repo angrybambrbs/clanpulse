@@ -1826,9 +1826,9 @@ body.map-lock{overflow:hidden}
 @media(max-width:760px){.qsum{grid-template-columns:1fr}}
 /* Перетаскиваемые плитки дашборда */
 .db-tiles{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-flow:dense;gap:14px;align-items:stretch;margin-bottom:14px;width:100%}
-.db-tile{grid-column:span 12;position:relative;min-width:0;cursor:grab;transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .22s ease,box-shadow .22s ease,border-color .22s ease}
+.db-tile{grid-column:span 12;position:relative;min-width:0;transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .22s ease,box-shadow .22s ease,border-color .22s ease}
 .db-tile[hidden]{display:none!important}
-.db-tile:active{cursor:grabbing}
+
 .db-tile.dragging{opacity:.3;transform:scale(.97);box-shadow:none}
 .db-tile.drop-target{border-color:rgba(var(--ac-rgb),.25);box-shadow:none}
 .db-tile-placeholder{border:2px dashed rgba(var(--ac-rgb),.55);background:rgba(var(--ac-rgb),.06);border-radius:14px;min-height:72px;transition:all .18s ease;box-sizing:border-box}
@@ -1839,7 +1839,7 @@ body.map-lock{overflow:hidden}
 .db-grip{cursor:grab}.db-grip:active{cursor:grabbing}
 .db-tile>.card>.top,.db-tile>.top,.db-tile>h2,.db-tile>h3,.db-tile .card>.top,.db-tile .card>h2,.db-tile .card>h3{padding-right:28px}
 /* Ручки ресайза: невидимые зоны по краям/углам, тянуть можно с любой стороны */
-.db-rz{position:absolute;z-index:4;touch-action:none;background:transparent}
+
 .db-rz-e,.db-rz-w{top:14px;bottom:14px;width:9px}
 .db-rz-e{right:-3px;cursor:ew-resize}.db-rz-w{left:-3px;cursor:ew-resize}
 .db-rz-n,.db-rz-s{left:14px;right:14px;height:9px}
@@ -2084,7 +2084,7 @@ window.alert = text => toast(text);
 const plural = (n, one, few, many) => { const m = n % 100, k = n % 10; return n + ' ' + (m > 10 && m < 20 ? many : k === 1 ? one : k >= 2 && k <= 4 ? few : many); };
 
 let myRole = 'viewer';
-const canEdit = () => myRole === 'owner' || myRole === 'officer';
+const canEdit = () => myRole === 'owner' || myRole === 'officer' || can('roster');
 const CLAN_PERMS = [
   ['match', 'Вносить бои'], ['roster', 'Состав и отряды'], ['treasury', 'Казна'],
   ['tactics', 'Тактика'], ['events', 'События и турниры'], ['apps', 'Заявки'],
@@ -2094,9 +2094,9 @@ const CLAN_PERM_OFFICER_DEFAULT = ['match', 'roster', 'treasury', 'tactics', 'ev
 let clanPerms = {};
 const can = p => p in clanPerms ? clanPerms[p] === true : (myRole === 'owner' || (myRole === 'officer' && CLAN_PERM_OFFICER_DEFAULT.includes(p)));
 const ROLE = { owner: 'владелец', officer: 'офицер', viewer: 'участник' };
-const CLAN_RANKS = { RESERVE: 'Запасной', PRIVATE: 'Рядовой', FIGHTER: 'Боец', SERGEANT: 'Сержант', OFFICER: 'Офицер', COLONEL: 'Полковник', CALLER: 'Колер', LEADER: 'Лидер' };
+const CLAN_RANKS = { RESERVE: 'Запас', PRIVATE: 'Рядовой', FIGHTER: 'Боец', SERGEANT: 'Сержант', COLONEL: 'Полковник', LEADER: 'Лидер' };
 const MATCH_MODES = { 'Потасовка': 'Потасовка', 'Турнир': 'Турнир', 'Захват базы': 'Захват базы', 'Хроноразлом': 'Хроноразлом', 'Открытый мир': 'Открытый мир' };
-const CLAN_RANK_ORDER = ['LEADER','CALLER','COLONEL','OFFICER','SERGEANT','FIGHTER','PRIVATE','RESERVE'];
+const CLAN_RANK_ORDER = ['LEADER','COLONEL','SERGEANT','FIGHTER','PRIVATE','RESERVE'];
 const clanRank = (m) => CLAN_RANKS[m && m.rank] || (m && m.role === 'owner' ? CLAN_RANKS.LEADER : '—');
 
 function grabInvite() {
@@ -3310,20 +3310,6 @@ function showLanding(errText, invited) {
       if (window.openThemePicker) window.openThemePicker({ firstVisit: false });
     }, true);
   }
-  const qe = document.getElementById('quick_edit');
-  if (qe) qe.onclick = () => {
-    const allTabs = (window.__cpTabsList || []).filter(t => t && t[0] && t[0] !== 'siteprefs');
-    const quickNow = new Set(getQuickIds(window.__cpQuickDefault || [], window.__cpTabsList || []));
-    const ov = modal(`<div class="tac-dlg-box" style="text-align:left;max-width:520px">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px"><h3 style="margin:0">Быстрый доступ</h3><button class="ghost" data-close style="padding:4px 9px">×</button></div>
-      <div class="mut" style="font-size:12px;margin-bottom:10px">Отметьте вкладки для верхней строки.</div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;max-height:52vh;overflow:auto;padding-right:2px">${allTabs.map(([id,name])=>`<label style="display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--in);cursor:pointer"><input type="checkbox" data-quick-tab="${esc(id)}" ${quickNow.has(id)?'checked':''}> <span class="ticon">${NAV_ICON[id]||ICONS.list}</span><span style="font-size:13px">${esc(name)}</span></label>`).join('')}</div>
-      <div class="tac-dlg-act" style="justify-content:flex-start"><button class="ghost" data-close>Отмена</button><button class="ghost" id="quick_reset_m">Сбросить</button><button id="quick_save_m">Сохранить</button></div>
-    </div>`);
-    ov.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeModal);
-    ov.querySelector('#quick_save_m').onclick = () => { const ids=[...ov.querySelectorAll('[data-quick-tab]')].filter(x=>x.checked).map(x=>x.dataset.quickTab); if(ids.length > MAX_QUICK){ toast('Нельзя закрепить больше ' + MAX_QUICK + ' вкладок', 'err'); return; } setQuickIds(ids); closeModal(); render(); };
-    ov.querySelector('#quick_reset_m').onclick = () => { try{localStorage.removeItem(QUICK_KEY);}catch(e){} closeModal(); render(); };
-  };
   const bk = app.querySelector('[data-land-back]');
   if (bk) bk.onclick = () => { openCabinet(); };
   const sc = app.querySelector('[data-land-scroll]');
@@ -3727,6 +3713,24 @@ function getQuickIds(def, tabs){
 }
 function setQuickIds(ids){ try { localStorage.setItem(QUICK_KEY, JSON.stringify(ids||[])); } catch(e){} }
 let viewRenderSeq = 0;
+function openQuickEditor() {
+    const allTabs = (window.__cpTabsList || []).filter(t => t && t[0] && t[0] !== 'siteprefs');
+    const quickNow = new Set(getQuickIds(window.__cpQuickDefault || [], window.__cpTabsList || []));
+    const ov = modal(`<div class="tac-dlg-box" style="text-align:left;max-width:520px">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px"><h3 style="margin:0">Быстрый доступ</h3><button class="ghost" data-close style="padding:4px 9px">×</button></div>
+      <div class="mut" style="font-size:12px;margin-bottom:10px">Отметьте вкладки для верхней строки.</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;max-height:52vh;overflow:auto;padding-right:2px">${allTabs.map(([id,name])=>`<label style="display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--in);cursor:pointer"><input type="checkbox" data-quick-tab="${esc(id)}" ${quickNow.has(id)?'checked':''}> <span class="ticon">${NAV_ICON[id]||ICONS.list}</span><span style="font-size:13px">${esc(name)}</span></label>`).join('')}</div>
+      <div class="tac-dlg-act" style="justify-content:flex-start"><button class="ghost" data-close>Отмена</button><button class="ghost" id="quick_reset_m">Сбросить</button><button id="quick_save_m">Сохранить</button></div>
+    </div>`);
+    ov.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeModal);
+    ov.querySelector('#quick_save_m').onclick = () => { const ids=[...ov.querySelectorAll('[data-quick-tab]')].filter(x=>x.checked).map(x=>x.dataset.quickTab); if(ids.length > MAX_QUICK){ toast('Нельзя закрепить больше ' + MAX_QUICK + ' вкладок', 'err'); return; } setQuickIds(ids); closeModal(); render(); };
+    ov.querySelector('#quick_reset_m').onclick = () => { try{localStorage.removeItem(QUICK_KEY);}catch(e){} closeModal(); render(); };
+}
+
+if (!window.__cpQuickDelegated) {
+  window.__cpQuickDelegated = true;
+  document.addEventListener('click', e => { if (e.target && e.target.closest && e.target.closest('#quick_edit')) openQuickEditor(); });
+}
 function shell(title, tabs, views, again, icon, primary) {
   document.body.classList.add('has-app'); document.body.classList.remove('has-land');
   stopChan(); tacStopRealtime(); stopGlobalChan(); dmListener = null;
@@ -3792,7 +3796,7 @@ function shell(title, tabs, views, again, icon, primary) {
           <button class="ghost" data-theme-panel aria-label="Оформление" title="Оформление">${ICONS.palette || ICONS.gear}</button>
         </div>
       </header>
-      <div class="tabs">${quick}</div>
+      <div class="tabs compact-tabs">${quick}</div>
       <div id="body" class="content"><div class="skels"><div class="skel skel-hero"></div><div class="skel skel-row"></div><div class="skel skel-row"></div></div></div>
     </div>
   </div>
@@ -4355,7 +4359,6 @@ async function viewProfile() {
   const [pr, cat] = await Promise.all([sb.from('profiles').select('*').eq('user_id', user.id).maybeSingle(), loadCatalog().catch(() => null)]);
   if (pr.error) return body.innerHTML = failBox(pr.error);
   const v = pr.data || {};
-  const botPrefs = await getNotifPrefs();
   const G = gearOf(v);
   // Автоматические показатели из записанных кланом боёв.
   let mine = null, modeRows = [], minePlayers = [], freePlayers = [], pendingClaims = [];
@@ -4475,13 +4478,7 @@ const nicksCard = clan ? `<div class="card"><h2>Мои игровые ники</
     <label class="chk"><input type="checkbox" id="p_mic" ${v.mic ? 'checked' : ''}> Есть микрофон</label>${tileResize()}</section>
     <section class="db-tile" data-tile="auth" draggable="true" style="grid-column:span 5">${tileBar()}${authMethodsCard}${tileResize()}</section>
     ${nicksCard ? `<section class="db-tile" data-tile="nicks" draggable="true" style="grid-column:span 6">${tileBar()}${nicksCard}${tileResize()}</section>` : ''}
-    <section class="db-tile" data-tile="bot" draggable="true" style="grid-column:span ${nicksCard ? 6 : 12}">${tileBar()}<div class="card"><h2>Мои настройки бота</h2>
-      <p class="mut">Личные настройки — видят только вы. Управляют дайджестом в Discord и тихими часами.</p>
-      <label class="chk"><input type="checkbox" id="bp_dm" ${botPrefs.dm_digest ? 'checked' : ''}> Личный дайджест в Discord</label>
-      ${fld('Тихие часы', `<input id="bp_quiet" placeholder="23-8" value="${esc(botPrefs.quiet_hours || '')}">`)}
-      <button id="bp_save" style="margin-top:10px">Сохранить настройки бота</button>
-    </div>${tileResize()}</section>
-    <section class="db-tile" data-tile="cosmetic" draggable="true" style="grid-column:span 6">${tileBar()}${cosmeticCard}${tileResize()}</section>
+ draggable="true" style="grid-column:span 6">${tileBar()}${cosmeticCard}${tileResize()}</section>
     <section class="db-tile" data-tile="stats" draggable="true" style="grid-column:span 6">${tileBar()}${autoCard}${tileResize()}</section>
     <section class="db-tile card" data-tile="gear" draggable="true" style="grid-column:span 12">${tileBar()}<h2>Снаряга</h2>
     <p class="mut">В каждой карточке можно хранить до 6 сетов и переключать их цифрами. Первый сет считается основным.</p>
@@ -4548,13 +4545,6 @@ const nicksCard = clan ? `<div class="card"><h2>Мои игровые ники</
     const { error: e } = await sb.from('profiles').upsert(row);
     if (e) return alert(e.message);
     alert('Профиль сохранён');
-  };
-  const bp = document.getElementById('bp_save');
-  if (bp) bp.onclick = async () => {
-    const q = (document.getElementById('bp_quiet').value || '').trim();
-    if (q && !/^\d{1,2}-\d{1,2}$/.test(q)) return alert('Тихие часы в формате 23-8');
-    try { await saveNotifPrefs({ ...(await getNotifPrefs()), dm_digest: document.getElementById('bp_dm').checked, quiet_hours: q }); toast('Настройки бота сохранены'); }
-    catch (e) { alert(e.message || 'Не удалось сохранить'); }
   };
 }
 const F0 = { q: '', tier: '', tpw: '', faction: '', goal: '', bpw: '', gear: '', kd: '', ehp: '', speed: '', nomic: false, verified: false, slots: false, sort: 'tier' };
@@ -7120,145 +7110,7 @@ function applyTileLayout(wrap, key){
 }
 const tileBar = () => `<div class="db-tile-bar"><button class="db-grip" title="Переместить плитку" aria-label="Переместить плитку">${svg(14, '<circle cx="9" cy="6" r=".6"/><circle cx="15" cy="6" r=".6"/><circle cx="9" cy="12" r=".6"/><circle cx="15" cy="12" r=".6"/>')}</button></div>`;
 const tileResize = () => ['n','s','e','w','ne','nw','se','sw'].map(d => `<div class="db-rz db-rz-${d}" data-rz="${d}" title="Тяни край или угол — размер меняется плавно"></div>`).join('');
-function initTiles(wrap, key){
-  if(!wrap || !key) return;
-  applyTileLayout(wrap, key);
-  const host = wrap.parentElement || wrap;
-  if(host && !host.querySelector('[data-tile-reset="' + CSS.escape(key) + '"]')){
-    const btn = document.createElement('button');
-    btn.type = 'button'; btn.className = 'ghost db-reset-float';
-    btn.dataset.tileReset = key;
-    btn.title = 'Сбросить раскладку плиток';
-    btn.textContent = '↺ Плитки';
-    btn.onclick = () => { try { localStorage.removeItem(tileLayoutKey(key)); } catch(e){} location.reload(); };
-    host.insertBefore(btn, wrap);
-  }
-  let dragging = null;
-  let placeholder = null;
-  const tiles = () => [...wrap.querySelectorAll('.db-tile')];
-  const ensurePlaceholder = (tile) => {
-    if(!placeholder){
-      placeholder = document.createElement('div');
-      placeholder.className = 'db-tile-placeholder';
-    }
-    const span = tileCurrentSpan(wrap, tile);
-    const h = Math.max(72, Math.round(tile.getBoundingClientRect().height));
-    placeholder.style.gridColumn = 'span ' + span;
-    placeholder.style.height = h + 'px';
-    return placeholder;
-  };
-  const clearPlaceholder = () => {
-    if(placeholder && placeholder.parentNode) placeholder.parentNode.removeChild(placeholder);
-    wrap.querySelectorAll('.db-tile').forEach(x => x.classList.remove('drop-target'));
-  };
-  const placePlaceholder = (tile, e) => {
-    if(!dragging) return;
-    const ph = ensurePlaceholder(dragging);
-    const over = tile;
-    if(over === dragging || over === ph) return;
-    // Keep drag reversible: hovering a tile before the placeholder moves it up,
-    // hovering a tile after the placeholder moves it down. No early-return dead zones.
-    const overBeforePh = !!(over.compareDocumentPosition(ph) & Node.DOCUMENT_POSITION_FOLLOWING);
-    const ref = overBeforePh ? over : over.nextSibling;
-    if(ref === ph || ph.nextSibling === ref) return;
-    wrap.querySelectorAll('.db-tile').forEach(x => x.classList.remove('drop-target'));
-    over.classList.add('drop-target');
-    wrap.insertBefore(ph, ref);
-  };
-  wrap.querySelectorAll('.db-tile').forEach(tile => {
-    tile.addEventListener('dragstart', e => {
-      if(e.target.closest('button,a,input,select,textarea,label,[contenteditable="true"],[data-drag-pid],[data-rz]') && !e.target.closest('.db-grip')){ e.preventDefault(); return; }
-      dragging = tile; tile.classList.add('dragging');
-      try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', tile.dataset.tile || ''); } catch(err){}
-      // show placeholder at current position
-      const ph = ensurePlaceholder(tile);
-      if(tile.nextSibling !== ph) wrap.insertBefore(ph, tile.nextSibling);
-    });
-    tile.addEventListener('dragend', () => {
-      if(dragging && placeholder && placeholder.parentNode){
-        wrap.insertBefore(dragging, placeholder);
-      }
-      tile.classList.remove('dragging');
-      clearPlaceholder();
-      dragging = null;
-      saveTileLayout(wrap, key);
-    });
-    tile.addEventListener('dragover', e => {
-      if(!dragging || dragging === tile) return;
-      e.preventDefault();
-      try { e.dataTransfer.dropEffect = 'move'; } catch(err){}
-      placePlaceholder(tile, e);
-    });
-    tile.addEventListener('drop', e => {
-      e.preventDefault();
-      if(dragging && placeholder && placeholder.parentNode){
-        wrap.insertBefore(dragging, placeholder);
-      }
-      clearPlaceholder();
-    });
-  });
-
-  // Allow dropping into empty space of the grid
-  wrap.addEventListener('dragover', e => {
-    if(!dragging) return;
-    if(e.target.closest('.db-tile')) return;
-    e.preventDefault();
-    const ph = ensurePlaceholder(dragging);
-    if(ph.nextSibling) wrap.appendChild(ph);
-    else if(!ph.parentNode) wrap.appendChild(ph);
-  });
-  wrap.addEventListener('drop', e => {
-    if(!dragging) return;
-    if(e.target.closest('.db-tile')) return;
-    e.preventDefault();
-    if(placeholder && placeholder.parentNode){ wrap.insertBefore(dragging, placeholder); }
-    clearPlaceholder();
-  });
-
-  // Resize: live grid-span update so other tiles reflow (no overlap).
-  wrap.querySelectorAll('.db-rz').forEach(h => {
-    h.addEventListener('pointerdown', e => {
-      e.preventDefault(); e.stopPropagation();
-      const tile = h.closest('.db-tile'); if(!tile) return;
-      const dir = h.dataset.rz || '';
-      const startX = e.clientX, startY = e.clientY;
-      const startW = tile.getBoundingClientRect().width;
-      const startH = tile.getBoundingClientRect().height;
-      const maxW = Math.max(180, wrap.getBoundingClientRect().width);
-      const startSpan = tileCurrentSpan(wrap, tile);
-      tile.classList.add('resizing');
-      try { h.setPointerCapture(e.pointerId); } catch(err){}
-      const move = ev => {
-        const dx = ev.clientX - startX, dy = ev.clientY - startY;
-        let newW = startW;
-        let newH = startH;
-        if(dir.includes('e')) newW = startW + dx;
-        if(dir.includes('w')) newW = startW - dx;
-        if(dir.includes('s')) newH = startH + dy;
-        if(dir.includes('n')) newH = startH - dy;
-        newW = Math.max(180, Math.min(maxW, newW));
-        newH = Math.max(80, Math.min(1400, newH));
-        // Live span update keeps grid flow -> no overlap during resize.
-        const span = tileSpanFromPx(wrap, newW);
-        tile.style.gridColumn = 'span ' + span;
-        tile.style.height = newH + 'px';
-        tile.style.width = '';
-      };
-      const up = () => {
-        document.removeEventListener('pointermove', move);
-        document.removeEventListener('pointerup', up);
-        try { h.releasePointerCapture(e.pointerId); } catch(err){}
-        tile.classList.remove('resizing');
-        const finalSpan = tileSpanFromPx(wrap, tile.getBoundingClientRect().width || startW);
-        tile.style.gridColumn = 'span ' + Math.min(TILE_COLS, Math.max(1, finalSpan || startSpan || 12));
-        tile.style.width = ''; tile.style.marginLeft = ''; tile.style.marginTop = '';
-        saveTileLayout(wrap, key);
-      };
-      document.addEventListener('pointermove', move);
-      document.addEventListener('pointerup', up);
-    });
-  });
-}
+function initTiles(){ /* tile drag & resize disabled */ }
 function initDashTiles(wrap){ return initTiles(wrap, 'dash'); }
 function getDashLayout(){ return getTileLayout('dash'); }
 function saveDashLayout(wrap){ return saveTileLayout(wrap, 'dash'); }
@@ -8200,9 +8052,11 @@ async function viewMatch() {
 async function viewTeam() {
   const body = document.getElementById('body');
   const owner = myRole === 'owner';
+  const canInvite = can('invites');
+  const canManage = owner || can('roster');
   const [mb, iv] = await Promise.all([
     sb.from('clan_members').select('user_id,role,display_name,avatar_url,rank').eq('clan_id', clan.id),
-    owner ? sb.from('clan_invites').select('code,role,expires_at').eq('clan_id', clan.id)
+    canInvite ? sb.from('clan_invites').select('code,role,expires_at').eq('clan_id', clan.id)
       .gt('expires_at', new Date().toISOString()).order('created_at', { ascending: false }) : Promise.resolve({ data: [] })
   ]);
   const err = mb.error || iv.error;
@@ -8211,13 +8065,13 @@ async function viewTeam() {
   const members = mb.data.slice().sort((a, b) => order[a.role] - order[b.role]);
   const rows = members.map(m => {
     const mine = m.user_id === user.id;
-    const manage = owner && m.role !== 'owner';
+    const manage = canManage && m.role !== 'owner';
     const rankCell = manage
       ? `<select data-rank="${m.user_id}">${CLAN_RANK_ORDER.map(k => `<option value="${k}" ${(m.rank || 'PRIVATE') === k ? 'selected' : ''}>${CLAN_RANKS[k]}</option>`).join('')}</select>`
       : esc(clanRank(m));
-    const roleCell = manage
+    const roleCell = owner
       ? `<select data-role="${m.user_id}" data-prev="${m.role}" aria-label="Роль участника">${Object.entries(ROLE).map(([k, l]) => `<option value="${k}" ${m.role === k ? 'selected' : ''}>${l}</option>`).join('')}</select>`
-      : ROLE[m.role];
+      : ROLE[m.role] || m.role;
     return `<tr><td><span class="brand">${avImg(m.avatar_url, 'sm')}${esc(m.display_name || 'без имени')}${mine ? ' (ты)' : ''}</span></td><td>${rankCell}</td><td>${roleCell}</td>
       <td>${!mine ? `<button class="ghost" data-dm="${m.user_id}">${svg(14,'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>')} Написать</button> ` : ''}${manage ? `<button class="ghost" data-rm="${m.user_id}">${svg(14,'<path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/>')} Убрать</button>` : ''}</td></tr>`;
   }).join('');
@@ -8226,7 +8080,7 @@ async function viewTeam() {
     <td>${ROLE[i.role]}</td><td>до ${new Date(i.expires_at).toLocaleDateString('ru-RU')}</td>
     <td><button data-copy="${esc(link(i.code))}">${svg(14,'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>')} Копировать</button> <button class="ghost" data-delinv="${esc(i.code)}">${svg(14,'<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/>')} Удалить</button></td></tr>`).join('');
   body.innerHTML = pgHead('Команда клана', 'Роли, звания и приглашения участников.',
-      (owner ? `<select id="irole"><option value="officer">Офицер</option><option value="viewer">Участник</option></select><button id="inew">${svg(14,'<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>')} Создать ссылку</button>` : '') + `<button class="ghost" id="team_layout_reset" title="Сбросить расположение плиток">⟲ Плитки</button>`)
+      (canInvite ? `<select id="irole"><option value="officer">Офицер</option><option value="viewer">Участник</option></select><button id="inew">${svg(14,'<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>')} Создать ссылку</button>` : '') + `<button class="ghost" id="team_layout_reset" title="Сбросить расположение плиток">⟲ Плитки</button>`)
     + `<div class="db-tiles" id="team_tiles">
     <section class="db-tile" data-tile="kpis" draggable="true" style="grid-column:span 12">${tileBar()}<div class="pg-kpis" style="margin-bottom:0">
         <div class="pg-kpi"><span>Участников</span><b>${members.length}</b></div>
@@ -8235,8 +8089,8 @@ async function viewTeam() {
         <div class="pg-kpi"><span>Твоя роль</span><b style="font-size:16px">${esc(ROLE[myRole] || myRole)}</b></div></div>${tileResize()}</section>
     <section class="db-tile card wrap" data-tile="members" draggable="true" style="grid-column:span 12">${tileBar()}<h2>Участники</h2>
     <table><tr><th>Участник</th><th>Звание</th><th>Роль</th><th></th></tr>${rows}</table>
-    <p class="mut">Офицеры вносят бои и управляют составом, участники только смотрят рейтинг и историю.</p>${tileResize()}</section>
-    ${owner ? `<section class="db-tile card wrap" data-tile="invites" draggable="true" style="grid-column:span 12">${tileBar()}<h2>Приглашения</h2>
+    <p class="mut">Лидер может назначить любой чин: Лидер (несколько), Полковник, Сержант, Боец, Рядовой, Запас. Права доступа настраиваются в «Настройках клана».</p>${tileResize()}</section>
+    ${canInvite ? `<section class="db-tile card wrap" data-tile="invites" draggable="true" style="grid-column:span 12">${tileBar()}<h2>Приглашения</h2>
     ${iv.data.length ? `<table>${invRows}</table>` : '<p class="mut">Активных приглашений нет.</p>'}
     <p class="mut">Ссылка действует 7 дней и подходит для нескольких человек. Чтобы по ней могли зайти другие, сайт должен быть доступен из интернета, а не только на твоём компьютере.</p>${tileResize()}</section>` : ''}
     </div>`;
@@ -8247,12 +8101,13 @@ async function viewTeam() {
     auditLog('смена звания', CLAN_RANKS[sel.value] || sel.value, sel.dataset.rank);
     viewTeam();
   });
-  if (!owner) return;
-  document.getElementById('inew').onclick = async () => {
+  const inewBtn = document.getElementById('inew');
+  if (inewBtn) inewBtn.onclick = async () => {
     const { error } = await sb.rpc('create_invite', { cid: clan.id, r: document.getElementById('irole').value });
     if (error) return alert(error.message);
     viewTeam();
   };
+  if (!canInvite) return;
   body.querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => {
     try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Скопировано'; } catch (e) { prompt('Скопируй ссылку:', b.dataset.copy); }
   });
@@ -8260,7 +8115,7 @@ async function viewTeam() {
     await sb.from('clan_invites').delete().eq('code', b.dataset.delinv);
     viewTeam();
   });
-  body.querySelectorAll('[data-role]').forEach(sel => sel.onchange = async () => {
+  if (owner) body.querySelectorAll('[data-role]').forEach(sel => sel.onchange = async () => {
     const uid = sel.dataset.role;
     if (sel.value === 'owner') {
       if (!confirm('Передать владение кланом? Ты станешь офицером.')) { sel.value = sel.dataset.prev || 'officer'; return; }
@@ -9781,7 +9636,7 @@ async function viewChat() {
   if (r.error) return body.innerHTML = failBox(r.error);
   const canPost = canEdit() || (cm.data && cm.data.chat_mode !== 'announce');
   body.innerHTML = `<div class="db-tiles" id="clan_chat_tiles">
-    <div class="card db-tile" data-tile="clan_chat_head" style="grid-column:span 12"><div class="top" style="margin-bottom:0"><h2 style="margin:0">Чат клана</h2><div class="row" style="gap:8px"><input id="csearch" placeholder="Поиск по сообщениям" style="max-width:240px"><span class="mut" id="ccount"></span></div></div>
+    <div class="db-tile" data-tile="clan_chat_head" style="grid-column:span 12"><div class="top" style="margin-bottom:0"><div class="row" style="gap:8px;margin-left:auto"><input id="csearch" placeholder="Поиск по сообщениям" style="max-width:240px"><span class="mut" id="ccount"></span></div></div>
     ${canPost ? '' : '<p class="mut" style="margin:8px 0 0">В этом чате писать могут только лидер и офицеры.</p>'}</div>
     <div class="card db-tile" data-tile="clan_chat_body" style="grid-column:span 12"><div id="cpinned" class="pinned-bar" hidden></div>
     <div class="log chat" id="log"></div>
@@ -12419,3 +12274,64 @@ setTimeout(() => { if (!document.querySelector('.land, .app')) showLanding('Са
 <script src="feedback.js?v=22.101"></script>
 </body>
 </html>
+<style>button[id$="_layout_reset"],.roster-reset{display:none!important}</style>
+
+<style>.db-rz,.db-tile-bar,.db-reset-float,button[id$="_layout_reset"],.roster-reset{display:none!important}.db-tile{cursor:default!important}</style>
+
+<style>.db-rz,.db-tile-bar,.db-reset-float,button[id$="_layout_reset"],.roster-reset{display:none!important}.db-tile{cursor:default!important}</style>
+
+<style>.db-rz,.db-tile-bar,.db-reset-float,button[id$="_layout_reset"],.roster-reset{display:none!important}.db-tile{cursor:default!important}</style>
+
+<style>
+/* Quick access: compact Discord-like rail, no fat highlight row */
+.tabs.compact-tabs{gap:4px;padding:6px 14px;background:transparent;border-bottom:1px solid var(--bd);margin:0}
+.tabs.compact-tabs .ghost{border:1px solid transparent;background:transparent;padding:5px 9px;border-radius:7px;font-size:12px}
+.tabs.compact-tabs .ghost.on{border-color:rgba(var(--ac-rgb),.4);background:rgba(var(--ac-rgb),.14)}
+.tabs.compact-tabs .ghost:hover{background:rgba(var(--ac-rgb),.09)}
+.quick-edit{margin-left:auto;padding:5px 7px!important;min-width:28px;opacity:.6}
+.quick-edit:hover{opacity:1}
+/* Chat: drop the thick duplicate header bar and separator */
+#clan_chat_head,.clan-chat-head{display:none!important}
+#chat .pg-head,#chat .card>.top:first-child{display:none!important}
+#chat .content>#body>.db-tiles>.db-tile[data-tile="clan_chat_head"]{display:none!important}
+#chat hr{display:none!important}
+</style>
+
+<style>.db-rz,.db-tile-bar,.db-reset-float,button[id$="_layout_reset"],.roster-reset{display:none!important}.db-tile{cursor:default!important}</style>
+
+<style>
+/* Quick access: compact Discord-like rail, no fat highlight row */
+.tabs.compact-tabs{gap:4px;padding:6px 14px;background:transparent;border-bottom:1px solid var(--bd);margin:0}
+.tabs.compact-tabs .ghost{border:1px solid transparent;background:transparent;padding:5px 9px;border-radius:7px;font-size:12px}
+.tabs.compact-tabs .ghost.on{border-color:rgba(var(--ac-rgb),.4);background:rgba(var(--ac-rgb),.14)}
+.tabs.compact-tabs .ghost:hover{background:rgba(var(--ac-rgb),.09)}
+.quick-edit{margin-left:auto;padding:5px 7px!important;min-width:28px;opacity:.6}
+.quick-edit:hover{opacity:1}
+/* Chat: drop the thick duplicate header bar and separator */
+#clan_chat_head,.clan-chat-head{display:none!important}
+#chat .pg-head,#chat .card>.top:first-child{display:none!important}
+#chat .content>#body>.db-tiles>.db-tile[data-tile="clan_chat_head"]{display:none!important}
+#chat hr{display:none!important}
+</style>
+
+<style>.db-rz,.db-tile-bar,.db-reset-float,button[id$="_layout_reset"],.roster-reset{display:none!important}.db-tile{cursor:default!important}</style>
+
+<style>
+/* Quick access: compact Discord-like rail, no fat highlight row */
+.tabs.compact-tabs{gap:4px;padding:6px 14px;background:transparent;border-bottom:1px solid var(--bd);margin:0}
+.tabs.compact-tabs .ghost{border:1px solid transparent;background:transparent;padding:5px 9px;border-radius:7px;font-size:12px}
+.tabs.compact-tabs .ghost.on{border-color:rgba(var(--ac-rgb),.4);background:rgba(var(--ac-rgb),.14)}
+.tabs.compact-tabs .ghost:hover{background:rgba(var(--ac-rgb),.09)}
+.quick-edit{margin-left:auto;padding:5px 7px!important;min-width:28px;opacity:.6}
+.quick-edit:hover{opacity:1}
+/* Chat: drop the thick duplicate header bar and separator */
+#clan_chat_head,.clan-chat-head{display:none!important}
+#chat .pg-head,#chat .card>.top:first-child{display:none!important}
+#chat .content>#body>.db-tiles>.db-tile[data-tile="clan_chat_head"]{display:none!important}
+#chat hr{display:none!important}
+</style>
+
+<style>
+[data-tile="clan_chat_head"]{background:transparent!important;border:0!important;padding:0!important;margin-bottom:6px}
+[data-tile="clan_chat_body"] .chat-sep{display:none!important}
+</style>
